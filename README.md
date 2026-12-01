@@ -12,6 +12,13 @@ calibrated to published utility statistics and smell-tested against Australian d
 | Townsville (Qld) | [`models/townsville/`](models/townsville/) | built | [details, data, assumptions, limitations](cities/townsville/README.md) |
 | Gold Coast (Qld) | [`models/goldcoast/`](models/goldcoast/) | experimental | [reservoirs inferred; details and limitations](cities/goldcoast/README.md) |
 
+## Download
+
+Ready-to-use models are attached to each [GitHub release](https://github.com/frederikgeth/water-network-tracing/releases)
+as one zip per city. Each zip holds the `.inp`, the GeoJSON, the build and sanity reports, the city README and
+assumptions, plus `ATTRIBUTION.md` and `LICENSE-DATA`. See [CHANGELOG.md](CHANGELOG.md). To cite, use
+[CITATION.cff](CITATION.cff) and keep the data attributions.
+
 ## Quick start
 
 ```bash

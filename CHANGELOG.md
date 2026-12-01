@@ -1,0 +1,34 @@
+# Changelog
+
+## v0.2 (2026-12-01)
+
+**Models** (CC BY 4.0, attached to the release as zip files; see [ATTRIBUTION.md](ATTRIBUTION.md)):
+
+- **Townsville (Qld):** unchanged from v0.1. 24,208 junctions, 2,765 km, KPI-calibrated demand.
+  - Passes 15 of 19 smell tests.
+  - FAIL: about 5% of peak demand below 22 m, 22% of demand above 80 m near static, and the matching EPANET row.
+  - WARN: design peak day (7.6% of demand below 22 m).
+- **Gold Coast (Qld), experimental:** 93,747 junctions, 3,435 km, KPI-calibrated demand.
+  - Reservoirs are not published, so source locations and levels are inferred; the level rule was checked against
+    OpenStreetMap (validation only).
+  - Fails the pressure smell tests (about 28–32% of demand above 80 m at night, 14–16% below 22 m at peak).
+  - Usable for topology, demand, asset and solver-benchmark studies, not for pressure-dependent studies.
+
+**Software:**
+
+- Restructured into the `wntrace` package with a `wntrace fetch|build|check|all <city>` CLI. Each city is a
+  `city.toml` plus an `adapter.py`; the Townsville build is byte-identical to v0.1.
+- Optional builder features for zone-coded GIS:
+  - gap bridging;
+  - zone-aware boundary valves;
+  - zone design sources and zone head rules;
+  - source head overrides;
+  - zone-derived PRV settings.
+- Sanity checks are generic, take per-city references, record non-converging scenarios as FAIL, and include an
+  EPANET balance check.
+- Fix: the ArcGIS downloader stopped early on services that cap pages below 2,000 features.
+- Tests (unit tests, a synthetic toy city, opt-in Townsville regression) and GitHub Actions CI.
+
+## v0.1 (2026-12-01)
+
+- First Townsville model traced from Townsville City Council GIS, with MIT (code) and CC BY 4.0 (models) licences.

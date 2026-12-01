@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: >-
+  If you use these models or this software, please cite it as below. When you share the models, also keep the
+  upstream data attributions in ATTRIBUTION.md (CC BY).
+title: "water-network-tracing: approximate EPANET models of Australian water networks traced from open GIS data"
+type: software
+authors:
+  - name: "water-network-tracing contributors"
+repository-code: "https://github.com/frederikgeth/water-network-tracing"
+version: "0.2.0"
+date-released: "2026-12-01"
+license: MIT
+keywords:
+  - EPANET
+  - water distribution
+  - hydraulic model
+  - open data
+  - Queensland
