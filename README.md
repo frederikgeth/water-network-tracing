@@ -27,7 +27,7 @@ Outputs in `models/`:
 
 ## Licence
 
-- **Code** (`scripts/`): [MIT](LICENSE).
+- **Code** (`scripts/` and any other software files): [MIT](LICENSE). The MIT licence does not cover the model and data outputs.
 - **Model and data outputs** (`models/`): [CC BY 4.0](LICENSE-DATA). They are adapted from CC BY 4.0 sources, so
   when you share them, keep the attributions in [ATTRIBUTION.md](ATTRIBUTION.md). The short credit line is:
 
