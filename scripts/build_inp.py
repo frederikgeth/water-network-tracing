@@ -88,6 +88,18 @@ PATTERN_NR = [0.35, 0.3, 0.3, 0.3, 0.35, 0.5, 0.9, 1.4, 1.7, 1.75, 1.75, 1.7,
               1.6, 1.65, 1.65, 1.6, 1.45, 1.2, 0.9, 0.7, 0.55, 0.45, 0.4, 0.35]
 PATTERN_NR = [round(v * 24 / sum(PATTERN_NR), 4) for v in PATTERN_NR]
 
+LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
+ATTRIBUTION = ("Townsville water network model (water-network-tracing), CC BY 4.0. Contains data (c) Townsville City "
+               "Council (CC BY 4.0); (c) Commonwealth of Australia (Geoscience Australia) 2024 (CC BY 4.0); (c) State of "
+               "Queensland (Department of Local Government, Water and Volunteers) (CC BY 4.0). Modified from the "
+               "originals. Not endorsed by any of these organisations.")
+TITLE_LINES = [
+    "Townsville water distribution - approximate model traced from public GIS (not the operational network)",
+    "Licence: CC BY 4.0 " + LICENSE_URL + " - see ATTRIBUTION.md. Contains data (c) Townsville City Council;",
+    "(c) Commonwealth of Australia (Geoscience Australia) 2024; (c) State of Queensland (DLGWV) - all CC BY 4.0.",
+    "Modified from the originals; hydraulic parameters are assumptions - see README.md. Not endorsed by the publishers.",
+]
+
 report = collections.OrderedDict()
 
 
@@ -924,9 +936,8 @@ def write_inp(path, prv_open=False):
     L = []
     w = L.append
     w("[TITLE]")
-    w("Townsville water distribution - approximate model traced from Townsville City Council GIS")
-    w("Pipes/assets: (c) Townsville City Council, CC BY 4.0. Elevation: (c) Commonwealth of Australia (Geoscience Australia) 2024, CC BY 4.0.")
-    w("Derived and modified; hydraulic parameters are assumptions - see models/README.md")
+    for line in TITLE_LINES:
+        w(line)
     w("")
     w("[JUNCTIONS]")
     w(";ID\tElev\tDemand\tPattern")
@@ -1049,12 +1060,14 @@ if CONFIG["orient_prvs_by_flow"] and any(l["kind"] == "PRV" for l in KL):
 write_inp(os.path.join(OUT, "townsville.inp"))
 
 crs = {"type": "name", "properties": {"name": "EPSG:7855"}}
-json.dump({"type": "FeatureCollection", "crs": crs, "features": [
+META = {"name": "Townsville water network model (approximate)", "license": LICENSE_URL, "attribution": ATTRIBUTION,
+        "note": "Adapted material; not the operational network. See ATTRIBUTION.md and README.md."}
+json.dump({"type": "FeatureCollection", "crs": crs, **META, "features": [
     {"type": "Feature", "geometry": {"type": "Point", "coordinates": list(nodes[n]["xy"])},
      "properties": {"id": nodes[n]["id"], "kind": nodes[n]["kind"], "elev_or_head": nodes[n]["elev"],
                     "base_demand_Lps": round(nodes[n]["demand"], 5)}} for n in K]},
     open(os.path.join(OUT, "townsville_nodes.geojson"), "w"))
-json.dump({"type": "FeatureCollection", "crs": crs, "features": [
+json.dump({"type": "FeatureCollection", "crs": crs, **META, "features": [
     {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [list(c) for c in l["coords"]]},
      "properties": {"id": l["id"], "kind": l["kind"], "from": NID(l["n1"]), "to": NID(l["n2"]),
                     "diameter_mm": l.get("diam"), "hw_c": l.get("C"), "material": l.get("mat"),

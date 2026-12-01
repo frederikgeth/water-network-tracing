@@ -25,20 +25,27 @@ Outputs in `models/`:
 | `townsville_build_report.json` | Every count, repair and assumption the build applied |
 | `sanity_report.md/.json` | Smell-test results (see below) |
 
-## Data and licences
+## Licence
+
+- **Code** (`scripts/`): [MIT](LICENSE).
+- **Model and data outputs** (`models/`): [CC BY 4.0](LICENSE-DATA). They are adapted from CC BY 4.0 sources, so
+  when you share them, keep the attributions in [ATTRIBUTION.md](ATTRIBUTION.md). The short credit line is:
+
+  > Townsville water network model (water-network-tracing), CC BY 4.0. Contains data © Townsville City Council
+  > (CC BY 4.0); © Commonwealth of Australia (Geoscience Australia) 2024 (CC BY 4.0); © State of Queensland
+  > (Department of Local Government, Water and Volunteers) (CC BY 4.0). Modified from the originals. Not endorsed by
+  > any of these organisations.
+
+The same credit line is written into the `.inp` `[TITLE]` and into the GeoJSON outputs (`attribution`, `license`).
+
+## Data sources
 
 | Data | Publisher | Licence | Use |
 |---|---|---|---|
-| Water mains, structures, regulators, valves, meters, hydrants (ArcGIS feature services) | Townsville City Council | CC BY 4.0 | Network geometry and attributes |
-| DEM SRTM 1 Second 2024 (~30 m, bare earth) | Geoscience Australia | CC BY 4.0 | Junction and reservoir elevations |
-| Qld water and sewerage service provider KPI data 2015–2025 | Qld Government (data.qld.gov.au) | CC BY 4.0 | Demand calibration and cross-checks |
-| Townsville water consumption (quarterly) | Townsville City Council (data.gov.au) | CC BY 4.0 | Seasonality and connection counts |
-
-**Attribution** (required when redistributing the model or derived results):
-Contains data © Townsville City Council (CC BY 4.0); © Commonwealth of Australia (Geoscience Australia) 2024 (CC BY 4.0);
-© State of Queensland (CC BY 4.0). The source data has been modified (traced, simplified, re-noded) and
-supplemented with assumed hydraulic parameters. Townsville City Council's data is approximate: "All locations,
-dimensions and depths shown are to be confirmed on site." None of the publishers endorse this model.
+| [Water asset GIS](https://data-tsvcitycouncil.opendata.arcgis.com/search?tags=Water) (mains, structures, regulators, valves, meters, hydrants) | Townsville City Council | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Network geometry and attributes |
+| [DEM SRTM 1 Second 2024](https://services.ga.gov.au/gis/rest/services/DEM_SRTM_1Second_2024/MapServer) (~30 m, bare earth) | Geoscience Australia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Junction and reservoir elevations |
+| [Qld water and sewerage service provider KPI data 2015–2025](https://www.data.qld.gov.au/dataset/water-and-sewerage-service-provider-qld-key-performance-indicator-data) | State of Queensland | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Demand calibration and cross-checks |
+| [Townsville water consumption](https://data.gov.au/data/dataset/tcc-water-consumption) (quarterly) | Townsville City Council | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Seasonality and connection counts |
 
 Not used: the Queensland Government elevation service (QldDem). It looks open but is licensed **CC BY-NC**.
 The council's 1 m LiDAR (CC BY 4.0) sits behind an interactive download tool. Adding it would improve elevations.

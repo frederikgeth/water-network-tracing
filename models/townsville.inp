@@ -1,7 +1,8 @@
 [TITLE]
-Townsville water distribution - approximate model traced from Townsville City Council GIS
-Pipes/assets: (c) Townsville City Council, CC BY 4.0. Elevation: (c) Commonwealth of Australia (Geoscience Australia) 2024, CC BY 4.0.
-Derived and modified; hydraulic parameters are assumptions - see models/README.md
+Townsville water distribution - approximate model traced from public GIS (not the operational network)
+Licence: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ - see ATTRIBUTION.md. Contains data (c) Townsville City Council;
+(c) Commonwealth of Australia (Geoscience Australia) 2024; (c) State of Queensland (DLGWV) - all CC BY 4.0.
+Modified from the originals; hydraulic parameters are assumptions - see README.md. Not endorsed by the publishers.
 
 [JUNCTIONS]
 ;ID	Elev	Demand	Pattern
