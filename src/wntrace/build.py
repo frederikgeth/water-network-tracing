@@ -77,6 +77,8 @@ class Builder:
     def run(self):
         self.load_pipes()
         self.repair_tjunctions()
+        if self.C.get("gap_bridge_tol", 0) > 0:
+            self.bridge_gaps()
         self.locate_devices()
         self.make_junctions()
         self.assign_elevations()
@@ -89,6 +91,8 @@ class Builder:
         self.place_devices()
         self.wtp_pressure_breaks()
         self.close_valves()
+        if self.C.get("zone_design_sources", False):
+            self.zone_design_sources()
         self.report["zone_separation_closures"] = self.zone_separation() if self.C["infer_zone_boundaries"] else []
         self.report["closed_pipes_reopened_to_avoid_orphans"] = self.reconnect_orphans()
         self.keep_sourced_components()
@@ -108,6 +112,8 @@ class Builder:
         self.report["pipes_in"] = len(self.pipes)
         self.report["pipes_skipped"] = dict(self.inp.pipes_skipped)
         self.report["diameter_flags"] = dict(collections.Counter(p["dflag"] for p in self.pipes if p["dflag"]))
+        if getattr(self.inp, "notes", None):
+            self.report["adapter_notes"] = self.inp.notes
 
     # 2. T-junction repair: dangling endpoint within tol of another pipe's interior -> split there
     def repair_tjunctions(self):
@@ -137,6 +143,49 @@ class Builder:
                 c[-1] = q
         self.pipes = split_polylines(pipes, reqs)
         self.report["tjunction_repairs"] = len(moves)
+
+    # 2b. gap bridging: GIS that breaks pipes at valves/fittings leaves facing dangling ends a short distance
+    #     apart. Join mutual-nearest dangling end pairs within gap_bridge_tol with a short pipe (valves in the
+    #     gap then sit on the bridge, so a closed valve closes it).
+    def bridge_gaps(self):
+        C, pipes = self.C, self.pipes
+        tol = C["gap_bridge_tol"]
+        E, uf, deg = endpoint_degree(pipes, C["snap_tol"])
+        dang = [e for e in range(len(E)) if deg[uf.f(e)] == 1]
+        cell = collections.defaultdict(list)
+        for e in dang:
+            cell[(int(E[e][0] // tol), int(E[e][1] // tol))].append(e)
+
+        def nearest(e):
+            best = None
+            gx, gy = int(E[e][0] // tol), int(E[e][1] // tol)
+            for X in (gx - 1, gx, gx + 1):
+                for Y in (gy - 1, gy, gy + 1):
+                    for e2 in cell.get((X, Y), ()):
+                        if e2 // 2 == e // 2:
+                            continue
+                        d = math.dist(E[e], E[e2])
+                        if d <= tol and (best is None or d < best[0]):
+                            best = (d, e2)
+            return best
+
+        used, n = set(), 0
+        for e in dang:
+            if e in used:
+                continue
+            b = nearest(e)
+            if not b or b[1] in used:
+                continue
+            b2 = nearest(b[1])
+            if not b2 or b2[1] != e:  # mutual nearest only
+                continue
+            used |= {e, b[1]}
+            p, q = pipes[e // 2], pipes[b[1] // 2]
+            n += 1
+            pipes.append(dict(id=f"B{n}", coords=[E[e], E[b[1]]], diam=min(p["diam"], q["diam"]),
+                              dflag=None, mat="BRIDGE", year=None, asset=None, gid=None,
+                              C=min(p["C"], q["C"]), closed=False, zone=p.get("zone"), bridge=True))
+        self.report["gap_bridges"] = n
 
     # 3. point devices (pumps, PRVs) located on the pipe network (split where needed)
     def locate_devices(self):
@@ -238,7 +287,9 @@ class Builder:
     # 7. sources: service reservoirs/tanks and treatment plants -> fixed-head reservoirs
     def add_sources(self):
         C, nodes, links, report = self.C, self.nodes, self.links, self.report
-        src_items = [(xy, (label, ref, owner, xy), kind) for xy, kind, (label, ref, owner) in self.inp.sources]
+        # sources: (xy, kind, (label, ref, owner)) or (xy, kind, (label, ref, owner), head_override)
+        src_items = [(s[0], (s[2][0], s[2][1], s[2][2], s[0]) + ((s[3],) if len(s) > 3 else ()), s[1])
+                     for s in self.inp.sources]
         wtp_sites = cluster_points([(xy, pl) for xy, pl, k in src_items if k == "WTP"], C["structure_cluster"])
         res_sites = cluster_points([(xy, pl) for xy, pl, k in src_items if k != "WTP"], C["structure_cluster"])
         report["reservoir_tank_points"] = sum(1 for x in src_items if x[2] != "WTP")
@@ -263,6 +314,12 @@ class Builder:
                 attach = l["n1"] if ch <= plen(l["coords"]) / 2 else l["n2"]
                 ground = max(self.nodes_elev(pl[3]) for pl in pls)  # highest cell of the site
                 head = ground + (C["wtp_level"] if kind == "WTP" else C["reservoir_level"])
+                overrides = [pl[4] for pl in pls if len(pl) > 4 and pl[4] is not None]
+                if "zone" in overrides:  # head of the zone this source feeds (zone design head)
+                    zh = self.zone_head(self.node_zone(adj, attach))
+                    overrides = [o for o in overrides if o != "zone"] + ([zh] if zh is not None else [])
+                if overrides and len(overrides) == len(pls):  # adapter heads replace ground + level, unless the
+                    head = max(overrides)                     # site also holds a point without one (a real site)
                 inactive = any(math.dist(xy, wxy) <= C["wtp_pump_radius"] and
                                (kind == "WTP" or abs(ground - wz) <= C["clearwater_dz"]) for wxy, wz in pumped_wtp)
                 ref = re.sub(r"[^A-Za-z0-9]", "", str(pls[0][1] or "")) or str(n_site + 1)
@@ -399,7 +456,9 @@ class Builder:
         net_idx = SegIndex([links[li]["coords"] for li in pipe_ids])
         adj = self.adjacency()
         vstat = collections.Counter()
-        for xy in self.inp.closed_valves:
+        for v in self.inp.closed_valves:
+            # entries: xy, or dict(xy=..., zone_boundary_only=True) = close only where incident pipes' zones differ
+            xy, zb_only = (v["xy"], v.get("zone_boundary_only", False)) if isinstance(v, dict) else (v, False)
             vstat["closed valves"] += 1
             hit = net_idx.nearest(xy, C["valve_snap"])
             if not hit:
@@ -409,15 +468,191 @@ class Builder:
             li = pipe_ids[jj]
             L = plen(links[li]["coords"])
             if C["node_snap"] < ch < L - C["node_snap"]:
+                if zb_only:
+                    vstat["skipped (zone-boundary-only valve inside one zone)"] += 1
+                    continue
                 links[li]["closed"] = True
                 vstat["closed pipe (valve mid-pipe)"] += 1
             else:
                 n = links[li]["n1"] if ch <= C["node_snap"] else links[li]["n2"]
                 cand = [x for x in adj[n] if links[x]["kind"] == "PIPE" and not links[x].get("synthetic")]
-                x = min(cand, key=lambda x: (links[x]["diam"], links[x]["length"]))
-                links[x]["closed"] = True
-                vstat["closed smallest pipe at node (valve at junction)"] += 1
+                groups = collections.defaultdict(list)
+                for x in cand:
+                    groups[links[x].get("zone")].append(x)
+                if C.get("valve_junction_rule", "smallest") == "zone_minority" and len(groups) > 1:
+                    # boundary valve between zones: close every pipe of the smaller zone group at this node
+                    side = min(groups.values(), key=lambda g: (len(g), min(links[x]["diam"] for x in g)))
+                    for x in side:
+                        links[x]["closed"] = True
+                    vstat["closed minority-zone pipes at node (valve at zone boundary)"] += 1
+                elif zb_only:
+                    vstat["skipped (zone-boundary-only valve inside one zone)"] += 1
+                else:
+                    x = min(cand, key=lambda x: (links[x]["diam"], links[x]["length"]))
+                    links[x]["closed"] = True
+                    vstat["closed smallest pipe at node (valve at junction)"] += 1
         self.report["closed_valves"] = dict(vstat)
+
+    # ------------------------------------------------------------------ zones (optional; pipes carry "zone")
+    def _zone_nodes(self):
+        if not hasattr(self, "_zn"):
+            zn = collections.defaultdict(set)
+            for l in self.links:
+                if l["kind"] == "PIPE" and not l.get("synthetic") and l.get("zone"):
+                    zn[l["zone"]].update((l["n1"], l["n2"]))
+            self._zn = zn
+        return self._zn
+
+    def node_zone(self, adj, n):
+        """Zone label of a node: length-weighted majority of its incident real pipes."""
+        w = collections.Counter()
+        for li in adj[n]:
+            l = self.links[li]
+            if l["kind"] == "PIPE" and not l.get("synthetic") and l.get("zone"):
+                w[l["zone"]] += l["length"]
+        return w.most_common(1)[0][0] if w else None
+
+    def zone_design_head(self, z, g):
+        """Head for a source of zone z at ground g: ground + reservoir_level, raised (by at most design_max_raise)
+        to give the zone's p90 ground design_min_pressure, lowered so its p10 ground sees <= design_max_static."""
+        C = self.C
+        zs = sorted(self.nodes[n]["elev"] for n in self._zone_nodes().get(z, ()))
+        base = g + C["reservoir_level"]
+        if not zs:
+            return base
+        p10, p90 = zs[int(0.1 * (len(zs) - 1))], zs[int(0.9 * (len(zs) - 1))]
+        lo, hi = p90 + C["design_min_pressure"], p10 + C["design_max_static"]
+        head = base
+        if head > hi:
+            head = max(hi, lo)
+        if head < lo:
+            head = min(lo, base + C["design_max_raise"])
+        return head
+
+    def zone_hgl(self, z):
+        """Design HGL of zone z from the service standard: p90 ground + design_min_pressure, unless that puts the
+        p10 ground above design_max_static; then the midpoint of the two limits. None if the zone is unknown."""
+        C = self.C
+        zs = sorted(self.nodes[n]["elev"] for n in self._zone_nodes().get(z, ()))
+        if not zs:
+            return None
+        p10, p90 = zs[int(0.1 * (len(zs) - 1))], zs[int(0.9 * (len(zs) - 1))]
+        lo, hi = p90 + C["design_min_pressure"], p10 + C["design_max_static"]
+        return lo if lo <= hi else (lo + hi) / 2
+
+    def _source_location(self, cand, hgl=None):
+        """Node of `cand` on a main >= design_node_min_mm (fallback 150 mm, then any) for a source: the highest such
+        node no higher than hgl - reservoir_level (where a reservoir at that level would sit), else the lowest."""
+        adj = self._adj_cache
+        for dmin in (self.C["design_node_min_mm"], 150, 0):
+            pts = [n for n in cand if any(self.links[li]["kind"] == "PIPE" and not self.links[li].get("synthetic")
+                                          and self.links[li]["diam"] >= dmin for li in adj[n])]
+            if pts:
+                if hgl is None:
+                    return max(pts, key=lambda n: (self.nodes[n]["elev"], -n))
+                below = [n for n in pts if self.nodes[n]["elev"] <= hgl - self.C["reservoir_level"]]
+                if below:
+                    return max(below, key=lambda n: (self.nodes[n]["elev"], -n))
+                return min(pts, key=lambda n: (self.nodes[n]["elev"], n))
+        return None
+
+    def zone_head(self, z):
+        """Design head of zone z, evaluated at the zone's highest trunk node (used for bulk points and PRVs)."""
+        if z is None:
+            return None
+        if not hasattr(self, "_zh"):
+            self._zh = {}
+        if z not in self._zh:
+            rule = self.C.get("zone_head_rule", "highest_trunk")
+            if rule == "design_hgl":
+                h = self.zone_hgl(z)
+                self._zh[z] = None if h is None else round(h, 2)
+            elif rule == "highest_trunk_raw":
+                self._adj_cache = self.adjacency()
+                n = self._source_location(self._zone_nodes().get(z, set()))
+                self._zh[z] = None if n is None else round(self.nodes[n]["elev"] + self.C["reservoir_level"], 2)
+            else:
+                self._adj_cache = self.adjacency()
+                n = self._source_location(self._zone_nodes().get(z, set()))
+                self._zh[z] = None if n is None else round(self.zone_design_head(z, self.nodes[n]["elev"]), 2)
+        return self._zh[z]
+
+    # 9a. zone design sources: every connected fragment of a zone (open pipes; PRVs and pumps separate) with at
+    #     least zone_source_min_km of main and no source gets a fixed-head source at its highest trunk node.
+    def zone_design_sources(self):
+        C, nodes, links = self.C, self.nodes, self.links
+        adj = self.adjacency()
+        self._adj_cache = adj
+        src = set(self.sources)
+        seen, added = set(), []
+        for start in range(len(nodes)):
+            if start in seen or nodes[start]["kind"] != "junction" or not adj[start]:
+                continue
+            comp, stack, km, has_src = {start}, [start], 0.0, False
+            seen.add(start)
+            while stack:
+                n = stack.pop()
+                for li in adj[n]:
+                    l = links[li]
+                    if l.get("closed") or l["kind"] in ("PRV", "PUMP"):
+                        continue
+                    m = l["n2"] if l["n1"] == n else l["n1"]
+                    if m in src:
+                        if not nodes[m].get("inactive"):
+                            has_src = True
+                        continue
+                    if l["kind"] == "PIPE" and not l.get("synthetic"):
+                        km += l["length"] / 2000  # each pipe is seen from both ends
+                    if m not in comp:
+                        comp.add(m)
+                        seen.add(m)
+                        stack.append(m)
+            if has_src or km < C["zone_source_min_km"]:
+                continue
+            z = collections.Counter(self.node_zone(adj, x) for x in comp).most_common(1)[0][0]
+            rule = C.get("zone_head_rule", "highest_trunk")
+            if rule in ("design_hgl", "highest_trunk_raw"):
+                hgl = self.zone_hgl(z) if rule == "design_hgl" else self.zone_head(z)
+                n = self._source_location(comp, hgl)
+                if n is None or hgl is None:
+                    continue
+                head = round(max(hgl, nodes[n]["elev"] + C["reservoir_level"]), 2)
+            else:
+                n = self._source_location(comp)
+                if n is None:
+                    continue
+                head = round(self.zone_design_head(z, nodes[n]["elev"]), 2)
+            ref = re.sub(r"[^A-Za-z0-9]", "", str(z or "Z"))[:20]
+            rid = f"ZS_{ref}"
+            k = 1
+            while any(nd["id"] == rid for nd in nodes):
+                k += 1
+                rid = f"ZS_{ref}_{k}"
+            xy = nodes[n]["xy"]
+            rn = self.new_node((xy[0] + 1.0, xy[1]), kind="reservoir", elev_=head, ident=rid[:31])
+            nodes[rn].update(ground=nodes[n]["elev"], src=[("DESIGN-HEAD ZONE SOURCE", z)], inactive=False)
+            dmax = max([links[li]["diam"] for li in adj[n] if links[li]["kind"] == "PIPE"] or [300])
+            links.append(dict(id=f"L_{rid}"[:31], kind="PIPE", n1=rn, n2=n, diam=dmax, C=130.0, length=1.0,
+                              coords=[nodes[rn]["xy"], xy], closed=False, mat="ASSUMED", synthetic=True,
+                              cv=C["sources_outflow_only"]))
+            self.sources.append(rn)
+            added.append([rid, z, round(km, 1), nodes[n]["elev"], head])
+        self.report["zone_design_sources"] = added
+
+    def set_prv_settings_from_zones(self):  # noqa: D401
+        """PRV setting = downstream zone head - downstream node elevation, within prv_setting_bounds."""
+        lo, hi = self.C["prv_setting_bounds"]
+        adj = self.adjacency()
+        n_set = 0
+        for l in self.KL:
+            if l["kind"] != "PRV":
+                continue
+            zh = self.zone_head(self.node_zone(adj, l["n2"]) or self.node_zone(adj, l["n1"]))
+            if zh is None:
+                continue
+            l["setting"] = round(min(hi, max(lo, zh - self.nodes[l["n2"]]["elev"])), 1)
+            n_set += 1
+        self.report["prv_settings_from_zones"] = n_set
 
     # 9b. inferred pressure-zone separation: sources whose heads differ by more than zone_dz must not share
     #     an open path. Close one pipe on the path where the ground crosses the middle of the band in which

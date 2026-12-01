@@ -5,18 +5,22 @@ from dataclasses import dataclass, field
 @dataclass
 class CityInput:
     # Pipes: dict(id, coords=[(x, y), ...], diam (mm), dflag (None | "unknown" | note), mat, year (None if unknown),
-    #             asset, gid). Ids must be unique and EPANET-safe (<= ~27 chars, no spaces).
+    #             asset, gid, optional zone label used by build.valve_junction_rule = "zone_minority").
+    #             Ids must be unique and EPANET-safe (<= ~27 chars, no spaces).
     pipes: list
     pipes_skipped: dict = field(default_factory=dict)
     # Pump points: (xy, (label, ref)); points closer than build.pump_cluster form one station.
     pumps: list = field(default_factory=list)
     # PRV points: (xy, (label, ref)).
     prvs: list = field(default_factory=list)
-    # Sources: (xy, kind "WTP" | "RES", (label, ref, owner)).
+    # Sources: (xy, kind "WTP" | "RES", (label, ref, owner)[, head_override_m]).
     sources: list = field(default_factory=list)
-    # Normally-closed valve points: xy.
+    # Normally-closed valve points: xy, or dict(xy=..., zone_boundary_only=True) to close only where the incident
+    # pipes' zone labels differ (e.g. district-metered-area boundaries inside one pressure zone are skipped).
     closed_valves: list = field(default_factory=list)
     # Customers in source order: dict(xy, cls "RES" | "NR") or dict(skip="reason") for skipped records.
     customers: list = field(default_factory=list)
     # Hydrant points used by the fire-flow check: xy.
     hydrants: list = field(default_factory=list)
+    # Free-form adapter diagnostics copied into the build report (e.g. inferred reservoirs).
+    notes: dict = field(default_factory=dict)

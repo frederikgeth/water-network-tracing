@@ -6,7 +6,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
 |---|---|---|
 | Mains length vs KPI (2,641 km) | 2765.4 km | PASS |
 | Customers vs connections (79.6k connections / 89.8k properties) | 76590 | PASS |
-| Main length per customer (KPI ~29 m/property) | 36.1 m | PASS |
+| Main length per customer (KPI ~29 m/property; range 20-45) | 36.1 m | PASS |
 | Average-day demand vs sourced (1,559 L/s) | 1558.7 L/s | PASS |
 | Demand per capita (KPI 660 L/p/d; design AD 600-660) | 660 L/p/d | PASS |
 | Share of length < DN100 (rider mains) | 17.8% | PASS |
@@ -19,6 +19,8 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
 | Avg-day peak hour: reservoir gross inflow (circulation artefact) | 0.0 L/s vs net 2409.1 | PASS |
 | Design peak day x peak hour: demand below 22 m | 7.6% | WARN |
 | EPANET 2.2 runs 24 h extended period | 25 steps, warnings 246 | PASS |
+| EPANET: hydraulically balanced at every step | 0 unbalanced steps | PASS |
+| EPANET: peak-hour demand below 22 m | 5.3% | FAIL |
 | EPANET vs WNTR: peak-hour demand below 22 m | 5.3% vs 5.3% | PASS |
 | Fire flow 15 L/s at peak hour, residual >= 12 m | 17/20 hydrants | PASS |
 

@@ -1,0 +1,1130 @@
+{
+ "pipes_in": 98927,
+ "pipes_skipped": {
+  "not potable": 2,
+  "not in service": 1831,
+  "scour/disused": 154
+ },
+ "diameter_flags": {},
+ "adapter_notes": {
+  "reservoirs_from_facility_codes": [
+   "RBM2",
+   "RC01",
+   "RC02",
+   "RUC3"
+  ],
+  "reservoirs_inferred": {
+   "COPM_LLZ": [
+    82.8,
+    41.1
+   ],
+   "CURR_HLZ": [
+    70.5,
+    50.6
+   ],
+   "MOLE_LLZ": [
+    67.4,
+    23.4
+   ],
+   "ROBI_LLZ": [
+    75.3,
+    24.4
+   ],
+   "TALL_LLZ": [
+    89.2,
+    37.3
+   ]
+  },
+  "zones_rejected_highest_trunk_dead_end": {
+   "ARUN_HLZ": [
+    60.3,
+    66.5
+   ],
+   "BURL_HLZ": [
+    71.9,
+    70.3
+   ],
+   "COOL_HLZ": [
+    63.3,
+    64.9
+   ],
+   "COOL_LLZ": [
+    20.6,
+    17.3
+   ],
+   "GAVN_HLZ": [
+    79.8,
+    78.6
+   ],
+   "GAVN_LLZ": [
+    12.3,
+    41.8
+   ],
+   "GILS_LLZ": [
+    79.0,
+    72.0
+   ],
+   "GRTR_HLZ": [
+    72.1,
+    138.4
+   ],
+   "HELE_HLZ": [
+    77.5,
+    78.0
+   ],
+   "HELE_LLZ": [
+    14.3,
+    23.1
+   ],
+   "HIPK_ILZ": [
+    87.0,
+    113.5
+   ],
+   "MUDG_LLZ": [
+    58.6,
+    46.5
+   ],
+   "NERA_LLZ": [
+    24.0,
+    17.7
+   ],
+   "NESH_LLZ": [
+    27.2,
+    44.9
+   ],
+   "ORME_HLZ": [
+    90.4,
+    90.4
+   ],
+   "RECK_HLZ": [
+    81.1,
+    114.2
+   ],
+   "RECK_LLZ": [
+    12.5,
+    27.1
+   ],
+   "SFDR_HLZ": [
+    112.1,
+    116.7
+   ],
+   "SIMP_HLZ": [
+    79.7,
+    133.7
+   ],
+   "SPWT_LLZ": [
+    21.1,
+    18.3
+   ],
+   "STAP_LLZ": [
+    5.6,
+    21.1
+   ],
+   "STRD_HLZ": [
+    75.2,
+    183.6
+   ],
+   "W-GA-RESVR-RUC3": [
+    98.3,
+    98.6
+   ],
+   "W-PW-RESVR-RC01": [
+    80.3,
+    80.3
+   ],
+   "WORO_LLZ": [
+    -1.7,
+    10.8
+   ],
+   "YATA_LLZ": [
+    16.0,
+    48.8
+   ]
+  },
+  "zones_without_trunk_dead_end": [
+   "ASHM_HLZ",
+   "BANN_HLZ",
+   "BOEA_HLZ",
+   "BOSH_HLZ",
+   "BURL_LLZ",
+   "CAHL_HLZ",
+   "CANO_HLZ",
+   "CLWT_HLZ",
+   "CLWT_LLZ",
+   "COCR_HLZ",
+   "CUHL_HLZ",
+   "CURR_LLZ",
+   "CUWT_LLZ",
+   "DUCT_ILZ",
+   "ELAN_LLZ",
+   "GLDR_HLZ",
+   "HIPK_HLZ",
+   "HOIS_LLZ",
+   "KERD_HLZ",
+   "MAUD_ILZ",
+   "MTNT_HLZ",
+   "MTNT_LLZ",
+   "MUFR_HLZ",
+   "NTPK_HLZ",
+   "ORME_LLZ",
+   "PACP_HLZ",
+   "PKLK_HLZ",
+   "PRRD_LLZ",
+   "RCPM_HLZ",
+   "SFDR_ILZ",
+   "SKTC_HLZ",
+   "SULL_HLZ",
+   "TAHT_HLZ",
+   "TAHT_ILZ",
+   "TARD_HLZ",
+   "TREE_HLZ",
+   "TUDR_HLZ",
+   "TUHT_HLZ",
+   "TVAL_HLZ",
+   "U-NR-COOME",
+   "U-PR-RESVR-RC02",
+   "UPCO_HLZ",
+   "VPDR_HLZ",
+   "W-GA-WPUMP-PMA4",
+   "W-GA-WPUMP-POX7",
+   "W-GA-WPUMP-PUC6",
+   "W-MO-WPUMP-PCA1",
+   "W-MO-WPUMP-PMA3",
+   "W-MO-WPUMP-PW7",
+   "W-MU-CTRLV-VRC1",
+   "W-MU-RESVR-RBM2",
+   "W-MU-WPUMP-MU14",
+   "W-MU-WPUMP-PBU1",
+   "W-MU-WPUMP-PSS4",
+   "W-MU-WPUMP-PSS6",
+   "W-PW-WPUMP-PCO5",
+   "W-ST-WPUMP-PDA4",
+   "W-ST-WPUMP-PDA5",
+   "WADR_HLZ",
+   "WADR_ILZ",
+   "WEBL_HLZ",
+   "WOST_HLZ"
+  ],
+  "bulk_supply_points": [
+   "00762529",
+   "00762530",
+   "00762531",
+   "00762532",
+   "00762533",
+   "00762534",
+   "00762535",
+   "00762536",
+   "00762537",
+   "00762538",
+   "00762539",
+   "00762540",
+   "00762541",
+   "00762542",
+   "00762543",
+   "00762544"
+  ],
+  "_format": "zone: [ground at dead end, zone p90 pipe ground] in m"
+ },
+ "tjunction_repairs": 2237,
+ "gap_bridges": 875,
+ "pump_points": 66,
+ "pump_stations_after_clustering": 65,
+ "prv_points": 176,
+ "devices_unplaced": {
+  "PUMP": 9,
+  "PRV": 3
+ },
+ "ring_pipes_split": 1,
+ "unknown_diameter_inherited": 0,
+ "unknown_diameter_defaulted": 0,
+ "nodes_without_dem_value_set_to_0": 0,
+ "reservoir_tank_points": 25,
+ "reservoir_sites_after_clustering": 19,
+ "treatment_plants": 0,
+ "pumped_treatment_plants_inactive": 0,
+ "sources_unplaced": [],
+ "inactive_sources": [],
+ "devices": {
+  "PUMP placed": 56,
+  "PRV placed": 171,
+  "PRV no incident pipe": 2
+ },
+ "wtp_pressure_breaks": [],
+ "closed_valves": {
+  "closed valves": 651,
+  "closed minority-zone pipes at node (valve at zone boundary)": 69,
+  "closed smallest pipe at node (valve at junction)": 581,
+  "closed pipe (valve mid-pipe)": 1
+ },
+ "zone_design_sources": [
+  [
+   "ZS_COPMLLZ",
+   "COPM_LLZ",
+   15.7,
+   28.23,
+   104.9
+  ],
+  [
+   "ZS_SPWTLLZ",
+   "SPWT_LLZ",
+   196.2,
+   48.95,
+   53.95
+  ],
+  [
+   "ZS_WOROLLZ",
+   "WORO_LLZ",
+   154.5,
+   35.9,
+   40.9
+  ],
+  [
+   "ZS_TALLLLZ",
+   "TALL_LLZ",
+   134.5,
+   88.0,
+   94.98
+  ],
+  [
+   "ZS_BURLLLZ",
+   "BURL_LLZ",
+   54.2,
+   69.65,
+   74.65
+  ],
+  [
+   "ZS_COPMLLZ_2",
+   "COPM_LLZ",
+   223.2,
+   40.93,
+   104.9
+  ],
+  [
+   "ZS_ELANLLZ",
+   "ELAN_LLZ",
+   13.2,
+   2.17,
+   8.85
+  ],
+  [
+   "ZS_ROBILLZ",
+   "ROBI_LLZ",
+   22.6,
+   22.04,
+   80.3
+  ],
+  [
+   "ZS_ORMELLZ",
+   "ORME_LLZ",
+   17.8,
+   27.67,
+   75.47
+  ],
+  [
+   "ZS_GAVNHLZ",
+   "GAVN_HLZ",
+   69.7,
+   102.0,
+   131.95
+  ],
+  [
+   "ZS_ORMELLZ_2",
+   "ORME_LLZ",
+   2.2,
+   39.17,
+   75.47
+  ],
+  [
+   "ZS_WOROLLZ_2",
+   "WORO_LLZ",
+   40.2,
+   4.88,
+   40.9
+  ],
+  [
+   "ZS_MOLELLZ",
+   "MOLE_LLZ",
+   20.7,
+   9.78,
+   137.35
+  ],
+  [
+   "ZS_GAVNHLZ_2",
+   "GAVN_HLZ",
+   3.0,
+   14.21,
+   131.95
+  ],
+  [
+   "ZS_MUDGLLZ",
+   "MUDG_LLZ",
+   105.4,
+   75.18,
+   81.79
+  ],
+  [
+   "ZS_MOLELLZ_2",
+   "MOLE_LLZ",
+   44.5,
+   20.28,
+   137.35
+  ],
+  [
+   "ZS_CLWTLLZ",
+   "CLWT_LLZ",
+   32.7,
+   73.39,
+   79.35
+  ],
+  [
+   "ZS_SPWTLLZ_2",
+   "SPWT_LLZ",
+   12.5,
+   3.42,
+   53.95
+  ],
+  [
+   "ZS_PRRDLLZ",
+   "PRRD_LLZ",
+   8.2,
+   50.96,
+   55.96
+  ],
+  [
+   "ZS_WOROLLZ_3",
+   "WORO_LLZ",
+   5.7,
+   20.94,
+   40.9
+  ],
+  [
+   "ZS_NESHLLZ",
+   "NESH_LLZ",
+   103.5,
+   160.36,
+   165.36
+  ],
+  [
+   "ZS_MOLELLZ_3",
+   "MOLE_LLZ",
+   4.5,
+   19.69,
+   137.35
+  ],
+  [
+   "ZS_COPMLLZ_3",
+   "COPM_LLZ",
+   10.5,
+   11.6,
+   104.9
+  ],
+  [
+   "ZS_ELANLLZ_2",
+   "ELAN_LLZ",
+   6.8,
+   3.58,
+   8.85
+  ],
+  [
+   "ZS_TALLLLZ_2",
+   "TALL_LLZ",
+   9.6,
+   42.03,
+   94.98
+  ],
+  [
+   "ZS_NESHLLZ_2",
+   "NESH_LLZ",
+   18.4,
+   21.79,
+   165.36
+  ],
+  [
+   "ZS_BURLLLZ_2",
+   "BURL_LLZ",
+   28.9,
+   21.66,
+   74.65
+  ],
+  [
+   "ZS_WOROLLZ_4",
+   "WORO_LLZ",
+   24.2,
+   7.77,
+   40.9
+  ],
+  [
+   "ZS_GAVNLLZ",
+   "GAVN_LLZ",
+   29.6,
+   28.45,
+   65.22
+  ],
+  [
+   "ZS_ORMELLZ_3",
+   "ORME_LLZ",
+   53.2,
+   32.66,
+   75.47
+  ],
+  [
+   "ZS_GAVNHLZ_3",
+   "GAVN_HLZ",
+   3.6,
+   30.67,
+   131.95
+  ],
+  [
+   "ZS_HELELLZ",
+   "HELE_LLZ",
+   2.8,
+   67.08,
+   81.67
+  ],
+  [
+   "ZS_COPMLLZ_4",
+   "COPM_LLZ",
+   13.9,
+   28.77,
+   104.9
+  ],
+  [
+   "ZS_GAVNHLZ_4",
+   "GAVN_HLZ",
+   3.6,
+   13.58,
+   131.95
+  ],
+  [
+   "ZS_ORMELLZ_4",
+   "ORME_LLZ",
+   21.1,
+   11.14,
+   75.47
+  ],
+  [
+   "ZS_HOISLLZ",
+   "HOIS_LLZ",
+   6.1,
+   9.55,
+   14.55
+  ],
+  [
+   "ZS_CANOHLZ",
+   "CANO_HLZ",
+   5.2,
+   28.15,
+   97.64
+  ],
+  [
+   "ZS_HELELLZ_2",
+   "HELE_LLZ",
+   13.0,
+   22.82,
+   81.67
+  ],
+  [
+   "ZS_PKLKHLZ",
+   "PKLK_HLZ",
+   5.7,
+   74.21,
+   79.21
+  ],
+  [
+   "ZS_ARUNHLZ",
+   "ARUN_HLZ",
+   5.0,
+   72.18,
+   100.18
+  ],
+  [
+   "ZS_COPMLLZ_5",
+   "COPM_LLZ",
+   6.2,
+   64.07,
+   104.9
+  ],
+  [
+   "ZS_SPWTLLZ_3",
+   "SPWT_LLZ",
+   14.2,
+   6.47,
+   53.95
+  ],
+  [
+   "ZS_SPWTLLZ_4",
+   "SPWT_LLZ",
+   2.5,
+   5.11,
+   53.95
+  ],
+  [
+   "ZS_COCRHLZ",
+   "COCR_HLZ",
+   8.3,
+   32.47,
+   37.91
+  ],
+  [
+   "ZS_BANNHLZ",
+   "BANN_HLZ",
+   2.2,
+   34.78,
+   39.78
+  ],
+  [
+   "ZS_SPWTLLZ_5",
+   "SPWT_LLZ",
+   16.2,
+   13.68,
+   53.95
+  ],
+  [
+   "ZS_COOLLLZ",
+   "COOL_LLZ",
+   17.7,
+   61.46,
+   68.12
+  ],
+  [
+   "ZS_CLWTHLZ",
+   "CLWT_HLZ",
+   4.6,
+   73.53,
+   116.44
+  ],
+  [
+   "ZS_RECKLLZ",
+   "RECK_LLZ",
+   14.9,
+   28.3,
+   70.53
+  ],
+  [
+   "ZS_MUDGLLZ_2",
+   "MUDG_LLZ",
+   3.1,
+   21.38,
+   81.79
+  ],
+  [
+   "ZS_WADRILZ",
+   "WADR_ILZ",
+   4.0,
+   150.71,
+   155.71
+  ],
+  [
+   "ZS_TAHTHLZ",
+   "TAHT_HLZ",
+   14.9,
+   115.23,
+   123.41
+  ],
+  [
+   "ZS_BOSHHLZ",
+   "BOSH_HLZ",
+   4.2,
+   55.46,
+   162.63
+  ],
+  [
+   "ZS_BOSHHLZ_2",
+   "BOSH_HLZ",
+   2.3,
+   72.08,
+   162.63
+  ],
+  [
+   "ZS_STRDHLZ",
+   "STRD_HLZ",
+   2.3,
+   72.89,
+   80.63
+  ],
+  [
+   "ZS_RECKLLZ_2",
+   "RECK_LLZ",
+   38.2,
+   8.99,
+   70.53
+  ],
+  [
+   "ZS_BURLLLZ_3",
+   "BURL_LLZ",
+   48.9,
+   7.58,
+   74.65
+  ],
+  [
+   "ZS_WOROLLZ_5",
+   "WORO_LLZ",
+   3.8,
+   2.34,
+   40.9
+  ],
+  [
+   "ZS_ROBILLZ_2",
+   "ROBI_LLZ",
+   11.6,
+   8.02,
+   80.3
+  ],
+  [
+   "ZS_SKTCHLZ",
+   "SKTC_HLZ",
+   4.4,
+   78.63,
+   83.63
+  ],
+  [
+   "ZS_TALLLLZ_3",
+   "TALL_LLZ",
+   7.8,
+   16.67,
+   94.98
+  ],
+  [
+   "ZS_ELANLLZ_3",
+   "ELAN_LLZ",
+   34.2,
+   3.61,
+   8.85
+  ],
+  [
+   "ZS_ELANLLZ_4",
+   "ELAN_LLZ",
+   17.7,
+   3.38,
+   8.85
+  ],
+  [
+   "ZS_TALLLLZ_4",
+   "TALL_LLZ",
+   19.8,
+   5.73,
+   94.98
+  ],
+  [
+   "ZS_COOLLLZ_2",
+   "COOL_LLZ",
+   18.2,
+   12.35,
+   68.12
+  ],
+  [
+   "ZS_CUWTLLZ",
+   "CUWT_LLZ",
+   5.7,
+   4.22,
+   72.14
+  ],
+  [
+   "ZS_CURRLLZ",
+   "CURR_LLZ",
+   9.5,
+   19.7,
+   62.15
+  ],
+  [
+   "ZS_SULLHLZ",
+   "SULL_HLZ",
+   3.3,
+   50.3,
+   55.86
+  ],
+  [
+   "ZS_ELANLLZ_5",
+   "ELAN_LLZ",
+   12.0,
+   3.36,
+   8.85
+  ],
+  [
+   "ZS_SIMPHLZ",
+   "SIMP_HLZ",
+   2.4,
+   81.16,
+   153.13
+  ],
+  [
+   "ZS_TALLLLZ_5",
+   "TALL_LLZ",
+   4.3,
+   13.81,
+   94.98
+  ],
+  [
+   "ZS_ROBILLZ_3",
+   "ROBI_LLZ",
+   19.1,
+   12.94,
+   80.3
+  ],
+  [
+   "ZS_WOROLLZ_6",
+   "WORO_LLZ",
+   10.0,
+   10.0,
+   40.9
+  ],
+  [
+   "ZS_GRTRHLZ",
+   "GRTR_HLZ",
+   2.8,
+   75.77,
+   83.63
+  ],
+  [
+   "ZS_WOROLLZ_7",
+   "WORO_LLZ",
+   8.1,
+   15.61,
+   40.9
+  ],
+  [
+   "ZS_DUCTILZ",
+   "DUCT_ILZ",
+   7.0,
+   106.47,
+   111.47
+  ],
+  [
+   "ZS_ROBILLZ_4",
+   "ROBI_LLZ",
+   27.1,
+   13.85,
+   80.3
+  ],
+  [
+   "ZS_ROBILLZ_5",
+   "ROBI_LLZ",
+   14.6,
+   21.13,
+   80.3
+  ],
+  [
+   "ZS_MOLELLZ_4",
+   "MOLE_LLZ",
+   22.9,
+   5.8,
+   137.35
+  ],
+  [
+   "ZS_WOROLLZ_8",
+   "WORO_LLZ",
+   8.8,
+   5.01,
+   40.9
+  ],
+  [
+   "ZS_WOROLLZ_9",
+   "WORO_LLZ",
+   7.5,
+   3.5,
+   40.9
+  ],
+  [
+   "ZS_WOROLLZ_10",
+   "WORO_LLZ",
+   7.6,
+   7.66,
+   40.9
+  ],
+  [
+   "ZS_SFDRHLZ",
+   "SFDR_HLZ",
+   5.4,
+   96.84,
+   118.84
+  ],
+  [
+   "ZS_HIPKILZ",
+   "HIPK_ILZ",
+   8.7,
+   113.14,
+   165.26
+  ],
+  [
+   "ZS_HIPKHLZ",
+   "HIPK_HLZ",
+   2.0,
+   155.98,
+   165.26
+  ],
+  [
+   "ZS_NESHLLZ_3",
+   "NESH_LLZ",
+   9.2,
+   27.48,
+   165.36
+  ],
+  [
+   "ZS_MOLELLZ_5",
+   "MOLE_LLZ",
+   4.4,
+   4.61,
+   137.35
+  ],
+  [
+   "ZS_MOLELLZ_6",
+   "MOLE_LLZ",
+   17.5,
+   12.26,
+   137.35
+  ],
+  [
+   "ZS_MOLELLZ_7",
+   "MOLE_LLZ",
+   20.4,
+   14.17,
+   137.35
+  ],
+  [
+   "ZS_MOLELLZ_8",
+   "MOLE_LLZ",
+   2.6,
+   4.02,
+   137.35
+  ],
+  [
+   "ZS_ARUNHLZ_2",
+   "ARUN_HLZ",
+   9.6,
+   94.68,
+   100.18
+  ],
+  [
+   "ZS_NESHLLZ_4",
+   "NESH_LLZ",
+   8.4,
+   26.08,
+   165.36
+  ],
+  [
+   "ZS_NESHLLZ_5",
+   "NESH_LLZ",
+   8.9,
+   28.1,
+   165.36
+  ],
+  [
+   "ZS_SPWTLLZ_6",
+   "SPWT_LLZ",
+   11.9,
+   9.6,
+   53.95
+  ],
+  [
+   "ZS_SPWTLLZ_7",
+   "SPWT_LLZ",
+   8.0,
+   13.87,
+   53.95
+  ],
+  [
+   "ZS_CLWTLLZ_2",
+   "CLWT_LLZ",
+   2.9,
+   41.18,
+   79.35
+  ],
+  [
+   "ZS_SPWTLLZ_8",
+   "SPWT_LLZ",
+   4.9,
+   12.52,
+   53.95
+  ],
+  [
+   "ZS_HIPKILZ_2",
+   "HIPK_ILZ",
+   2.3,
+   69.14,
+   165.26
+  ],
+  [
+   "ZS_SPWTLLZ_9",
+   "SPWT_LLZ",
+   12.7,
+   31.36,
+   53.95
+  ],
+  [
+   "ZS_SPWTLLZ_10",
+   "SPWT_LLZ",
+   26.2,
+   29.52,
+   53.95
+  ],
+  [
+   "ZS_KERDHLZ",
+   "KERD_HLZ",
+   4.0,
+   46.95,
+   74.32
+  ],
+  [
+   "ZS_NESHLLZ_6",
+   "NESH_LLZ",
+   5.6,
+   97.6,
+   165.36
+  ]
+ ],
+ "zone_separation_closures": [
+  [
+   "RES_B762532",
+   "RES_B762535",
+   "P38343",
+   8.2
+  ]
+ ],
+ "closed_pipes_reopened_to_avoid_orphans": [
+  "P2793",
+  "P3814",
+  "P4194",
+  "P4597",
+  "P9866",
+  "P10238",
+  "P11074",
+  "P15715",
+  "P19347",
+  "P21143",
+  "P23673",
+  "P27344",
+  "P29622",
+  "P29950",
+  "P36181",
+  "P36990",
+  "P37358",
+  "P38484",
+  "P43056",
+  "P48761",
+  "P48768",
+  "P55294",
+  "P57084",
+  "P57272",
+  "P61370",
+  "P67740",
+  "P70679",
+  "P71589",
+  "P72506",
+  "P72518",
+  "P72532",
+  "P72740",
+  "P74035",
+  "P79651",
+  "P82593",
+  "P83142",
+  "P83541",
+  "P83939",
+  "P97818"
+ ],
+ "components_total": 189,
+ "components_kept": 9,
+ "dropped_components_km_top10": [
+  0.82,
+  0.59,
+  0.57,
+  0.45,
+  0.25,
+  0.22,
+  0.2,
+  0.1,
+  0.09,
+  0.08
+ ],
+ "dropped_km_total": 5.2,
+ "meters": {
+  "skipped (not potable / not in service)": 9168,
+  "allocated RES": 142305,
+  "allocated NR": 24498,
+  "no kept main within snap distance": 146,
+  "skipped (fire service)": 1548
+ },
+ "demand_Lps": {
+  "residential_per_meter": 0.00983,
+  "nonres_per_meter": 0.0195,
+  "unbilled_authorised_scale": 1.01,
+  "losses_total": 214.9,
+  "losses_L_per_km_per_s": 0.0626
+ },
+ "total_base_demand_Lps": 2090.3,
+ "prvs_flipped_by_presolve": 54,
+ "model": {
+  "junctions": 93747,
+  "reservoirs": 121,
+  "pipes": 98569,
+  "closed_pipes": 610,
+  "pumps": 54,
+  "prvs": 169,
+  "pipe_km": 3434.5,
+  "base_demand_Lps": 2090.3
+ },
+ "config": {
+  "snap_tol": 0.01,
+  "tjunction_tol": 0.5,
+  "device_snap": 10.0,
+  "valve_snap": 1.0,
+  "node_snap": 0.5,
+  "structure_link_max": 50.0,
+  "structure_cluster": 150.0,
+  "sources_outflow_only": true,
+  "orient_prvs_by_flow": true,
+  "wtp_pump_radius": 500.0,
+  "infer_zone_boundaries": true,
+  "zone_dz": 60.0,
+  "zone_boundary_as_prv": false,
+  "zone_prv_offset": 2.0,
+  "zone_pmax": 80.0,
+  "zone_pmin": 22.0,
+  "raw_inflow_dz": 20.0,
+  "clearwater_dz": 15.0,
+  "reservoir_level": 5.0,
+  "wtp_level": 3.0,
+  "meter_snap": 150.0,
+  "residential_ML": 43680.4,
+  "nonresidential_ML": 14889.8,
+  "sourced_ML": 65920.6,
+  "losses_ML": 6777.0,
+  "nonres_meter_min_mm": 32,
+  "prv_setting": 40.0,
+  "pump_wtp": [
+   150.0,
+   50.0
+  ],
+  "pump_booster": [
+   20.0,
+   30.0
+  ],
+  "pump_cluster": 30.0,
+  "unknown_diameter": 100.0,
+  "ref_year": 2026,
+  "unknown_age": 40,
+  "min_length": 0.1,
+  "keep_only_sourced_components": true,
+  "gap_bridge_tol": 2.0,
+  "valve_junction_rule": "zone_minority",
+  "closed_valve_uses": [
+   "RESERVOIR ZONE",
+   "DMA BOUNDARY"
+  ],
+  "zone_boundary_valve_uses": [],
+  "res_trunk_min_mm": 225,
+  "res_deadend_clearance": 2.0,
+  "res_min_above_p90": 17.0,
+  "zone_design_sources": true,
+  "zone_source_min_km": 2.0,
+  "zone_head_rule": "highest_trunk_raw",
+  "design_node_min_mm": 225,
+  "design_min_pressure": 22.0,
+  "design_max_raise": 30.0,
+  "design_max_static": 80.0,
+  "prv_setting_from_zone": false,
+  "prv_setting_bounds": [
+   15.0,
+   80.0
+  ]
+ }
+}

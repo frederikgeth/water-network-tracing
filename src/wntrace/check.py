@@ -191,18 +191,27 @@ class Checker:
             return dict(ok=False, error=str(e)[:300])
 
 
+def _rows_or_error(rows, scenario, label):
+    """Keep rows that need `scenario` only if it solved; otherwise one FAIL row naming the solver error."""
+    if "error" in scenario:
+        return [(f"{label}: WNTR snapshot solves", "did not converge: " + scenario["error"][:60], "FAIL")]
+    return rows
+
+
 def verdict_rows(report, R):
     s, pk, pd, st = report["structure"], report["avg_day_peak_hour"], report["peak_day_peak_hour"], report["static"]
     lpcd_kpi = R["kpi_sourced_Lps"] * 86400 / R["kpi_population"]
     ad = R.get("design_ad_L_per_person")
-    rows = [
-        (f"Mains length vs KPI ({R['kpi_mains_km']:,.0f} km)", f"{s['pipe_km']} km",
-         verdict(abs(s['pipe_km'] / R['kpi_mains_km'] - 1) < 0.1)),
-        (f"Customers vs connections ({R['kpi_connections'] / 1000:.1f}k connections / "
-         f"{R['kpi_properties'] / 1000:.1f}k properties)", f"{s['meters_allocated']}",
-         verdict(0.8 < s['meters_allocated'] / R['kpi_connections'] < 1.1)),
-        (f"Main length per customer (KPI ~{R['kpi_m_per_property']:.0f} m/property)", f"{s['m_main_per_meter']} m",
-         verdict(20 < s['m_main_per_meter'] < 45)),
+    lo, hi = R.get("m_per_customer_range", [20, 45])
+    rows = [(f"Mains length vs KPI ({R['kpi_mains_km']:,.0f} km)", f"{s['pipe_km']} km",
+             verdict(abs(s['pipe_km'] / R['kpi_mains_km'] - 1) < 0.1))]
+    if R.get("kpi_connections"):
+        rows.append((f"Customers vs connections ({R['kpi_connections'] / 1000:.1f}k connections / "
+                     f"{R['kpi_properties'] / 1000:.1f}k properties)", f"{s['meters_allocated']}",
+                     verdict(0.8 < s['meters_allocated'] / R['kpi_connections'] < 1.1)))
+    rows += [
+        (f"Main length per customer (KPI ~{R['kpi_m_per_property']:.0f} m/property; range {lo}-{hi})",
+         f"{s['m_main_per_meter']} m", verdict(lo < s['m_main_per_meter'] < hi)),
         (f"Average-day demand vs sourced ({R['kpi_sourced_Lps']:,.0f} L/s)", f"{s['avg_day_demand_Lps']} L/s",
          verdict(abs(s['avg_day_demand_Lps'] / R['kpi_sourced_Lps'] - 1) < 0.05)),
         (f"Demand per capita (KPI {lpcd_kpi:.0f} L/p/d" + (f"; design AD {ad[0]}-{ad[1]}" if ad else "") + ")",
@@ -211,45 +220,83 @@ def verdict_rows(report, R):
         ("Share of length < DN100 (rider mains)", f"{s['length_share_by_diameter']['<DN100']:.1%}",
          verdict(s['length_share_by_diameter']['<DN100'] < 0.25, True)),
         ("Dead-end junction share", f"{s['dead_end_share']:.1%}", verdict(s['dead_end_share'] < 0.2, True)),
-        (f"Near-static pressure > {R['p_max_static']:.0f} m (share of customer demand)",
-         f"{st['share_customer_demand_above_80m']:.1%}",
-         verdict(st['share_customer_demand_above_80m'] < 0.05, st['share_customer_demand_above_80m'] < 0.15)),
-        (f"Avg-day peak hour: demand below {R['p_min_service']:.0f} m",
-         f"{pk['share_customer_demand_below_22m']:.1%}",
-         verdict(pk['share_customer_demand_below_22m'] < 0.02, pk['share_customer_demand_below_22m'] < 0.05)),
-        ("Avg-day peak hour: median customer pressure", f"{pk['customer_p50_m']} m",
-         verdict(30 <= pk['customer_p50_m'] <= 70)),
-        (f"Avg-day peak hour: pipe length with v > {R['v_max_design']} m/s",
-         f"{pk['share_pipe_length_v_above_2.5']:.2%}",
-         verdict(pk['share_pipe_length_v_above_2.5'] < 0.005, pk['share_pipe_length_v_above_2.5'] < 0.02)),
-        (f"Avg-day peak hour: trunk length with > {R['hl_trunk_max']:.0f} m/km",
-         f"{pk['share_trunk_length_headloss_above_5m_per_km']:.1%}",
-         verdict(pk['share_trunk_length_headloss_above_5m_per_km'] < 0.05,
-                 pk['share_trunk_length_headloss_above_5m_per_km'] < 0.15)),
-        ("Avg-day peak hour: reservoir gross inflow (circulation artefact)",
-         f"{pk['reservoir_gross_inflow_Lps']} L/s vs net {pk['reservoir_net_supply_Lps']}",
-         verdict(pk['reservoir_gross_inflow_Lps'] < 0.2 * pk['reservoir_net_supply_Lps'],
-                 pk['reservoir_gross_inflow_Lps'] < pk['reservoir_net_supply_Lps'])),
     ]
+    if "error" not in st:
+        rows.append((f"Near-static pressure > {R['p_max_static']:.0f} m (share of customer demand)",
+                     f"{st['share_customer_demand_above_80m']:.1%}",
+                     verdict(st['share_customer_demand_above_80m'] < 0.05, st['share_customer_demand_above_80m'] < 0.15)))
+    else:
+        rows += _rows_or_error([], st, "Near-static")
+    if "error" not in pk:
+        rows += [
+            (f"Avg-day peak hour: demand below {R['p_min_service']:.0f} m",
+             f"{pk['share_customer_demand_below_22m']:.1%}",
+             verdict(pk['share_customer_demand_below_22m'] < 0.02, pk['share_customer_demand_below_22m'] < 0.05)),
+            ("Avg-day peak hour: median customer pressure", f"{pk['customer_p50_m']} m",
+             verdict(30 <= pk['customer_p50_m'] <= 70)),
+            (f"Avg-day peak hour: pipe length with v > {R['v_max_design']} m/s",
+             f"{pk['share_pipe_length_v_above_2.5']:.2%}",
+             verdict(pk['share_pipe_length_v_above_2.5'] < 0.005, pk['share_pipe_length_v_above_2.5'] < 0.02)),
+            (f"Avg-day peak hour: trunk length with > {R['hl_trunk_max']:.0f} m/km",
+             f"{pk['share_trunk_length_headloss_above_5m_per_km']:.1%}",
+             verdict(pk['share_trunk_length_headloss_above_5m_per_km'] < 0.05,
+                     pk['share_trunk_length_headloss_above_5m_per_km'] < 0.15)),
+            ("Avg-day peak hour: reservoir gross inflow (circulation artefact)",
+             f"{pk['reservoir_gross_inflow_Lps']} L/s vs net {pk['reservoir_net_supply_Lps']}",
+             verdict(pk['reservoir_gross_inflow_Lps'] < 0.2 * pk['reservoir_net_supply_Lps'],
+                     pk['reservoir_gross_inflow_Lps'] < pk['reservoir_net_supply_Lps'])),
+        ]
+    else:
+        rows += _rows_or_error([], pk, "Avg-day peak hour")
     if "error" not in pd:
         rows.append((f"Design peak day x peak hour: demand below {R['p_min_service']:.0f} m",
                      f"{pd['share_customer_demand_below_22m']:.1%}",
                      verdict(pd['share_customer_demand_below_22m'] < 0.05, pd['share_customer_demand_below_22m'] < 0.15)))
+    else:
+        rows += _rows_or_error([], pd, "Design peak day x peak hour")
     ep = report.get("epanet_24h", {})
     if ep:
+        unbal = ep.get("warnings", {}).get("WARNING: System unbalanced", 0)
         rows.append(("EPANET 2.2 runs 24 h extended period",
                      f"{ep.get('timesteps', 0)} steps, warnings {sum(ep.get('warnings', {}).values())}"
                      if ep.get("ok") else "not run (" + ep.get("error", "")[:60] + ")", verdict(ep.get("ok", False))))
         if ep.get("ok"):
-            rows.append((f"EPANET vs WNTR: peak-hour demand below {R['p_min_service']:.0f} m",
-                         f"{ep['share_customer_demand_below_22m_peak']:.1%} vs {pk['share_customer_demand_below_22m']:.1%}",
-                         verdict(abs(ep['share_customer_demand_below_22m_peak']
-                                     - pk['share_customer_demand_below_22m']) < 0.01)))
+            rows.append(("EPANET: hydraulically balanced at every step", f"{unbal} unbalanced steps", verdict(unbal == 0)))
+            rows.append((f"EPANET: peak-hour demand below {R['p_min_service']:.0f} m",
+                         f"{ep['share_customer_demand_below_22m_peak']:.1%}",
+                         verdict(ep['share_customer_demand_below_22m_peak'] < 0.02,
+                                 ep['share_customer_demand_below_22m_peak'] < 0.05)))
+            if "error" not in pk:
+                rows.append((f"EPANET vs WNTR: peak-hour demand below {R['p_min_service']:.0f} m",
+                             f"{ep['share_customer_demand_below_22m_peak']:.1%} vs {pk['share_customer_demand_below_22m']:.1%}",
+                             verdict(abs(ep['share_customer_demand_below_22m_peak']
+                                         - pk['share_customer_demand_below_22m']) < 0.01)))
     ff = report["fire_flow"]
+    if ff.get("error"):
+        rows.append((f"Fire flow {R['fire_flow']:.0f} L/s at peak hour", "not run: " + ff["error"], "FAIL"))
+        return rows
     rows.append((f"Fire flow {R['fire_flow']:.0f} L/s at peak hour, residual >= {R['fire_residual']:.0f} m",
                  f"{ff['passing_12m']}/{ff['samples']} hydrants",
                  verdict(ff['passing_12m'] >= 0.8 * ff['samples'], ff['passing_12m'] >= 0.5 * ff['samples'])))
     return rows
+
+
+def render_report(city, report=None):
+    """Write models/<city>/sanity_report.md from the report (or the saved sanity_report.json); returns the table."""
+    if report is None:
+        with open(city.out_dir / "sanity_report.json") as f:
+            report = json.load(f)
+    rows = verdict_rows(report, city.check)
+    md = [f"# {city.title} model - sanity report", "",
+          "Smell tests, not validation. Criteria and sources: see README.md and cities/"
+          f"{city.name}/city.toml.", "",
+          "| Check | Model | Verdict |", "|---|---|---|"]
+    md += [f"| {a} | {b} | {v} |" for a, b, v in rows]
+    table = "\n".join(md)
+    md += ["", "## Raw metrics", "", "```json", json.dumps(report, indent=1), "```", ""]
+    with open(city.out_dir / "sanity_report.md", "w") as f:
+        f.write("\n".join(md))
+    return table
 
 
 def check_city(city, epanet=True):
@@ -261,32 +308,22 @@ def check_city(city, epanet=True):
     report = collections.OrderedDict()
     print("structure ...", flush=True)
     report["structure"] = c.structure_metrics()
-    print("near-static (5% of 03:00 demand) ...", flush=True)
-    report["static"] = c.hydraulic_metrics(*c.snapshot(hour=3, mult=0.05))  # CVs need some flow to converge
-    print("average day, 03:00 ...", flush=True)
-    report["avg_day_night"] = c.hydraulic_metrics(*c.snapshot(hour=3))
-    print(f"average day, peak hour {c.peak_h}:00 ...", flush=True)
-    report["avg_day_peak_hour"] = c.hydraulic_metrics(*c.snapshot(hour=c.peak_h))
-    print("design peak day x peak hour ...", flush=True)
-    try:
-        report["peak_day_peak_hour"] = c.hydraulic_metrics(*c.snapshot(hour=c.peak_h, mult=R["pd_factor"]))
-    except Exception as e:  # noqa: BLE001
-        report["peak_day_peak_hour"] = {"error": str(e)[:200]}
+    for key, label, kw in (("static", "near-static (5% of 03:00 demand)", dict(hour=3, mult=0.05)),
+                           ("avg_day_night", "average day, 03:00", dict(hour=3)),
+                           ("avg_day_peak_hour", f"average day, peak hour {c.peak_h}:00", dict(hour=c.peak_h)),
+                           ("peak_day_peak_hour", "design peak day x peak hour", dict(hour=c.peak_h, mult=R["pd_factor"]))):
+        print(label, "...", flush=True)
+        try:  # near-static uses 5% demand because check valves need some flow to converge
+            report[key] = c.hydraulic_metrics(*c.snapshot(**kw))
+        except Exception as e:  # noqa: BLE001 - a non-converging snapshot is itself a finding
+            report[key] = {"error": str(e)[:200]}
     print("fire flows ...", flush=True)
-    report["fire_flow"] = c.fire_flows(hydrants)
+    report["fire_flow"] = c.fire_flows(hydrants) if "error" not in report["avg_day_peak_hour"] else \
+        dict(samples=0, passing_12m=0, residuals_m=[], error="peak-hour snapshot did not converge")
     if epanet:
         print("EPANET 24 h ...", flush=True)
         report["epanet_24h"] = c.epanet_24h()
     with open(city.out_dir / "sanity_report.json", "w") as f:
         json.dump(report, f, indent=1)
-    rows = verdict_rows(report, R)
-    md = [f"# {city.title} model - sanity report", "",
-          "Smell tests, not validation. Criteria and sources: see README.md and cities/"
-          f"{city.name}/city.toml.", "",
-          "| Check | Model | Verdict |", "|---|---|---|"]
-    md += [f"| {a} | {b} | {v} |" for a, b, v in rows]
-    md += ["", "## Raw metrics", "", "```json", json.dumps(report, indent=1), "```", ""]
-    with open(city.out_dir / "sanity_report.md", "w") as f:
-        f.write("\n".join(md))
-    print("\n".join(md[:len(rows) + 6]))
+    print(render_report(city, report))
     return report

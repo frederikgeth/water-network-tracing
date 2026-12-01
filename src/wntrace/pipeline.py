@@ -35,6 +35,8 @@ def build_city(city, verbose=True):
     city.out_dir.mkdir(parents=True, exist_ok=True)
     if city.build["orient_prvs_by_flow"] and any(l["kind"] == "PRV" for l in b.KL):
         b.report["prvs_flipped_by_presolve"] = orient_prvs_by_flow(b)
+    if city.build.get("prv_setting_from_zone", False):
+        b.set_prv_settings_from_zones()
     write_inp(b, city.out(".inp"))
     write_geojson(b, city.out("_nodes.geojson"), city.out("_links.geojson"))
     b.report["model"] = b.model_summary()

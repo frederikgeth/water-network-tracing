@@ -10,7 +10,7 @@ calibrated to published utility statistics and smell-tested against Australian d
 | City | Model | Status | Notes |
 |---|---|---|---|
 | Townsville (Qld) | [`models/townsville/`](models/townsville/) | built | [details, data, assumptions, limitations](cities/townsville/README.md) |
-| Gold Coast (Qld) | — | planned | |
+| Gold Coast (Qld) | [`models/goldcoast/`](models/goldcoast/) | experimental | [reservoirs inferred; details and limitations](cities/goldcoast/README.md) |
 
 ## Quick start
 
@@ -48,6 +48,7 @@ cities/<city>/
   city.toml         sources, CRS, every build assumption, roughness, patterns, attribution, check references
   adapter.py        maps the utility's GIS fields to CityInput
   README.md         city data sources, method details, cross-checks, limitations
+  validate_*.py     optional validation scripts (e.g. Gold Coast vs OpenStreetMap, validation only)
 models/<city>/      committed outputs (CC BY 4.0)
 data/               downloads (gitignored)
 tests/              unit tests, a synthetic toy city, an opt-in Townsville regression test
@@ -61,6 +62,13 @@ scripts/explore/    one-off GIS exploration scripts used while developing the To
 2. Write `cities/<city>/adapter.py` with `load(city) -> CityInput` (and optionally `hydrants(city)`). It holds the
    utility-specific rules: field names, in-service filters, diameter and date parsing, valve semantics, customers.
 3. Run `wntrace all <city>`. Add the city's sources to [ATTRIBUTION.md](ATTRIBUTION.md) and a city README.
+
+Optional builder features, all off by default and set in `[build]`, used by Gold Coast:
+- `gap_bridge_tol`: join pipes broken at valves and fittings.
+- `valve_junction_rule = "zone_minority"`: zone-aware boundary valves (pipes carry a `zone` label).
+- `zone_design_sources`: a source for every unsupplied zone fragment, with `zone_head_rule` setting its level.
+- `prv_setting_from_zone`: PRV settings from the downstream zone head.
+- Head overrides on adapter sources, including `"zone"` for the zone head.
 
 ## Tests
 

@@ -1,0 +1,139 @@
+# Gold Coast (Qld) - City of Gold Coast water network 
+
+[city]
+title = "Gold Coast"
+epsg = 28356                      # GDA94 / MGA zone 56 (native CRS of the City of Gold Coast services)
+dem_epsg = 7844
+crs_label = "EPSG:28356 GDA94 / MGA zone 56"
+dem = "dem.tif"
+
+
+[build]
+snap_tol = 0.01                   # m, pipe endpoints closer than this are one junction
+tjunction_tol = 0.5               # m, dangling endpoint this close to another pipe's interior is split into it
+device_snap = 10.0                # m, max distance from pump/PRV point to a main
+valve_snap = 1.0                  # m, max distance from closed valve point to a main
+node_snap = 0.5                   # m, a point this close to a pipe end is "at the node"
+structure_link_max = 50.0         # m, max distance from reservoir/WTP point to the network
+structure_cluster = 150.0         # m, reservoir points closer than this are one site (one head per site)
+sources_outflow_only = true       # connect reservoirs/WTPs through a check valve (no inflow/filling)
+orient_prvs_by_flow = true        # pre-solve with PRVs open; orient each PRV along its open-pipe flow
+wtp_pump_radius = 500.0           # m, a WTP with a pump station this close is "pumped": its clear-water storage is
+                                  # not a fixed-head source and its delivery pumps start Closed
+infer_zone_boundaries = true      # fallback: close a pipe between sources whose heads differ by > zone_dz
+zone_dz = 60.0                    # m
+zone_boundary_as_prv = false      # true: inferred boundary = PRV high->low (WNTR fails to converge); false: closed pipe
+zone_prv_offset = 2.0             # m, inferred PRV holds the low zone HGL this far below the low reservoir head
+zone_pmax = 80.0                  # m, max static pressure used to place inferred zone boundaries
+zone_pmin = 22.0                  # m, min service pressure used to place inferred zone boundaries
+raw_inflow_dz = 20.0              # m, raw-water source this much above an active WTP gets a pressure break
+clearwater_dz = 15.0              # m, storage within wtp_pump_radius and this elevation of a pumped WTP = clear water
+reservoir_level = 5.0             # m above DEM ground: assumed operating water level of service reservoirs
+wtp_level = 3.0                   # m above DEM ground: assumed clear-water level at treatment plants
+meter_snap = 150.0                # m, max distance from a service connection to a main
+# Demand calibrated to Queensland water service provider KPIs, Gold Coast GC Potable 2024-25 (CC BY 4.0)
+residential_ML = 43680.4          # QG 1.17a drinking water supplied: residential, ML/yr
+nonresidential_ML = 14889.8       # QG 1.18a drinking water supplied: non-residential, ML/yr
+sourced_ML = 65920.6              # QG 1.12 volume water sourced, ML/yr
+losses_ML = 6777.0                # QG 1.23 volume water lost: drinking water (2025; 2024: 6425), ML/yr
+nonres_meter_min_mm = 32          # service connections >= this diameter are treated as non-residential (ASSUMPTION)
+prv_setting = 40.0                # m, downstream pressure setting of every PRV (ASSUMPTION)
+pump_wtp = [150.0, 50.0]          # (L/s, m) design point of pumps within 500 m of a treatment plant
+pump_booster = [20.0, 30.0]       # (L/s, m) design point of all other pump stations
+pump_cluster = 30.0               # m, pump points closer than this are one station
+unknown_diameter = 100.0          # mm
+ref_year = 2026
+unknown_age = 40
+min_length = 0.1                  # m
+keep_only_sourced_components = true
+# Gold Coast specific
+gap_bridge_tol = 2.0              # m, join facing dangling ends this close (pipes broken at valves/fittings)
+valve_junction_rule = "zone_minority"  # boundary valve at a junction: close the pipes of the smaller zone group
+closed_valve_uses = ["RESERVOIR ZONE", "DMA BOUNDARY"]  # WATER_VALVE_USE values treated as normally closed
+zone_boundary_valve_uses = []  # (option) uses closed only where the pipes on either side are in different pressure zones
+res_trunk_min_mm = 225            # reservoir inference: minimum trunk main diameter at the dead end
+res_deadend_clearance = 2.0       # m, an end within this distance of another pipe is a gap, not a dead end
+res_min_above_p90 = 17.0          # m, dead end must be this far above the zone's 90th-percentile pipe ground
+zone_design_sources = true        # add a design-head source to every unsupplied zone fragment (after valve closures)
+zone_source_min_km = 2.0          # km of main a fragment needs to get its own source
+zone_head_rule = "highest_trunk_raw"  # zone head = highest trunk node + reservoir_level (best match to OSM
+                                  # reservoir levels, validation only: median error 2 m); fragment sources sit below it
+design_node_min_mm = 225          # design source sits at the fragment's highest node on a main >= this (else >= 150)
+# the next three are used by the other zone_head_rule options ("highest_trunk", "design_hgl")
+design_min_pressure = 22.0        # m, design head = ground + reservoir_level, raised to give zone p90 ground this
+design_max_raise = 30.0           # m, cap on that raise
+design_max_static = 80.0          # m, design head lowered so the zone's p10 ground sees at most this static pressure
+prv_setting_from_zone = false     # PRV setting = downstream zone design head - downstream elevation
+prv_setting_bounds = [15.0, 80.0] # m
+
+[roughness]                       # Hazen-Williams C: [new C, loss per year of age, floor]
+default = [120, 0.3, 90]
+[roughness.table]
+"PVC-U" = [145, 0, 145]
+"PVC-M" = [145, 0, 145]
+"PVC-O" = [145, 0, 145]
+PE = [145, 0, 145]
+"PE-100" = [145, 0, 145]
+MDPE = [145, 0, 145]
+HDPE = [145, 0, 145]
+PP = [145, 0, 145]
+GRP = [140, 0, 140]
+AC = [130, 0.3, 100]
+DICL = [130, 0.2, 110]            # DI / MS / CI with cement or epoxy lining (adapter appends CL)
+MSCL = [130, 0.2, 110]
+CICL = [125, 0.2, 105]
+DI = [120, 0.5, 80]
+MS = [120, 0.6, 70]
+CI = [120, 0.6, 70]
+GAL = [120, 0.8, 60]
+RCP = [120, 0.2, 100]
+
+[patterns]                        # 24 hourly multipliers, normalised to mean 1.0 at load (ASSUMPTIONS)
+residential = [0.55, 0.45, 0.40, 0.40, 0.50, 0.85, 1.45, 1.70, 1.50, 1.25, 1.10, 1.05,
+               1.00, 0.95, 0.95, 1.00, 1.15, 1.45, 1.60, 1.40, 1.15, 0.95, 0.80, 0.65]
+nonresidential = [0.35, 0.3, 0.3, 0.3, 0.35, 0.5, 0.9, 1.4, 1.7, 1.75, 1.75, 1.7,
+                  1.6, 1.65, 1.65, 1.6, 1.45, 1.2, 0.9, 0.7, 0.55, 0.45, 0.4, 0.35]
+
+[output]
+name = "Gold Coast water network model (approximate)"
+license = "https://creativecommons.org/licenses/by/4.0/"
+attribution = "Gold Coast water network model (water-network-tracing), CC BY 4.0. Contains data (c) City of Gold Coast (CC BY 3.0 AU / CC BY 3.0 / CC BY 4.0); (c) Commonwealth of Australia (Geoscience Australia) 2024 (CC BY 4.0); (c) State of Queensland (Department of Local Government, Water and Volunteers) (CC BY 4.0). Modified from the originals. Not endorsed by any of these organisations. City of Gold Coast: The information is provided to assist in field investigations. All locations, dimensions and depths shown are to be confirmed on site."
+note = "Adapted material; not the operational network. Reservoir locations and levels are inferred. See ATTRIBUTION.md and cities/goldcoast/README.md."
+title_lines = [
+  "Gold Coast water distribution - approximate model traced from public GIS (not the operational network); reservoirs inferred",
+  "Licence: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ - see ATTRIBUTION.md. Contains data (c) City of Gold Coast (CC BY 3.0);",
+  "(c) Commonwealth of Australia (Geoscience Australia) 2024; (c) State of Queensland (DLGWV) (CC BY 4.0). Modified; not endorsed.",
+  "City of Gold Coast: information provided to assist in field investigations; locations, dimensions and depths to be confirmed on site.",
+]
+
+[fetch]
+arcgis = "https://services.arcgis.com/3vStCH7NDoBOZ5zn/arcgis/rest/services"
+out_epsg = 28356
+layers.Potable_Water_Pipe = ["Potable_Water_Pipe", 0]
+layers.Water_Valve = ["Water_Valve", 0]
+layers.Water_Hydrant = ["Water_Hydrant", 0]
+layers.Water_Service_Connection = ["Water_Service_Connection", 1]
+layers.Functional_Location_Water_Supply = ["Functional_Location_Water_Supply", 0]
+layers.Works_Water_Pump = ["Works_Water_Pump", 0]
+layers.Water_Supply_Properties = ["WaterSupplyProperties_CityPlanV6", 0]
+layers.Water_Treatment_Plant = ["WaterTreatmentPlant_CityPlan_V6", 0]
+layers.Storage_Tank = ["Storage_Tank", 0]
+dem_bbox = [153.10, -28.30, 153.60, -27.65]
+shared."qld_water_service_provider_kpis_2015-2025.xlsx" = "https://www.data.qld.gov.au/dataset/9b0e233e-dc18-4c13-889a-40731d3fe11a/resource/7ea7771a-5713-4630-9c4d-3cbbd4034b4c/download/qld_water_service_provider_kpis_2015-2025.xlsx"
+layers.Water_Fitting = ["Water_Fitting", 0]
+
+[check]
+# Published reference values (Qld KPIs, GC Potable 2024-25) and design criteria
+kpi_mains_km = 3592.6             # QG 1.1
+kpi_properties = 282392           # QG 1.13 + 1.14
+kpi_population = 693094           # QG 1.24
+kpi_sourced_Lps = 2090.3          # QG 1.12 = 65,920.6 ML/yr
+kpi_m_per_property = 12.7
+m_per_customer_range = [10, 30]   # SEQ utilities: 13-19 m of main per property
+p_min_service = 22.0              # m; City of Gold Coast: minimum 220 kPa at the property connection
+p_max_static = 80.0               # m; common Qld limit (Gold Coast network pressures range up to ~900 kPa)
+v_max_design = 2.5                # m/s
+hl_trunk_max = 5.0                # m/km
+fire_flow = 15.0                  # L/s residential
+fire_residual = 12.0              # m
+pd_factor = 1.875                 # generic design peak day / average day (Gold Coast value not verified)

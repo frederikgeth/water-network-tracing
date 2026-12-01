@@ -12,17 +12,21 @@ def _get(url, path, timeout=600):
 
 
 def arcgis_layer(base, service, layer, out_epsg, page=2000):
-    """All features of an ArcGIS FeatureServer layer as a GeoJSON FeatureCollection (paged)."""
+    """All features of an ArcGIS FeatureServer layer as a GeoJSON FeatureCollection (paged).
+
+    Servers may cap a page below `page` (maxRecordCount), so advance by the number of features actually
+    returned and stop on an empty page.
+    """
     feats, off = [], 0
     while True:
         q = urllib.parse.urlencode({"where": "1=1", "outFields": "*", "outSR": out_epsg, "f": "geojson",
                                     "resultOffset": off, "resultRecordCount": page, "orderByFields": "OBJECTID"})
         with urllib.request.urlopen(f"{base}/{service}/FeatureServer/{layer}/query?{q}", timeout=180) as r:
             fs = json.load(r).get("features", [])
-        feats += fs
-        if len(fs) < page:
+        if not fs:
             break
-        off += page
+        feats += fs
+        off += len(fs)
     return {"type": "FeatureCollection", "crs": {"type": "name", "properties": {"name": f"EPSG:{out_epsg}"}},
             "features": feats}
 
