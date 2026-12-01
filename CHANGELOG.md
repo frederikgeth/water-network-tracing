@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Builder options for GIS without valve status or pressure zones:
+  - pump-station pipework replacement (`pump_station_radius`);
+  - far-terrain booster orientation (`pump_orient_dist`);
+  - pressure-band zone inference (`infer_band_zones`);
+  - booster sizing by zone demand (`pump_zone_peak_factor`).
+- `fetch.bbox` limits ArcGIS downloads to a bounding box.
+- The node GeoJSON carries the inferred zone (`zone`) when zones are inferred.
+
 ## v0.2 (2026-12-01)
 
 **Models** (CC BY 4.0, attached to the release as zip files; see [ATTRIBUTION.md](ATTRIBUTION.md)):

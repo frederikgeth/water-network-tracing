@@ -62,6 +62,27 @@ class Builder:
             frontier = nxt
         return sum(zs) / len(zs), seen
 
+    def far_terrain(self, adj, start, dist_max, q=0.75):
+        """Quantile q of ground elevation of nodes within network distance dist_max of start (open pipes only)."""
+        nodes, links = self.nodes, self.links
+        dist, pq, zs = {start: 0.0}, [(0.0, start)], []
+        while pq:
+            d, n = heapq.heappop(pq)
+            if d > dist[n]:
+                continue
+            zs.append(nodes[n]["elev"])
+            for li in adj[n]:
+                l = links[li]
+                if l["kind"] != "PIPE" or l.get("closed"):
+                    continue
+                m = l["n2"] if l["n1"] == n else l["n1"]
+                nd_ = d + l.get("length", plen(l["coords"]))
+                if nd_ <= dist_max and nd_ < dist.get(m, 1e18):
+                    dist[m] = nd_
+                    heapq.heappush(pq, (nd_, m))
+        zs.sort()
+        return zs[int(q * (len(zs) - 1))]
+
     def node_at(self, xy, r=0.05):
         gx, gy = int(xy[0] // 1), int(xy[1] // 1)
         best = None
@@ -93,12 +114,31 @@ class Builder:
         self.close_valves()
         if self.C.get("zone_design_sources", False):
             self.zone_design_sources()
+        if self.C.get("infer_band_zones", False):
+            self.infer_band_zones()
         self.report["zone_separation_closures"] = self.zone_separation() if self.C["infer_zone_boundaries"] else []
         self.report["closed_pipes_reopened_to_avoid_orphans"] = self.reconnect_orphans()
         self.keep_sourced_components()
         self.allocate_demands()
+        if self.C.get("pump_zone_peak_factor") and hasattr(self, "node_band_zone"):
+            self.size_pumps_by_zone()
         self.finalise()
         return self
+
+    # 11b. (option, with infer_band_zones) booster design flow = peak factor x base demand of the zone it supplies
+    def size_pumps_by_zone(self):
+        C, nodes, links = self.C, self.nodes, self.links
+        dem = collections.Counter()
+        for nd in nodes:
+            if nd["kind"] == "junction" and "band_zone" in nd:
+                dem[nd["band_zone"]] += nd["demand"]
+        sized = {}
+        for l in links:
+            if l["kind"] == "PUMP" and l["id"] in dem:
+                q = max(l["curve"][0], round(C["pump_zone_peak_factor"] * dem[l["id"]], 1))
+                l["curve"] = [q, l["curve"][1]]
+                sized[l["id"]] = dict(zone_base_demand_Lps=round(dem[l["id"]], 2), design_point=l["curve"])
+        self.report["pumps_sized_by_zone"] = sized
 
     # 1. pipes
     def load_pipes(self):
@@ -346,6 +386,10 @@ class Builder:
         wtp_nodes = {n for n in self.sources if nodes[n]["id"].startswith("WTP")}
         dev_report = collections.Counter()
         for dv in self.devices:
+            if dv["kind"] == "PUMP" and C.get("pump_station_radius") and self.place_station_pump(dv, wtp_nodes):
+                dev_report["PUMP placed (station pipework replaced)"] += 1
+                adj = self.adjacency()
+                continue
             n = self.node_at(dv["xy"])
             if n is None:
                 dev_report[dv["kind"] + " node not found"] += 1
@@ -388,6 +432,9 @@ class Builder:
                     up, dn = n, n2
                 elif near_wtp and (seen_other & wtp_nodes):
                     up, dn = n2, n
+                elif C.get("pump_orient_dist"):  # booster: towards the higher terrain within this distance
+                    zt, zo = self.far_terrain(adj, n, C["pump_orient_dist"]), self.far_terrain(adj, n2, C["pump_orient_dist"])
+                    up, dn = (n, n2) if zt <= zo else (n2, n)
                 else:  # booster: from lower to higher terrain
                     up, dn = (n, n2) if z_this <= z_other else (n2, n)
                 curve = C["pump_wtp"] if near_wtp else C["pump_booster"]
@@ -405,6 +452,56 @@ class Builder:
                                   coords=[nodes[up]["xy"], nodes[dn]["xy"]], src=dv["src"]))
                 dev_report["PRV placed"] += 1
         self.report["devices"] = dict(dev_report)
+
+    def place_station_pump(self, dv, wtp_nodes):
+        """Pump station drawn with its internal pipework (manifolds, pump branches): close the pipes lying wholly
+        within pump_station_radius of the station point and join the station's outside connections through one
+        pump, from the connection with the lowest surrounding terrain (suction) to the others (delivery)."""
+        C, nodes, links = self.C, self.nodes, self.links
+        xy, R = dv["xy"], C["pump_station_radius"]
+        internal = [li for li, l in enumerate(links) if l["kind"] == "PIPE" and not l.get("synthetic")
+                    and not l.get("closed") and all(math.dist(c, xy) <= R for c in l["coords"])]
+        if not internal:
+            return False
+        iset = set(internal)
+        for li in internal:
+            links[li]["closed"] = True
+            links[li]["station_internal"] = True
+        adj = self.adjacency()
+        bnd = sorted({n for li in internal for n in (links[li]["n1"], links[li]["n2"])
+                      if any(lj not in iset and links[lj]["kind"] == "PIPE" and not links[lj].get("closed")
+                             for lj in adj[n])})
+        if len(bnd) < 2 or any(math.dist(nodes[w]["xy"], xy) < C["wtp_pump_radius"] for w in wtp_nodes):
+            for li in internal:
+                links[li]["closed"] = False
+                links[li].pop("station_internal", None)
+            return False
+        D, q = C.get("station_orient_dist", 800.0), C.get("station_orient_q", 0.9)
+        zt = {n: self.far_terrain(adj, n, D, q) for n in bnd}
+        z0 = min(zt.values())
+        sucs = [n for n in bnd if zt[n] <= z0 + C.get("station_suction_dz", 3.0)]  # lowest-terrain group = suction
+        dels = [n for n in bnd if n not in sucs]
+        if not dels:  # no terrain contrast: the single highest connection is the delivery
+            dels = [max(bnd, key=lambda n: zt[n])]
+            sucs = [n for n in bnd if n not in dels]
+
+        def join(group, tag):
+            if len(group) == 1:
+                return group[0]
+            hub = self.new_node(tuple(xy), elev_=min(nodes[n]["elev"] for n in group))
+            for k, n in enumerate(group):
+                dmax = max([links[lj]["diam"] for lj in adj[n] if links[lj]["kind"] == "PIPE"] or [150])
+                links.append(dict(id=f"PS{tag}_{dv['src'][0][1]}_{k}"[:31], kind="PIPE", n1=hub, n2=n, diam=dmax,
+                                  C=130.0, length=1.0, coords=[nodes[hub]["xy"], nodes[n]["xy"]], closed=False,
+                                  mat="ASSUMED", synthetic=True))
+            return hub
+        suc, hub = join(sucs, "S"), join(dels, "D")
+        pid = f"PU_{re.sub(r'[^A-Za-z0-9]', '', str(dv['src'][0][1] or '')) or len(links)}"[:31]
+        links.append(dict(id=pid, kind="PUMP", n1=suc, n2=hub, curve=C["pump_booster"], near_wtp=False,
+                          coords=[nodes[suc]["xy"], nodes[hub]["xy"]], src=dv["src"], closed=False,
+                          station=dict(internal_pipes=len(internal), suction=len(sucs), delivery=len(dels),
+                                       far_terrain={str(n): round(zt[n], 1) for n in bnd})))
+        return True
 
     # pressure break at active (gravity) treatment plants: raw water arrives from a higher source at
     # atmospheric pressure. Close the first pipe on the shortest network path from the plant's node
@@ -492,6 +589,221 @@ class Builder:
                     links[x]["closed"] = True
                     vstat["closed smallest pipe at node (valve at junction)"] += 1
         self.report["closed_valves"] = dict(vstat)
+
+    # 9a'. (option) pressure zones inferred from sources, boosters, PRVs and terrain, for GIS without valve status.
+    #   Each node is claimed by the nearest (network distance) supply whose head keeps it within the pressure band
+    #   [band_pmin, band_pmax]. Zones grow contiguously from their supply:
+    #     round 1: active reservoirs (head = water level); pumps and PRVs are walls;
+    #     later rounds: a pump or PRV whose inlet node is claimed seeds a zone at its outlet with head
+    #       pump: inlet zone head + pump design head; PRV: min(inlet zone head, outlet ground + prv_setting).
+    #       It claims only nodes no earlier zone could serve, plus the path linking them to the device outlet.
+    #   Nodes nobody can serve join the nearest claimed zone. Pipes between different zones are closed.
+    def infer_band_zones(self):
+        C, nodes, links = self.C, self.nodes, self.links
+        pmin, pmax = C["band_pmin"], C["band_pmax"]
+        adj = self.adjacency()
+        firm, prov, zhead, zinfo, locked = {}, {}, {}, [], set()
+
+        def passable(lj):
+            return links[lj]["kind"] == "PIPE" and not links[lj].get("closed")
+
+        def ok(n, H):
+            return nodes[n]["kind"] == "reservoir" or pmin <= H - nodes[n]["elev"] <= pmax
+
+        pcomf = C.get("band_pmin_comfort", pmin)
+
+        def miss(n, H):  # distance of the static pressure from [band_pmin_comfort, band_pmax] (0 = inside)
+            pr = H - nodes[n]["elev"]
+            return max(0.0, pcomf - pr, pr - pmax)
+
+        def grow(seeds, devices=False, relaxed=False):
+            """Multi-source Dijkstra over open pipes; seeds = [(zone, node)].
+
+            A zone firmly claims nodes in its pressure band that no zone holds firmly yet (device zones: also not
+            held provisionally by an earlier round's zone). Other nodes are passed through: they may be held
+            provisionally by the first zone to reach them (round 1) or are a device zone's own inlet zone
+            (rising mains). Returns the newly firm nodes and each zone's search tree."""
+            pq, seen, pv, got = [], set(), {}, {}
+            reach = C.get("band_device_reach", 0.0)
+            for z, n in seeds:
+                heapq.heappush(pq, (0.0, z, n, None, 0.0))
+            while pq:
+                d, z, n, p, gap = heapq.heappop(pq)
+                inlet = zinfo[z].get("inlet_zone")
+                if (z, n) in seen or n in got or n in zinfo[z].get("forbid", ()) or (n in locked and firm.get(n) != z):
+                    continue
+                if n in firm and firm[n] != z and not (relaxed and firm[n] == inlet):
+                    continue
+                if devices and p is not None and n in prov and prov[n] != inlet and prov[n] != z:
+                    continue  # another zone's (provisional) territory
+                seen.add((z, n))
+                pv[(z, n)] = p
+                if relaxed:  # inlet-zone nodes this device zone brings closer to the comfort band; the zone grows
+                    cur = firm.get(n, prov.get(n))  # only through nodes it takes (stays contiguous)
+                    take = p is not None and cur in (inlet, z) and miss(n, zhead[z]) < miss(n, zhead[cur]) - 1e-6
+                    if p is not None and not take and cur != z and (cur != inlet or gap > reach):
+                        continue  # beyond `reach` m of untaken inlet-zone main since the last taken node
+                else:
+                    take = p is None or ok(n, zhead[z])
+                if take:
+                    got[n] = (z, d)
+                elif not devices:
+                    prov.setdefault(n, z)
+                g2 = 0.0 if (p is None or n in got) else gap
+                for lj in adj[n]:
+                    if passable(lj):
+                        l = links[lj]
+                        m = l["n2"] if l["n1"] == n else l["n1"]
+                        heapq.heappush(pq, (d + l.get("length", 1.0), z, m, n, g2 + l.get("length", 1.0)))
+            return got, pv
+
+        def settle(got, pv, paths_firm=True):
+            for n, (z, _) in sorted(got.items(), key=lambda kv: kv[1][1]):
+                firm[n] = z
+                m = pv.get((z, n))  # its path back to the supply joins the zone (unless held firmly by another);
+                while m is not None and firm.get(m) in (None, z):  # round 1: provisionally, so devices may take
+                    if paths_firm or ok(m, zhead[z]):                 # out-of-band path nodes
+                        firm[m] = z
+                    else:
+                        prov[m] = z
+                    m = pv.get((z, m))
+
+        act = [n for n in self.sources if not nodes[n]["inactive"]]
+        for n in act:
+            zinfo.append(dict(zone=len(zinfo), supply=nodes[n]["id"], kind="RES", head=round(nodes[n]["elev"], 2)))
+            zhead[len(zinfo) - 1] = nodes[n]["elev"]
+        for z, r in enumerate(act):  # each reservoir owns its outlet main up to its first in-band node
+            dist, prev, pq = {r: 0.0}, {r: None}, [(0.0, r)]
+            while pq:
+                d, n = heapq.heappop(pq)
+                if d > dist[n]:
+                    continue
+                if n != r and ok(n, zhead[z]):
+                    while n is not None and n not in locked:
+                        firm[n] = z
+                        locked.add(n)
+                        n = prev[n]
+                    break
+                for lj in adj[n]:
+                    if passable(lj):
+                        l = links[lj]
+                        m = l["n2"] if l["n1"] == n else l["n1"]
+                        if d + l.get("length", 1.0) < dist.get(m, 1e18):
+                            dist[m], prev[m] = d + l.get("length", 1.0), n
+                            heapq.heappush(pq, (dist[m], m))
+        got, allpv = grow([(i, n) for i, n in enumerate(act)])
+        settle(got, allpv, paths_firm=False)
+        seeded = set()
+        for _ in range(20):
+            new = []
+            for lj, l in enumerate(links):
+                if l["kind"] not in ("PUMP", "PRV") or lj in seeded or l.get("closed"):
+                    continue
+                zi = firm.get(l["n1"], prov.get(l["n1"]))
+                if zi is None:
+                    continue
+                m = l["n1"]  # the device's supply path (inlet back to its zone's supply) stays in the inlet zone
+                while m is not None and firm.get(m) in (None, zi):
+                    firm[m] = zi
+                    locked.add(m)
+                    m = allpv.get((zi, m))
+                H = zhead[zi] + l["curve"][1] if l["kind"] == "PUMP" else \
+                    min(zhead[zi], nodes[l["n2"]]["elev"] + C["prv_setting"])
+                z = len(zinfo)
+                zinfo.append(dict(zone=z, supply=l["id"], kind=l["kind"], head=round(H, 2), inlet_zone=zi,
+                                  forbid={l["n1"]}))
+                zhead[z] = H
+                zinfo[-1]["seed"] = l["n2"]
+                new.append((z, l["n2"]))
+                seeded.add(lj)
+            if not new:
+                break
+            got, pv = grow(new, devices=True)
+            allpv.update(pv)
+            settle(got, pv)
+        # out-of-band nodes still held provisionally go to a device zone that brings them closer to the band
+        dev = [(zi["zone"], zi["seed"]) for zi in zinfo if zi["kind"] != "RES"]
+        if dev:
+            got, pv = grow(dev, devices=True, relaxed=True)
+            allpv.update(pv)
+            for n, (z, _) in sorted(got.items(), key=lambda kv: kv[1][1]):
+                m, inlet = n, zinfo[z]["inlet_zone"]
+                while m is not None and m not in locked and firm.get(m, prov.get(m)) in (inlet, z):
+                    firm[m] = z
+                    prov.pop(m, None)
+                    m = pv.get((z, m))
+        owner = dict(prov)
+        owner.update(firm)
+        unserved = sum(1 for n in prov if n not in firm)
+        # connectivity: (1) a reservoir-zone node cut off from its reservoir by a device zone gets its search path
+        # back; (2) any node still cut off from its own zone's supply is released and joins the zone that reaches it
+        seed_of = {i: n for i, n in enumerate(act)}
+        seed_of.update({zi["zone"]: zi["seed"] for zi in zinfo if zi["kind"] != "RES"})
+
+        def zone_reach(z, s0):
+            r, st = {s0}, [s0]
+            while st:
+                n = st.pop()
+                for lj in adj[n]:
+                    if passable(lj):
+                        l = links[lj]
+                        m = l["n2"] if l["n1"] == n else l["n1"]
+                        if m not in r and owner.get(m) == z:
+                            r.add(m)
+                            st.append(m)
+            return r
+
+        restored = 0
+        for z in range(len(act) if C.get("band_restore_reservoir_paths", False) else 0):
+            for _ in range(50):
+                reach_z = zone_reach(z, seed_of[z])
+                fixed = 0
+                for n in [n for n, o in owner.items() if o == z and n not in reach_z]:
+                    m = allpv.get((z, n))
+                    while m is not None and m not in reach_z and owner.get(m, -1) >= len(act):
+                        owner[m] = z
+                        fixed += 1
+                        m = allpv.get((z, m))
+                restored += fixed
+                if not fixed:
+                    break
+        ok_nodes = set()
+        for z, s0 in seed_of.items():
+            if owner.get(s0) == z or z < len(act):
+                ok_nodes |= zone_reach(z, s0)
+        released = [n for n in owner if n not in ok_nodes]
+        for n in released:
+            del owner[n]
+        frontier = collections.deque(owner)  # nodes never reached join the nearest zone
+        while frontier:
+            n = frontier.popleft()
+            for lj in adj[n]:
+                if passable(lj):
+                    l = links[lj]
+                    m = l["n2"] if l["n1"] == n else l["n1"]
+                    if m not in owner:
+                        owner[m] = owner[n]
+                        unserved += 1
+                        frontier.append(m)
+        closed = 0
+        for l in links:
+            if l["kind"] == "PIPE" and not l.get("synthetic") and not l.get("closed"):
+                a_, b_ = owner.get(l["n1"]), owner.get(l["n2"])
+                if a_ is not None and b_ is not None and a_ != b_:
+                    l["closed"] = True
+                    l["band_zone_boundary"] = True
+                    closed += 1
+        cnt = collections.Counter(owner[n] for n in owner if nodes[n]["kind"] == "junction")
+        for zi in zinfo:
+            zi["nodes"] = cnt.get(zi["zone"], 0)
+            zi.pop("forbid", None)
+            zi.pop("seed", None)
+        self.node_band_zone = owner
+        for n, z in owner.items():
+            nodes[n]["band_zone"] = zinfo[z]["supply"]
+        self.report["band_zones"] = dict(zones=zinfo, boundary_pipes_closed=closed, nodes_outside_band=unserved,
+                                         nodes_restored_for_connectivity=restored,
+                                         nodes_released_to_neighbour_zone=len(released))
 
     # ------------------------------------------------------------------ zones (optional; pipes carry "zone")
     def _zone_nodes(self):
@@ -768,7 +1080,8 @@ class Builder:
                         reach.add(m)
                         stack.append(m)
             cand = [lj for lj, l in enumerate(links) if l["kind"] == "PIPE" and l.get("closed")
-                    and not l.get("synthetic") and ((l["n1"] in reach) != (l["n2"] in reach))]
+                    and not l.get("synthetic") and not l.get("station_internal")
+                    and ((l["n1"] in reach) != (l["n2"] in reach))]
             if not cand:
                 break
             lj = cand[0]
@@ -781,7 +1094,8 @@ class Builder:
         nodes, links, report = self.nodes, self.links, self.report
         u = UF(len(nodes))
         for l in links:
-            u.u(l["n1"], l["n2"])
+            if not l.get("station_internal"):  # replaced station pipework is dropped with any nodes only it joins
+                u.u(l["n1"], l["n2"])
         src_roots = {u.f(n) for n in self.sources}
         comp_km = collections.defaultdict(float)
         for l in links:

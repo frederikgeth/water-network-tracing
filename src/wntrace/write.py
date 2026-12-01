@@ -123,7 +123,8 @@ def write_geojson(b, nodes_path, links_path):
         json.dump({"type": "FeatureCollection", "crs": crs, **meta, "features": [
             {"type": "Feature", "geometry": {"type": "Point", "coordinates": list(nodes[n]["xy"])},
              "properties": {"id": nodes[n]["id"], "kind": nodes[n]["kind"], "elev_or_head": nodes[n]["elev"],
-                            "base_demand_Lps": round(nodes[n]["demand"], 5)}} for n in K]}, f)
+                            "base_demand_Lps": round(nodes[n]["demand"], 5),
+                           **({"zone": nodes[n]["band_zone"]} if "band_zone" in nodes[n] else {})}} for n in K]}, f)
     with open(links_path, "w") as f:
         json.dump({"type": "FeatureCollection", "crs": crs, **meta, "features": [
             {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [list(c) for c in l["coords"]]},

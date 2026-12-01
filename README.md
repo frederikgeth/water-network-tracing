@@ -77,6 +77,21 @@ Optional builder features, all off by default and set in `[build]`, used by Gold
 - `prv_setting_from_zone`: PRV settings from the downstream zone head.
 - Head overrides on adapter sources, including `"zone"` for the zone head.
 
+For GIS that has no valve status or pressure zones (zones must be inferred), also off by default:
+- `pump_station_radius`: pump stations drawn with their internal pipework (manifolds, pump branches) are replaced by
+  one pump between the station's outside connections. Suction is the connection group with the lowest surrounding
+  terrain (`station_orient_dist`, `station_orient_q`, `station_suction_dz`).
+- `pump_orient_dist`: inline boosters pump towards the higher terrain within this network distance.
+- `infer_band_zones`: pressure zones inferred from reservoirs, boosters, PRVs and terrain.
+  - Each node goes to the nearest supply whose head keeps it within `band_pmin`–`band_pmax`.
+  - Booster and PRV zones take only what earlier zones cannot serve, plus inlet-zone nodes below
+    `band_pmin_comfort`, reaching them across at most `band_device_reach` m of main.
+  - Reservoir outlets and device supply paths are locked to their zone. Pockets cut off from their own supply join
+    the neighbouring zone that reaches them.
+  - Pipes between zones are closed.
+- `pump_zone_peak_factor`: booster design flow = factor × base demand of its inferred zone.
+- `fetch.bbox`: limit ArcGIS downloads to a lon/lat box.
+
 ## Tests
 
 ```bash

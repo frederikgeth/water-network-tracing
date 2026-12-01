@@ -48,3 +48,25 @@ def test_zone_boundary_only_valve_skipped_inside_zone_and_minority_rule():
     assert cv["skipped (zone-boundary-only valve inside one zone)"] == 1
     closed = {l["id"] for l in b.links if l["kind"] == "PIPE" and l.get("closed")}
     assert closed == {"P3"}  # the single zone-B pipe at the junction
+
+
+def test_band_zones_booster_hill_and_bypass_closed():
+    # reservoir (head 60) on flat ground (10 m); a booster at x=500 serves a hill (40 m) the reservoir can only
+    # give 20 m; a parallel bypass main around the booster must become a closed zone boundary
+    xs = list(range(0, 1001, 100))
+    pipes = [_pipe(i, (X0 + a, Y0), (X0 + b, Y0), None) for i, (a, b) in enumerate(zip(xs, xs[1:]))]
+    byp = [(X0 + 400, Y0), (X0 + 400, Y0 + 50), (X0 + 600, Y0 + 50), (X0 + 600, Y0)]
+    pipes += [_pipe(100 + i, a, b, None) for i, (a, b) in enumerate(zip(byp, byp[1:]))]
+    inp = CityInput(pipes=pipes, sources=[((X0 - 5, Y0), "RES", ("RESERVOIR", "R", "T"), 60.0)],
+                    pumps=[((X0 + 500, Y0), ("PUMP_STATION", "B1"))],
+                    customers=[dict(xy=(X0 + x, Y0 + 2), cls="RES") for x in (150, 350, 750, 950)])
+    city = City("toy", ROOT)
+    city.build = dict(city.build, infer_band_zones=True, band_pmin=25.0, band_pmax=80.0, pump_zone_peak_factor=3.0,
+                      infer_zone_boundaries=False, pump_orient_dist=150.0)
+    b = Builder(city, inp, lambda xy: 10.0 if xy[0] < X0 + 500 else 40.0).run()
+    zones = {z["supply"]: z for z in b.report["band_zones"]["zones"]}
+    assert set(zones) == {"RES_R", "PU_B1"}
+    hill = [n for n in b.K if b.nodes[n]["kind"] == "junction" and b.nodes[n]["xy"][0] > X0 + 600]
+    assert hill and all(b.nodes[n]["band_zone"] == "PU_B1" for n in hill)
+    assert any(l.get("band_zone_boundary") for l in b.links)  # the bypass is cut
+    assert b.report["pumps_sized_by_zone"]["PU_B1"]["design_point"][0] >= 20.0

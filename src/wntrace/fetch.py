@@ -11,16 +11,22 @@ def _get(url, path, timeout=600):
         f.write(r.read())
 
 
-def arcgis_layer(base, service, layer, out_epsg, page=2000):
+def arcgis_layer(base, service, layer, out_epsg, page=2000, bbox=None):
     """All features of an ArcGIS FeatureServer layer as a GeoJSON FeatureCollection (paged).
 
     Servers may cap a page below `page` (maxRecordCount), so advance by the number of features actually
-    returned and stop on an empty page.
+    returned and stop on an empty page. `bbox` = [west, south, east, north] in lon/lat limits the query to
+    features intersecting that box.
     """
     feats, off = [], 0
+    geo = {}
+    if bbox:
+        geo = {"geometry": ",".join(str(v) for v in bbox), "geometryType": "esriGeometryEnvelope", "inSR": 4326,
+               "spatialRel": "esriSpatialRelIntersects"}
     while True:
         q = urllib.parse.urlencode({"where": "1=1", "outFields": "*", "outSR": out_epsg, "f": "geojson",
-                                    "resultOffset": off, "resultRecordCount": page, "orderByFields": "OBJECTID"})
+                                    "resultOffset": off, "resultRecordCount": page, "orderByFields": "OBJECTID",
+                                    **geo})
         with urllib.request.urlopen(f"{base}/{service}/FeatureServer/{layer}/query?{q}", timeout=180) as r:
             fs = json.load(r).get("features", [])
         if not fs:
@@ -44,7 +50,7 @@ def fetch_city(city):
     raw = city.data_dir / "raw"
     raw.mkdir(parents=True, exist_ok=True)
     for name, (service, layer) in f.get("layers", {}).items():
-        fc = arcgis_layer(f["arcgis"], service, layer, f.get("out_epsg", city.epsg))
+        fc = arcgis_layer(f["arcgis"], service, layer, f.get("out_epsg", city.epsg), bbox=f.get("bbox"))
         with open(raw / f"{name}.geojson", "w") as fh:
             json.dump(fc, fh)
         print(f"{name}: {len(fc['features'])} features", flush=True)
