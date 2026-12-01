@@ -1,0 +1,352 @@
+{
+ "pipes_in": 30510,
+ "pipes_skipped": {
+  "not in use": 3295,
+  "scour pipe": 155
+ },
+ "diameter_flags": {
+  "1000+": 63,
+  "unknown": 139,
+  "from DESCRIPT": 1
+ },
+ "tjunction_repairs": 368,
+ "pump_points": 34,
+ "pump_stations_after_clustering": 27,
+ "prv_points": 61,
+ "devices_unplaced": {
+  "PUMP": 3,
+  "PRV": 6
+ },
+ "ring_pipes_split": 37,
+ "unknown_diameter_inherited": 142,
+ "unknown_diameter_defaulted": 0,
+ "nodes_without_dem_value_set_to_0": 0,
+ "reservoir_tank_points": 145,
+ "reservoir_sites_after_clustering": 43,
+ "treatment_plants": 5,
+ "pumped_treatment_plants_inactive": 1,
+ "sources_unplaced": [
+  [
+   "RES",
+   " ",
+   [
+    482247,
+    7861509
+   ]
+  ]
+ ],
+ "inactive_sources": [
+  "WTP_DWTP",
+  "RES_RES28"
+ ],
+ "devices": {
+  "PUMP placed": 24,
+  "PRV placed": 55
+ },
+ "wtp_pressure_breaks": [
+  [
+   "WTP_NWTP",
+   "P30237",
+   "WTP_COT265",
+   19.8
+  ],
+  [
+   "WTP_NWTP",
+   "P30238",
+   "WTP_COT265",
+   19.8
+  ]
+ ],
+ "closed_valves": {
+  "closed valves": 230,
+  "closed pipe (valve mid-pipe)": 145,
+  "closed smallest pipe at node (valve at junction)": 80,
+  "not on a main (ignored)": 5
+ },
+ "zone_separation_closures": [
+  [
+   "RES_CastleHillRes",
+   "RES_03275",
+   "P24774",
+   154.2
+  ],
+  [
+   "RES_03305",
+   "RES_0349",
+   "P10851",
+   56.4
+  ],
+  [
+   "RES_03305",
+   "RES_0349",
+   "P21145",
+   56.4
+  ],
+  [
+   "RES_03305",
+   "RES_0349",
+   "P10840",
+   56.4
+  ],
+  [
+   "RES_03275",
+   "RES_17",
+   "P30936",
+   50.2
+  ],
+  [
+   "RES_03275",
+   "RES_17",
+   "P30937",
+   50.2
+  ],
+  [
+   "RES_03275",
+   "RES_17",
+   "P3437",
+   50.2
+  ],
+  [
+   "RES_03275",
+   "RES_17",
+   "P2790",
+   50.2
+  ],
+  [
+   "RES_03275",
+   "RES_09353",
+   "P5598",
+   47.4
+  ],
+  [
+   "RES_5470",
+   "RES_31286",
+   "P7113",
+   33.8
+  ],
+  [
+   "RES_6570",
+   "RES_SVLLR",
+   "P8999",
+   29.0
+  ],
+  [
+   "RES_6570",
+   "RES_SVLLR",
+   "P9000",
+   29.0
+  ],
+  [
+   "RES_YonHtR",
+   "RES_14396",
+   "P7172",
+   26.1
+  ],
+  [
+   "RES_YonHtR",
+   "RES_14396",
+   "P22244",
+   26.1
+  ],
+  [
+   "RES_YonHtR",
+   "RES_14396",
+   "P10947",
+   26.1
+  ],
+  [
+   "RES_YonHtR",
+   "RES_14396",
+   "P10938",
+   26.1
+  ],
+  [
+   "RES_YonHtR",
+   "RES_14396",
+   "P10950",
+   26.1
+  ],
+  [
+   "RES_YonHtR",
+   "RES_14396",
+   "P10937",
+   26.1
+  ],
+  [
+   "RES_YonHtR",
+   "RES_14396",
+   "P6387",
+   26.1
+  ],
+  [
+   "RES_COT66",
+   "RES_14396",
+   "P10643",
+   21.7
+  ],
+  [
+   "RES_COT66",
+   "RES_14396",
+   "P10562",
+   21.7
+  ],
+  [
+   "RES_2",
+   "RES_W1382",
+   "P23864",
+   0.8
+  ],
+  [
+   "RES_38238",
+   "RES_37213",
+   "P25579",
+   -3.1
+  ]
+ ],
+ "closed_pipes_reopened_to_avoid_orphans": [
+  "P6269",
+  "P6746",
+  "P7581",
+  "P8914",
+  "P9429",
+  "P9720",
+  "P10264",
+  "P10335",
+  "P10341",
+  "P10636",
+  "P10652",
+  "P10737",
+  "P10753",
+  "P10788",
+  "P10795",
+  "P10802",
+  "P10828",
+  "P10829",
+  "P10843",
+  "P10875",
+  "P11204",
+  "P11562",
+  "P12373",
+  "P12448",
+  "P12449",
+  "P12450",
+  "P20367",
+  "P21018",
+  "P21060",
+  "P21062",
+  "P21941",
+  "P22105",
+  "P23714",
+  "P23973_2",
+  "P26377",
+  "P26641",
+  "P27004",
+  "P27037",
+  "P27114",
+  "P27200",
+  "P27629",
+  "P27723",
+  "P27864",
+  "P27865",
+  "P28036",
+  "P28030",
+  "P28045",
+  "P28299",
+  "P29360",
+  "P30135",
+  "P30925",
+  "P30931",
+  "P30942_1",
+  "P31011",
+  "P32478"
+ ],
+ "components_total": 44,
+ "components_kept": 4,
+ "dropped_components_km_top10": [
+  36.73,
+  4.45,
+  0.91,
+  0.59,
+  0.53,
+  0.44,
+  0.37,
+  0.2,
+  0.2,
+  0.18
+ ],
+ "dropped_km_total": 45.9,
+ "meters": {
+  "allocated NR": 2820,
+  "allocated RES": 73770,
+  "skipped (flow meter / not in use)": 111,
+  "no kept main within snap distance": 46
+ },
+ "demand_Lps": {
+  "residential_per_meter": 0.01332,
+  "nonres_per_meter": 0.1549,
+  "unbilled_authorised_scale": 1.181,
+  "losses_total": 139.3,
+  "losses_L_per_km_per_s": 0.0504
+ },
+ "total_base_demand_Lps": 1558.7,
+ "prvs_flipped_by_presolve": 22,
+ "model": {
+  "junctions": 24208,
+  "reservoirs": 47,
+  "pipes": 30513,
+  "closed_pipes": 181,
+  "pumps": 23,
+  "prvs": 55,
+  "pipe_km": 2765.4,
+  "base_demand_Lps": 1558.7
+ },
+ "config": {
+  "snap_tol": 0.01,
+  "tjunction_tol": 0.5,
+  "device_snap": 5.0,
+  "valve_snap": 1.0,
+  "node_snap": 0.5,
+  "structure_link_max": 50.0,
+  "structure_cluster": 150.0,
+  "sources_outflow_only": true,
+  "orient_prvs_by_flow": true,
+  "wtp_pump_radius": 500.0,
+  "infer_zone_boundaries": true,
+  "zone_dz": 60.0,
+  "zone_boundary_as_prv": false,
+  "zone_prv_offset": 2.0,
+  "zone_pmax": 80.0,
+  "zone_pmin": 22.0,
+  "raw_inflow_dz": 20.0,
+  "clearwater_dz": 15.0,
+  "reservoir_level": 5.0,
+  "wtp_level": 3.0,
+  "meter_snap": 150.0,
+  "residential_ML": 26236.0,
+  "nonresidential_ML": 11665.0,
+  "sourced_ML": 49154.6,
+  "losses_ML": 4393.7,
+  "nonres_meter_min_mm": 32,
+  "prv_setting": 40.0,
+  "pump_wtp": [
+   150.0,
+   50.0
+  ],
+  "pump_booster": [
+   20.0,
+   30.0
+  ],
+  "pump_cluster": 30.0,
+  "unknown_diameter": 100.0,
+  "diameter_1000plus": 1050.0,
+  "ref_year": 2026,
+  "placeholder_years": [
+   1920,
+   1950,
+   1970
+  ],
+  "unknown_age": 40,
+  "min_length": 0.1,
+  "keep_only_sourced_components": true
+ }
+}
