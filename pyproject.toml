@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wntrace"
+version = "0.2.0"
+description = "Approximate EPANET water network models traced from open GIS data"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy",
+  "pyproj",
+  "tifffile",
+  "wntr",
+  "six",          # undeclared dependency of wntr 1.5
+  "networkx",
+  "openpyxl",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+wntrace = "wntrace.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

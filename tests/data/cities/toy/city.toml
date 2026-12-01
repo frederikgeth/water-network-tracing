@@ -1,0 +1,87 @@
+# Synthetic test city (not real data)
+[city]
+title = "Toy"
+epsg = 7855
+dem_epsg = 7844
+crs_label = "EPSG:7855 GDA2020 / MGA zone 55"
+
+[build]
+snap_tol = 0.01                   # m, pipe endpoints closer than this are one junction
+tjunction_tol = 0.5               # m, dangling endpoint this close to another pipe's interior is split into it
+device_snap = 5.0                 # m, max distance from pump/PRV point to a main
+valve_snap = 1.0                  # m, max distance from closed valve point to a main
+node_snap = 0.5                   # m, a point this close to a pipe end is "at the node"
+structure_link_max = 50.0         # m, max distance from reservoir/WTP point to the network
+structure_cluster = 150.0         # m, reservoir points closer than this are one site (one head per site)
+sources_outflow_only = true       # connect reservoirs/WTPs through a check valve (no inflow/filling)
+orient_prvs_by_flow = false        # pre-solve with PRVs open; orient each PRV along its open-pipe flow
+wtp_pump_radius = 500.0           # m, a WTP with a pump station this close is "pumped": its clear-water storage is
+                                  # not a fixed-head source and its delivery pumps start Closed
+infer_zone_boundaries = true      # close a pipe between sources whose heads differ by > zone_dz
+zone_dz = 60.0                    # m
+zone_boundary_as_prv = false      # true: inferred boundary = PRV high->low (WNTR fails to converge); false: closed pipe
+zone_prv_offset = 2.0             # m, inferred PRV holds the low zone HGL this far below the low reservoir head
+zone_pmax = 80.0                  # m, max static pressure used to place inferred zone boundaries
+zone_pmin = 22.0                  # m, min service pressure used to place inferred zone boundaries
+raw_inflow_dz = 20.0              # m, raw-water source this much above an active WTP gets a pressure break
+clearwater_dz = 15.0              # m, storage within wtp_pump_radius and this elevation of a pumped WTP = clear water
+reservoir_level = 5.0             # m above DEM ground: assumed operating water level of service reservoirs
+wtp_level = 3.0                   # m above DEM ground: assumed clear-water level at treatment plants
+meter_snap = 150.0                # m, max distance from customer meter to a main
+# Demand calibrated to Queensland water service provider KPIs, Townsville WSA 2024-25 (CC BY 4.0)
+residential_ML = 100.0          # QG 1.17a drinking water supplied: residential, ML/yr
+nonresidential_ML = 20.0       # QG 1.18a drinking water supplied: non-residential, ML/yr
+sourced_ML = 150.0              # QG 1.12 volume water sourced, ML/yr
+losses_ML = 10.0                # QG 1.23 real+apparent losses, mean of 2023 (6076.6) and 2024 (2710.7), ML/yr
+nonres_meter_min_mm = 32          # meters >= this size are treated as non-residential (ASSUMPTION)
+prv_setting = 40.0                # m, downstream pressure setting of every PRV (ASSUMPTION)
+pump_wtp = [150.0, 50.0]          # (L/s, m) design point of pumps within 500 m of a treatment plant
+pump_booster = [20.0, 30.0]       # (L/s, m) design point of all other pump stations
+pump_cluster = 30.0               # m, pump points closer than this are one station
+unknown_diameter = 100.0          # mm
+diameter_1000plus = 1050.0        # mm, used for PIPE_SIZE "1000+"
+ref_year = 2026
+placeholder_years = [1920, 1950, 1970]  # CONST_DATE values treated as unknown
+unknown_age = 40
+min_length = 0.1                  # m
+keep_only_sourced_components = true
+
+[roughness]                       # Hazen-Williams C: [new C, loss per year of age, floor]
+default = [120, 0.3, 90]
+[roughness.table]
+PVC = [145, 0, 145]
+POLY = [145, 0, 145]
+"POLY BURST" = [145, 0, 145]
+GRP = [140, 0, 140]
+HOBAS = [140, 0, 140]
+CU = [140, 0, 140]
+AC = [130, 0.3, 100]
+"AC/FRC" = [130, 0.3, 100]
+DICL = [130, 0.2, 110]
+MSCL = [130, 0.2, 110]
+CICL = [125, 0.2, 105]
+CI = [120, 0.6, 70]
+DI = [120, 0.5, 80]
+GWI = [120, 0.8, 60]
+STEEL = [120, 0.6, 70]
+MS = [120, 0.6, 70]
+VI = [110, 0.3, 80]
+RCP = [120, 0.2, 100]
+CONC = [120, 0.2, 100]
+"GEW/VC" = [110, 0, 110]
+
+[patterns]                        # 24 hourly multipliers, normalised to mean 1.0 at load (ASSUMPTIONS)
+residential = [0.55, 0.45, 0.40, 0.40, 0.50, 0.85, 1.45, 1.70, 1.50, 1.25, 1.10, 1.05,
+               1.00, 0.95, 0.95, 1.00, 1.15, 1.45, 1.60, 1.40, 1.15, 0.95, 0.80, 0.65]
+nonresidential = [0.35, 0.3, 0.3, 0.3, 0.35, 0.5, 0.9, 1.4, 1.7, 1.75, 1.75, 1.7,
+                  1.6, 1.65, 1.65, 1.6, 1.45, 1.2, 0.9, 0.7, 0.55, 0.45, 0.4, 0.35]
+
+[output]
+name = "Toy network"
+license = "https://creativecommons.org/licenses/by/4.0/"
+attribution = "Synthetic test data."
+note = "Adapted material; not the operational network. See ATTRIBUTION.md and README.md."
+title_lines = ["Toy network - synthetic test data"]
+
+[check]
+kpi_population = 1000

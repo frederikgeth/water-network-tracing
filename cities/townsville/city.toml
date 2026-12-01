@@ -1,0 +1,128 @@
+# Townsville (Qld) - Townsville City Council water network
+# Every hydraulic quantity that is not in the GIS is an ASSUMPTION and lives in [build].
+
+[city]
+title = "Townsville"
+epsg = 7855                       # GDA2020 / MGA zone 55 (asset data are downloaded in this CRS)
+dem_epsg = 7844                   # GDA2020 geographic (DEM grid)
+crs_label = "EPSG:7855 GDA2020 / MGA zone 55"
+dem = "dem.tif"
+
+[build]
+snap_tol = 0.01                   # m, pipe endpoints closer than this are one junction
+tjunction_tol = 0.5               # m, dangling endpoint this close to another pipe's interior is split into it
+device_snap = 5.0                 # m, max distance from pump/PRV point to a main
+valve_snap = 1.0                  # m, max distance from closed valve point to a main
+node_snap = 0.5                   # m, a point this close to a pipe end is "at the node"
+structure_link_max = 50.0         # m, max distance from reservoir/WTP point to the network
+structure_cluster = 150.0         # m, reservoir points closer than this are one site (one head per site)
+sources_outflow_only = true       # connect reservoirs/WTPs through a check valve (no inflow/filling)
+orient_prvs_by_flow = true        # pre-solve with PRVs open; orient each PRV along its open-pipe flow
+wtp_pump_radius = 500.0           # m, a WTP with a pump station this close is "pumped": its clear-water storage is
+                                  # not a fixed-head source and its delivery pumps start Closed
+infer_zone_boundaries = true      # close a pipe between sources whose heads differ by > zone_dz
+zone_dz = 60.0                    # m
+zone_boundary_as_prv = false      # true: inferred boundary = PRV high->low (WNTR fails to converge); false: closed pipe
+zone_prv_offset = 2.0             # m, inferred PRV holds the low zone HGL this far below the low reservoir head
+zone_pmax = 80.0                  # m, max static pressure used to place inferred zone boundaries
+zone_pmin = 22.0                  # m, min service pressure used to place inferred zone boundaries
+raw_inflow_dz = 20.0              # m, raw-water source this much above an active WTP gets a pressure break
+clearwater_dz = 15.0              # m, storage within wtp_pump_radius and this elevation of a pumped WTP = clear water
+reservoir_level = 5.0             # m above DEM ground: assumed operating water level of service reservoirs
+wtp_level = 3.0                   # m above DEM ground: assumed clear-water level at treatment plants
+meter_snap = 150.0                # m, max distance from customer meter to a main
+# Demand calibrated to Queensland water service provider KPIs, Townsville WSA 2024-25 (CC BY 4.0)
+residential_ML = 26236.0          # QG 1.17a drinking water supplied: residential, ML/yr
+nonresidential_ML = 11665.0       # QG 1.18a drinking water supplied: non-residential, ML/yr
+sourced_ML = 49154.6              # QG 1.12 volume water sourced, ML/yr
+losses_ML = 4393.7                # QG 1.23 real+apparent losses, mean of 2023 (6076.6) and 2024 (2710.7), ML/yr
+nonres_meter_min_mm = 32          # meters >= this size are treated as non-residential (ASSUMPTION)
+prv_setting = 40.0                # m, downstream pressure setting of every PRV (ASSUMPTION)
+pump_wtp = [150.0, 50.0]          # (L/s, m) design point of pumps within 500 m of a treatment plant
+pump_booster = [20.0, 30.0]       # (L/s, m) design point of all other pump stations
+pump_cluster = 30.0               # m, pump points closer than this are one station
+unknown_diameter = 100.0          # mm
+diameter_1000plus = 1050.0        # mm, used for PIPE_SIZE "1000+"
+ref_year = 2026
+placeholder_years = [1920, 1950, 1970]  # CONST_DATE values treated as unknown
+unknown_age = 40
+min_length = 0.1                  # m
+keep_only_sourced_components = true
+
+[roughness]                       # Hazen-Williams C: [new C, loss per year of age, floor]
+default = [120, 0.3, 90]
+[roughness.table]
+PVC = [145, 0, 145]
+POLY = [145, 0, 145]
+"POLY BURST" = [145, 0, 145]
+GRP = [140, 0, 140]
+HOBAS = [140, 0, 140]
+CU = [140, 0, 140]
+AC = [130, 0.3, 100]
+"AC/FRC" = [130, 0.3, 100]
+DICL = [130, 0.2, 110]
+MSCL = [130, 0.2, 110]
+CICL = [125, 0.2, 105]
+CI = [120, 0.6, 70]
+DI = [120, 0.5, 80]
+GWI = [120, 0.8, 60]
+STEEL = [120, 0.6, 70]
+MS = [120, 0.6, 70]
+VI = [110, 0.3, 80]
+RCP = [120, 0.2, 100]
+CONC = [120, 0.2, 100]
+"GEW/VC" = [110, 0, 110]
+
+[patterns]                        # 24 hourly multipliers, normalised to mean 1.0 at load (ASSUMPTIONS)
+residential = [0.55, 0.45, 0.40, 0.40, 0.50, 0.85, 1.45, 1.70, 1.50, 1.25, 1.10, 1.05,
+               1.00, 0.95, 0.95, 1.00, 1.15, 1.45, 1.60, 1.40, 1.15, 0.95, 0.80, 0.65]
+nonresidential = [0.35, 0.3, 0.3, 0.3, 0.35, 0.5, 0.9, 1.4, 1.7, 1.75, 1.75, 1.7,
+                  1.6, 1.65, 1.65, 1.6, 1.45, 1.2, 0.9, 0.7, 0.55, 0.45, 0.4, 0.35]
+
+[output]
+name = "Townsville water network model (approximate)"
+license = "https://creativecommons.org/licenses/by/4.0/"
+attribution = "Townsville water network model (water-network-tracing), CC BY 4.0. Contains data (c) Townsville City Council (CC BY 4.0); (c) Commonwealth of Australia (Geoscience Australia) 2024 (CC BY 4.0); (c) State of Queensland (Department of Local Government, Water and Volunteers) (CC BY 4.0). Modified from the originals. Not endorsed by any of these organisations."
+note = "Adapted material; not the operational network. See ATTRIBUTION.md and README.md."
+title_lines = [
+  "Townsville water distribution - approximate model traced from public GIS (not the operational network)",
+  "Licence: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ - see ATTRIBUTION.md. Contains data (c) Townsville City Council;",
+  "(c) Commonwealth of Australia (Geoscience Australia) 2024; (c) State of Queensland (DLGWV) - all CC BY 4.0.",
+  "Modified from the originals; hydraulic parameters are assumptions - see README.md. Not endorsed by the publishers.",
+]
+
+[fetch]
+arcgis = "https://services6.arcgis.com/3VCE6mezZtwKJeIR/arcgis/rest/services"
+out_epsg = 7855
+# name -> [service, layer id]; saved as data/townsville/raw/<name>.geojson
+layers.Water_Main = ["Asset_Water_Water_Main_GDA2020", 15]
+layers.Network_Structure = ["Asset_Water_Network_Structure_GDA2020", 7]
+layers.Regulator = ["Asset_Water_Regulator_GDA2020", 13]
+layers.Control_Valve = ["Asset_Water_Control_Valve_GDA2020", 3]
+layers.System_Valve = ["Asset_Water_System_Valve_GDA2020", 12]
+layers.Meter = ["Asset_Water_Meter_GDA2020", 6]
+layers.Hydrant = ["Asset_Water_Hydrant_GDA2020", 5]
+layers.Fitting = ["Asset_Water_Fitting_GDA2020", 4]
+layers.Water_Service = ["Asset_Water_Water_Service_GDA2020", 17]
+dem_bbox = [146.13, -19.72, 147.13, -18.94]   # lon/lat for the GA DEM WCS request
+# extra files: data/<city>/reference/<name> or data/shared/<name>
+reference."tcc_water_consumption.csv" = "https://data.gov.au/data/dataset/bc963a5c-2385-49e7-bb39-c3f026cb5019/resource/c8688a92-e181-4589-8676-596209645ca6/download/water-consumption.csv"
+reference."tcc_residential_consumption_by_suburb_2019_2020.xlsx" = "https://data.gov.au/data/dataset/bc963a5c-2385-49e7-bb39-c3f026cb5019/resource/ff8f9936-6ba8-4a19-9e74-b081455292a7/download/residential-water-consumption-by-suburb-2019-2020.xlsx"
+shared."qld_water_service_provider_kpis_2015-2025.xlsx" = "https://www.data.qld.gov.au/dataset/9b0e233e-dc18-4c13-889a-40731d3fe11a/resource/7ea7771a-5713-4630-9c4d-3cbbd4034b4c/download/qld_water_service_provider_kpis_2015-2025.xlsx"
+
+[check]
+# Published reference values (Qld KPIs Townsville WSA 2024-25, TCC open data) and design criteria
+kpi_mains_km = 2640.6             # QG 1.1
+kpi_properties = 89842            # QG 1.13 + 1.14
+kpi_connections = 79591           # TCC open data, total water connections, Q4 2025/26
+kpi_population = 204104           # QG 1.24
+kpi_sourced_Lps = 1558.7          # QG 1.12 = 49,154.6 ML/yr
+kpi_m_per_property = 29.4
+design_ad_L_per_person = [600, 660]  # planning scheme SC6.4 / CTM Water Alliance code
+p_min_service = 22.0              # m; TCC customer service standard (220 kPa at the meter)
+p_max_static = 80.0               # m
+v_max_design = 2.5                # m/s
+hl_trunk_max = 5.0                # m/km
+fire_flow = 15.0                  # L/s residential
+fire_residual = 12.0              # m
+pd_factor = 1.875                 # peak day / average day (design)

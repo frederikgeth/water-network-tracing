@@ -1,0 +1,292 @@
+"""Engineering smell tests for a built city model.
+
+Compares the model with published statistics and typical Australian design criteria from the city's `[check]`
+table. The aim is plausibility, not a claim that the model represents the real network. Each scenario is an
+independent steady-state snapshot (WNTR's Newton solver); an EPANET 24 h run is added when the library loads.
+Writes models/<city>/sanity_report.md and .json.
+"""
+import collections
+import json
+import math
+import os
+import random
+import re
+import warnings
+
+import numpy as np
+
+
+def verdict(ok, warn=False):
+    return "PASS" if ok else ("WARN" if warn else "FAIL")
+
+
+class Checker:
+    def __init__(self, city):
+        import wntr
+        self.wntr = wntr
+        self.city = city
+        self.R = city.check
+        self.inp = str(city.out(".inp"))
+        with open(city.out("_build_report.json")) as f:
+            self.build = json.load(f)
+        wn0 = wntr.network.WaterNetworkModel(self.inp)
+        self.wn0 = wn0
+        self.PAT = {n: list(wn0.get_pattern(n).multipliers) for n in wn0.pattern_name_list}
+        self.J = wn0.junction_name_list
+        self.cust = []
+        self.dem_cat = collections.defaultdict(dict)
+        for j in self.J:
+            for d in wn0.get_node(j).demand_timeseries_list:
+                self.dem_cat[j][d.pattern_name] = self.dem_cat[j].get(d.pattern_name, 0) + d.base_value
+            if self.dem_cat[j].get("DIURNAL", 0) + self.dem_cat[j].get("NONRES", 0) > 0:
+                self.cust.append(j)
+        self.cust_w = np.array([self.dem_cat[j].get("DIURNAL", 0) + self.dem_cat[j].get("NONRES", 0)
+                                for j in self.cust])
+        self.peak_h = max(range(24), key=self.hourly_total)
+
+    def hourly_total(self, h):
+        return sum(sum(v * self.PAT[p][h % len(self.PAT[p])] for p, v in d.items())
+                   for d in self.dem_cat.values()) * 1000
+
+    def snapshot(self, hour=None, mult=1.0, fire_node=None, fire_lps=0.0, static=False):
+        wntr = self.wntr
+        wn = wntr.network.WaterNetworkModel(self.inp)
+        wn.options.time.duration = 0
+        for name in wn.pattern_name_list:
+            pt = wn.get_pattern(name)
+            pt.multipliers = [0.0 if static else self.PAT[name][(hour or 0) % len(self.PAT[name])] * mult]
+        if fire_node:
+            wn.get_node(fire_node).demand_timeseries_list.append((fire_lps / 1000, None, "FIRE"))
+        res = wntr.sim.WNTRSimulator(wn).run_sim(convergence_error=True)
+        return wn, res
+
+    def hydraulic_metrics(self, wn, res):
+        R, cust, cust_w = self.R, self.cust, self.cust_w
+        p = res.node["pressure"].iloc[0]
+        h = res.node["head"].iloc[0]
+        q = res.link["flowrate"].iloc[0]
+        st = res.link["status"].iloc[0]
+        pc = p[cust].values
+        out = collections.OrderedDict()
+        out["customer_p05_m"] = round(float(np.percentile(pc, 5)), 1)
+        out["customer_p50_m"] = round(float(np.median(pc)), 1)
+        out["customer_p95_m"] = round(float(np.percentile(pc, 95)), 1)
+        out["share_customer_demand_below_22m"] = round(float(cust_w[pc < R["p_min_service"]].sum() / cust_w.sum()), 4)
+        out["share_customer_demand_below_0m"] = round(float(cust_w[pc < 0].sum() / cust_w.sum()), 4)
+        out["share_customer_demand_above_80m"] = round(float(cust_w[pc > R["p_max_static"]].sum() / cust_w.sum()), 4)
+        L_tot = v_over = v_over2 = 0.0
+        hl_tr_len = hl_tr_over = 0.0
+        for n in wn.pipe_name_list:
+            l = wn.get_link(n)
+            if l.initial_status == self.wntr.network.LinkStatus.Closed:
+                continue
+            A = math.pi * l.diameter ** 2 / 4
+            v = abs(q[n]) / A
+            L_tot += l.length
+            if v > 2.0:
+                v_over += l.length
+            if v > R["v_max_design"]:
+                v_over2 += l.length
+            if l.diameter >= 0.3 and l.length > 20:
+                g = abs(h[l.start_node_name] - h[l.end_node_name]) / l.length * 1000
+                hl_tr_len += l.length
+                if g > R["hl_trunk_max"]:
+                    hl_tr_over += l.length
+        out["share_pipe_length_v_above_2.0"] = round(v_over / L_tot, 4)
+        out["share_pipe_length_v_above_2.5"] = round(v_over2 / L_tot, 4)
+        out["share_trunk_length_headloss_above_5m_per_km"] = round(hl_tr_over / max(hl_tr_len, 1), 4)
+        d = res.node["demand"].iloc[0]
+        rd = d[wn.reservoir_name_list] * 1000
+        out["reservoir_net_supply_Lps"] = round(float(-rd.sum()), 1)
+        out["reservoir_gross_inflow_Lps"] = round(float(rd[rd > 0].sum()), 1)
+        out["prv_closed"] = int(sum(st[n] == 0 for n in wn.valve_name_list))
+        out["prv_active"] = int(sum(st[n] == 2 for n in wn.valve_name_list))
+        out["pumps_open"] = int(sum(st[n] == 1 for n in wn.pump_name_list))
+        return out
+
+    def structure_metrics(self):
+        import networkx as nx
+        wn0, J = self.wn0, self.J
+        out = collections.OrderedDict()
+        real = [wn0.get_link(n) for n in wn0.pipe_name_list if not n.startswith("L_")]
+        L = sum(l.length for l in real)
+        out["pipe_km"] = round(L / 1000, 1)
+        bins = [(0, 0.0999, "<DN100"), (0.0999, 0.1001, "DN100"), (0.1001, 0.2999, "DN101-299"),
+                (0.2999, 0.5999, "DN300-599"), (0.5999, 9, ">=DN600")]
+        out["length_share_by_diameter"] = {lab: round(sum(l.length for l in real if lo <= l.diameter < hi) / L, 3)
+                                           for lo, hi, lab in bins}
+        deg = collections.Counter()
+        for _, l in wn0.links():
+            deg[l.start_node_name] += 1
+            deg[l.end_node_name] += 1
+        out["junction_mean_degree"] = round(sum(deg[j] for j in J) / len(J), 2)
+        out["dead_end_share"] = round(sum(1 for j in J if deg[j] == 1) / len(J), 3)
+        G = wn0.to_graph().to_undirected()
+        comps = nx.number_connected_components(G)
+        out["independent_loops"] = G.number_of_edges() - G.number_of_nodes() + comps
+        out["components"] = comps
+        z = np.array([wn0.get_node(j).elevation for j in J])
+        out["junction_elev_min_p50_max_m"] = [round(float(z.min()), 1), round(float(np.median(z)), 1),
+                                              round(float(z.max()), 1)]
+        n_meters = sum(v for k, v in self.build["meters"].items() if k.startswith("allocated"))
+        out["meters_allocated"] = n_meters
+        out["m_main_per_meter"] = round(L / n_meters, 1)
+        out["avg_day_demand_Lps"] = round(sum(sum(d.values()) for d in self.dem_cat.values()) * 1000, 1)
+        out["avg_day_demand_L_per_person_day"] = round(out["avg_day_demand_Lps"] * 86400 / self.R["kpi_population"], 0)
+        out["peak_hour_of_avg_day"] = self.peak_h
+        out["avg_day_peak_hour_factor"] = round(self.hourly_total(self.peak_h) / out["avg_day_demand_Lps"], 2)
+        return out
+
+    def fire_flows(self, hydrants, n=20, pool=200, seed=42):
+        R, wn0, J = self.R, self.wn0, self.J
+        random.seed(seed)
+        sample = random.sample(hydrants, min(pool, len(hydrants)))
+        coords = {j: wn0.get_node(j).coordinates for j in J}
+        grid = collections.defaultdict(list)
+        for j, (x, y) in coords.items():
+            grid[(int(x // 50), int(y // 50))].append(j)
+        cust = set(self.cust)
+        fire = []
+        for x, y in sample:
+            if len(fire) >= n:
+                break
+            cand = [j for X in range(int(x // 50) - 1, int(x // 50) + 2)
+                    for Y in range(int(y // 50) - 1, int(y // 50) + 2) for j in grid.get((X, Y), ())]
+            if not cand:
+                continue
+            j = min(cand, key=lambda j: math.dist(coords[j], (x, y)))
+            if math.dist(coords[j], (x, y)) > 10 or j not in cust:
+                continue
+            try:
+                _, res = self.snapshot(hour=self.peak_h, fire_node=j, fire_lps=R["fire_flow"])
+                p_fire = float(res.node["pressure"].iloc[0][j])
+            except Exception:  # noqa: BLE001
+                p_fire = float("nan")
+            fire.append((j, round(p_fire, 1)))
+        ok = [p for _, p in fire if p >= R["fire_residual"]]
+        return dict(samples=len(fire), passing_12m=len(ok), residuals_m=sorted(p for _, p in fire))
+
+    def epanet_24h(self):
+        try:
+            wn = self.wntr.network.WaterNetworkModel(self.inp)
+            prefix = str(self.city.out_dir / "_epanet")
+            res = self.wntr.sim.EpanetSimulator(wn).run_sim(file_prefix=prefix)
+            pp = res.node["pressure"][self.cust]
+            warn = collections.Counter()
+            with open(prefix + ".rpt") as f:
+                for line in f:
+                    if "WARNING" in line:
+                        warn[re.sub(r" at [0-9:]+ hrs\.?", "",
+                                    re.sub(r"(Pump|PRV|Node|Link|Valve) \S+", r"\1 X", line.strip()))] += 1
+            for ext in (".inp", ".rpt", ".bin"):
+                if os.path.exists(prefix + ext):
+                    os.remove(prefix + ext)
+            return dict(ok=True, timesteps=len(pp),
+                        median_customer_p_by_hour=[round(float(pp.iloc[i].median()), 1) for i in range(len(pp))],
+                        share_customer_demand_below_22m_peak=round(float(
+                            self.cust_w[pp.iloc[self.peak_h].values < self.R["p_min_service"]].sum()
+                            / self.cust_w.sum()), 4),
+                        warnings=dict(warn))
+        except Exception as e:  # noqa: BLE001
+            return dict(ok=False, error=str(e)[:300])
+
+
+def verdict_rows(report, R):
+    s, pk, pd, st = report["structure"], report["avg_day_peak_hour"], report["peak_day_peak_hour"], report["static"]
+    lpcd_kpi = R["kpi_sourced_Lps"] * 86400 / R["kpi_population"]
+    ad = R.get("design_ad_L_per_person")
+    rows = [
+        (f"Mains length vs KPI ({R['kpi_mains_km']:,.0f} km)", f"{s['pipe_km']} km",
+         verdict(abs(s['pipe_km'] / R['kpi_mains_km'] - 1) < 0.1)),
+        (f"Customers vs connections ({R['kpi_connections'] / 1000:.1f}k connections / "
+         f"{R['kpi_properties'] / 1000:.1f}k properties)", f"{s['meters_allocated']}",
+         verdict(0.8 < s['meters_allocated'] / R['kpi_connections'] < 1.1)),
+        (f"Main length per customer (KPI ~{R['kpi_m_per_property']:.0f} m/property)", f"{s['m_main_per_meter']} m",
+         verdict(20 < s['m_main_per_meter'] < 45)),
+        (f"Average-day demand vs sourced ({R['kpi_sourced_Lps']:,.0f} L/s)", f"{s['avg_day_demand_Lps']} L/s",
+         verdict(abs(s['avg_day_demand_Lps'] / R['kpi_sourced_Lps'] - 1) < 0.05)),
+        (f"Demand per capita (KPI {lpcd_kpi:.0f} L/p/d" + (f"; design AD {ad[0]}-{ad[1]}" if ad else "") + ")",
+         f"{s['avg_day_demand_L_per_person_day']:.0f} L/p/d",
+         verdict(abs(s['avg_day_demand_L_per_person_day'] / lpcd_kpi - 1) < 0.15)),
+        ("Share of length < DN100 (rider mains)", f"{s['length_share_by_diameter']['<DN100']:.1%}",
+         verdict(s['length_share_by_diameter']['<DN100'] < 0.25, True)),
+        ("Dead-end junction share", f"{s['dead_end_share']:.1%}", verdict(s['dead_end_share'] < 0.2, True)),
+        (f"Near-static pressure > {R['p_max_static']:.0f} m (share of customer demand)",
+         f"{st['share_customer_demand_above_80m']:.1%}",
+         verdict(st['share_customer_demand_above_80m'] < 0.05, st['share_customer_demand_above_80m'] < 0.15)),
+        (f"Avg-day peak hour: demand below {R['p_min_service']:.0f} m",
+         f"{pk['share_customer_demand_below_22m']:.1%}",
+         verdict(pk['share_customer_demand_below_22m'] < 0.02, pk['share_customer_demand_below_22m'] < 0.05)),
+        ("Avg-day peak hour: median customer pressure", f"{pk['customer_p50_m']} m",
+         verdict(30 <= pk['customer_p50_m'] <= 70)),
+        (f"Avg-day peak hour: pipe length with v > {R['v_max_design']} m/s",
+         f"{pk['share_pipe_length_v_above_2.5']:.2%}",
+         verdict(pk['share_pipe_length_v_above_2.5'] < 0.005, pk['share_pipe_length_v_above_2.5'] < 0.02)),
+        (f"Avg-day peak hour: trunk length with > {R['hl_trunk_max']:.0f} m/km",
+         f"{pk['share_trunk_length_headloss_above_5m_per_km']:.1%}",
+         verdict(pk['share_trunk_length_headloss_above_5m_per_km'] < 0.05,
+                 pk['share_trunk_length_headloss_above_5m_per_km'] < 0.15)),
+        ("Avg-day peak hour: reservoir gross inflow (circulation artefact)",
+         f"{pk['reservoir_gross_inflow_Lps']} L/s vs net {pk['reservoir_net_supply_Lps']}",
+         verdict(pk['reservoir_gross_inflow_Lps'] < 0.2 * pk['reservoir_net_supply_Lps'],
+                 pk['reservoir_gross_inflow_Lps'] < pk['reservoir_net_supply_Lps'])),
+    ]
+    if "error" not in pd:
+        rows.append((f"Design peak day x peak hour: demand below {R['p_min_service']:.0f} m",
+                     f"{pd['share_customer_demand_below_22m']:.1%}",
+                     verdict(pd['share_customer_demand_below_22m'] < 0.05, pd['share_customer_demand_below_22m'] < 0.15)))
+    ep = report.get("epanet_24h", {})
+    if ep:
+        rows.append(("EPANET 2.2 runs 24 h extended period",
+                     f"{ep.get('timesteps', 0)} steps, warnings {sum(ep.get('warnings', {}).values())}"
+                     if ep.get("ok") else "not run (" + ep.get("error", "")[:60] + ")", verdict(ep.get("ok", False))))
+        if ep.get("ok"):
+            rows.append((f"EPANET vs WNTR: peak-hour demand below {R['p_min_service']:.0f} m",
+                         f"{ep['share_customer_demand_below_22m_peak']:.1%} vs {pk['share_customer_demand_below_22m']:.1%}",
+                         verdict(abs(ep['share_customer_demand_below_22m_peak']
+                                     - pk['share_customer_demand_below_22m']) < 0.01)))
+    ff = report["fire_flow"]
+    rows.append((f"Fire flow {R['fire_flow']:.0f} L/s at peak hour, residual >= {R['fire_residual']:.0f} m",
+                 f"{ff['passing_12m']}/{ff['samples']} hydrants",
+                 verdict(ff['passing_12m'] >= 0.8 * ff['samples'], ff['passing_12m'] >= 0.5 * ff['samples'])))
+    return rows
+
+
+def check_city(city, epanet=True):
+    warnings.simplefilter("ignore")
+    ad = city.adapter()
+    hydrants = ad.hydrants(city) if hasattr(ad, "hydrants") else ad.load(city).hydrants
+    c = Checker(city)
+    R = c.R
+    report = collections.OrderedDict()
+    print("structure ...", flush=True)
+    report["structure"] = c.structure_metrics()
+    print("near-static (5% of 03:00 demand) ...", flush=True)
+    report["static"] = c.hydraulic_metrics(*c.snapshot(hour=3, mult=0.05))  # CVs need some flow to converge
+    print("average day, 03:00 ...", flush=True)
+    report["avg_day_night"] = c.hydraulic_metrics(*c.snapshot(hour=3))
+    print(f"average day, peak hour {c.peak_h}:00 ...", flush=True)
+    report["avg_day_peak_hour"] = c.hydraulic_metrics(*c.snapshot(hour=c.peak_h))
+    print("design peak day x peak hour ...", flush=True)
+    try:
+        report["peak_day_peak_hour"] = c.hydraulic_metrics(*c.snapshot(hour=c.peak_h, mult=R["pd_factor"]))
+    except Exception as e:  # noqa: BLE001
+        report["peak_day_peak_hour"] = {"error": str(e)[:200]}
+    print("fire flows ...", flush=True)
+    report["fire_flow"] = c.fire_flows(hydrants)
+    if epanet:
+        print("EPANET 24 h ...", flush=True)
+        report["epanet_24h"] = c.epanet_24h()
+    with open(city.out_dir / "sanity_report.json", "w") as f:
+        json.dump(report, f, indent=1)
+    rows = verdict_rows(report, R)
+    md = [f"# {city.title} model - sanity report", "",
+          "Smell tests, not validation. Criteria and sources: see README.md and cities/"
+          f"{city.name}/city.toml.", "",
+          "| Check | Model | Verdict |", "|---|---|---|"]
+    md += [f"| {a} | {b} | {v} |" for a, b, v in rows]
+    md += ["", "## Raw metrics", "", "```json", json.dumps(report, indent=1), "```", ""]
+    with open(city.out_dir / "sanity_report.md", "w") as f:
+        f.write("\n".join(md))
+    print("\n".join(md[:len(rows) + 6]))
+    return report

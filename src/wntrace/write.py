@@ -1,0 +1,133 @@
+"""EPANET .inp and GeoJSON writers."""
+import json
+
+
+def write_inp(b, path, prv_open=False):
+    """Write builder `b` as an EPANET 2.2 input file. prv_open=True writes PRVs as open TCVs (pre-solve)."""
+    nodes, K, KL, out = b.nodes, b.K, b.KL, b.city.output
+    pat = b.city.patterns
+    NID = lambda n: nodes[n]["id"]  # noqa: E731
+    L = []
+    w = L.append
+    w("[TITLE]")
+    for line in out["title_lines"]:
+        w(line)
+    w("")
+    w("[JUNCTIONS]")
+    w(";ID\tElev\tDemand\tPattern")
+    for n in K:
+        nd = nodes[n]
+        if nd["kind"] == "junction":
+            w(f"{nd['id']}\t{nd['elev']:.2f}\t0")
+    w("")
+    w("[RESERVOIRS]")
+    w(";ID\tHead\tPattern\t;ground elev, source")
+    for n in K:
+        nd = nodes[n]
+        if nd["kind"] == "reservoir":
+            w(f"{nd['id']}\t{nd['elev']:.2f}\t\t;ground {nd['ground']:.1f} {nd['src'][0][0]} x{len(nd['src'])}"
+              + (" INACTIVE (link closed)" if nd.get("inactive") else ""))
+    w("")
+    w("[TANKS]")
+    w("")
+    w("[PIPES]")
+    w(";ID\tNode1\tNode2\tLength\tDiameter\tRoughness\tMinorLoss\tStatus\t;material")
+    for l in KL:
+        if l["kind"] == "PIPE":
+            w(f"{l['id']}\t{NID(l['n1'])}\t{NID(l['n2'])}\t{l['length']:.2f}\t{l['diam']:.0f}\t{l['C']}\t0\t"
+              f"{'CV' if l.get('cv') else ('Closed' if l['closed'] else 'Open')}\t;{l.get('mat')}")
+    w("")
+    w("[PUMPS]")
+    w(";ID\tNode1\tNode2\tParameters")
+    for l in KL:
+        if l["kind"] == "PUMP":
+            w(f"{l['id']}\t{NID(l['n1'])}\t{NID(l['n2'])}\tHEAD C_{l['id']}")
+    w("")
+    w("[VALVES]")
+    w(";ID\tNode1\tNode2\tDiameter\tType\tSetting\tMinorLoss")
+    for l in KL:
+        if l["kind"] == "PRV":
+            if prv_open:
+                w(f"{l['id']}\t{NID(l['n1'])}\t{NID(l['n2'])}\t{l['diam']:.0f}\tTCV\t0\t0")
+            else:
+                w(f"{l['id']}\t{NID(l['n1'])}\t{NID(l['n2'])}\t{l['diam']:.0f}\tPRV\t{l['setting']}\t0")
+    w("")
+    w("[STATUS]")
+    w(";pumps of pumped treatment plants (not modelled as sources) start closed")
+    for l in KL:
+        if l["kind"] == "PUMP" and l.get("closed"):
+            w(f"{l['id']}\tClosed")
+    w("")
+    w("[CURVES]")
+    for l in KL:
+        if l["kind"] == "PUMP":
+            w(";PUMP: assumed single-point curve")
+            w(f"C_{l['id']}\t{l['curve'][0]}\t{l['curve'][1]}")
+    w("")
+    w("[DEMANDS]")
+    w(";Junction\tDemand\tPattern\tCategory")
+    for n in K:
+        nd = nodes[n]
+        if nd["kind"] != "junction":
+            continue
+        for cat, p in (("RES", "DIURNAL"), ("NR", "NONRES"), ("LOSS", "FLAT")):
+            if nd["dem"][cat] > 0:
+                w(f"{nd['id']}\t{nd['dem'][cat]:.6f}\t{p}\t;{cat}")
+    w("")
+    w("[PATTERNS]")
+    w(";assumed generic residential diurnal pattern")
+    for i in range(0, 24, 6):
+        w("DIURNAL\t" + "\t".join(str(v) for v in pat["residential"][i:i + 6]))
+    w(";assumed generic non-residential (business hours) pattern")
+    for i in range(0, 24, 6):
+        w("NONRES\t" + "\t".join(str(v) for v in pat["nonresidential"][i:i + 6]))
+    w(";losses: constant")
+    w("FLAT\t1.0")
+    w("")
+    w("[OPTIONS]")
+    for k, v in (("Units", "LPS"), ("Headloss", "H-W"), ("Trials", 200), ("Accuracy", 0.001),
+                 ("Unbalanced", "Continue 10"), ("Demand Multiplier", 1.0), ("Pattern", "DIURNAL")):
+        w(f"{k}\t{v}")
+    w("")
+    w("[TIMES]")
+    for k, v in (("Duration", "24:00"), ("Hydraulic Timestep", "1:00"), ("Pattern Timestep", "1:00"),
+                 ("Report Timestep", "1:00"), ("Report Start", "0:00")):
+        w(f"{k}\t{v}")
+    w("")
+    w("[REPORT]")
+    w("Status\tNo")
+    w("Summary\tNo")
+    w("")
+    w("[COORDINATES]")
+    w(";" + b.city.crs_label)
+    for n in K:
+        w(f"{nodes[n]['id']}\t{nodes[n]['xy'][0]:.3f}\t{nodes[n]['xy'][1]:.3f}")
+    w("")
+    w("[VERTICES]")
+    for l in KL:
+        if l["kind"] == "PIPE":
+            for x, y in l["coords"][1:-1]:
+                w(f"{l['id']}\t{x:.3f}\t{y:.3f}")
+    w("")
+    w("[END]")
+    with open(path, "w") as f:
+        f.write("\n".join(L) + "\n")
+
+
+def write_geojson(b, nodes_path, links_path):
+    nodes, K, KL, out = b.nodes, b.K, b.KL, b.city.output
+    NID = lambda n: nodes[n]["id"]  # noqa: E731
+    crs = {"type": "name", "properties": {"name": f"EPSG:{b.city.epsg}"}}
+    meta = {"name": out["name"], "license": out["license"], "attribution": out["attribution"], "note": out["note"]}
+    with open(nodes_path, "w") as f:
+        json.dump({"type": "FeatureCollection", "crs": crs, **meta, "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": list(nodes[n]["xy"])},
+             "properties": {"id": nodes[n]["id"], "kind": nodes[n]["kind"], "elev_or_head": nodes[n]["elev"],
+                            "base_demand_Lps": round(nodes[n]["demand"], 5)}} for n in K]}, f)
+    with open(links_path, "w") as f:
+        json.dump({"type": "FeatureCollection", "crs": crs, **meta, "features": [
+            {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [list(c) for c in l["coords"]]},
+             "properties": {"id": l["id"], "kind": l["kind"], "from": NID(l["n1"]), "to": NID(l["n2"]),
+                            "diameter_mm": l.get("diam"), "hw_c": l.get("C"), "material": l.get("mat"),
+                            "closed": l.get("closed", False), "synthetic": l.get("synthetic", False),
+                            "asset_number": l.get("asset"), "globalid": l.get("gid")}} for l in KL]}, f)

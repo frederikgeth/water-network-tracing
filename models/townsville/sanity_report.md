@@ -1,12 +1,12 @@
 # Townsville model - sanity report
 
-Smell tests, not validation. Criteria and sources: see README.md (repository root).
+Smell tests, not validation. Criteria and sources: see README.md and cities/townsville/city.toml.
 
 | Check | Model | Verdict |
 |---|---|---|
 | Mains length vs KPI (2,641 km) | 2765.4 km | PASS |
-| Meters vs connections (79.6k TCC / 89.8k properties) | 76590 | PASS |
-| Main length per meter (KPI ~29 m/property) | 36.1 m | PASS |
+| Customers vs connections (79.6k connections / 89.8k properties) | 76590 | PASS |
+| Main length per customer (KPI ~29 m/property) | 36.1 m | PASS |
 | Average-day demand vs sourced (1,559 L/s) | 1558.7 L/s | PASS |
 | Demand per capita (KPI 660 L/p/d; design AD 600-660) | 660 L/p/d | PASS |
 | Share of length < DN100 (rider mains) | 17.8% | PASS |

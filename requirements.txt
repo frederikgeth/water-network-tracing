@@ -1,9 +1,0 @@
-networkx==3.7
-numpy==2.5.5
-openpyxl==3.1.5
-pandas==3.1.2
-pyproj==3.8.0
-scipy==1.18.1
-six==1.17.0
-tifffile==2026.11.26
-wntr==1.5.0
