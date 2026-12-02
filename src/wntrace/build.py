@@ -122,6 +122,8 @@ class Builder:
         self.allocate_demands()
         if self.C.get("pump_zone_peak_factor") and hasattr(self, "node_band_zone"):
             self.size_pumps_by_zone()
+        if self.C.get("band_device_settings") and hasattr(self, "node_band_zone"):
+            self.set_band_device_settings()
         self.finalise()
         return self
 
@@ -139,6 +141,57 @@ class Builder:
                 l["curve"] = [q, l["curve"][1]]
                 sized[l["id"]] = dict(zone_base_demand_Lps=round(dem[l["id"]], 2), design_point=l["curve"])
         self.report["pumps_sized_by_zone"] = sized
+
+    # 11c. (option, with infer_band_zones) PRV settings and booster heads from the zone each device supplies
+    def set_band_device_settings(self):
+        """Target HGL of a device zone = its high customer ground (quantile band_setting_q) + band_setting_pmin,
+        capped so its lowest customer sees at most band_pmax. PRV setting = target - outlet elevation (within
+        prv_setting_bounds, and below the inlet zone head). Booster head = target - inlet zone head +
+        pump_headloss_margin (at least pump_min_head); design flow from size_pumps_by_zone."""
+        C, nodes, links = self.C, self.nodes, self.links
+        zones = {z["supply"]: z for z in self.report["band_zones"]["zones"]}
+        head_of = {z["zone"]: z["head"] for z in zones.values()}
+        grounds = collections.defaultdict(list)
+        for nd in nodes:
+            if nd["kind"] == "junction" and nd.get("band_zone") and nd["demand"] > 1e-9:
+                grounds[nd["band_zone"]].append(nd["elev"])
+        q, pz, pmax = C.get("band_setting_q", 0.98), C.get("band_setting_pmin", 27.0), C["band_pmax"]
+        lo_b, hi_b = C.get("prv_setting_bounds", [15.0, 80.0])
+        out, ctl = {}, []
+        for l in links:
+            z = zones.get(l["id"])
+            if l["kind"] not in ("PRV", "PUMP") or not z or not grounds.get(l["id"]):
+                continue
+            g = sorted(grounds[l["id"]])
+            g_hi, g_lo = g[min(len(g) - 1, int(q * (len(g) - 1) + 0.5))], g[0]
+            target = min(g_hi + pz, g_lo + pmax)
+            h_in = head_of[z["inlet_zone"]]
+            if l["kind"] == "PRV":
+                target = min(target, h_in - 1.0)
+                l["setting"] = round(min(hi_b, max(lo_b, target - nodes[l["n2"]]["elev"])), 2)
+                out[l["id"]] = dict(target_hgl=round(target, 1), setting_m=l["setting"], zone_ground=[g_lo, g_hi])
+            else:
+                h = max(C.get("pump_min_head", 10.0), target - h_in + C.get("pump_headloss_margin", 5.0))
+                l["curve"] = [l["curve"][0], round(h, 1)]
+                out[l["id"]] = dict(target_hgl=round(target, 1), design_point=l["curve"], zone_ground=[g_lo, g_hi])
+                if C.get("booster_pressure_control"):  # variable-speed booster ~ pump + outlet PRV at the target HGL
+                    n2 = l["n2"]
+                    xy = nodes[n2]["xy"]
+                    nb = self.new_node((xy[0] + 0.5, xy[1] + 0.5), elev_=nodes[n2]["elev"])
+                    nodes[nb].update(dem={"RES": 0.0, "NR": 0.0, "LOSS": 0.0}, band_zone=l["id"])
+                    l["n2"] = nb
+                    l["coords"] = [nodes[l["n1"]]["xy"], nodes[nb]["xy"]]
+                    dmax = max([x["diam"] for x in links if x["kind"] == "PIPE" and n2 in (x["n1"], x["n2"])] or [150])
+                    sett = round(min(hi_b, max(lo_b, target - nodes[n2]["elev"])), 2)
+                    ctl.append(dict(id=f"PC_{l['id'][3:]}"[:31], kind="PRV", n1=nb, n2=n2, diam=dmax, setting=sett,
+                                    coords=[nodes[nb]["xy"], xy], src=[("BOOSTER_PRESSURE_CONTROL", l["id"])],
+                                    synthetic=True))
+                    out[l["id"]]["outlet_control_setting_m"] = sett
+        links.extend(ctl)
+        n_new = len(nodes) - len(self.keep_node)
+        if n_new > 0:  # nodes added after keep_sourced_components are kept
+            self.keep_node.extend([True] * n_new)
+        self.report["band_device_settings"] = out
 
     # 1. pipes
     def load_pipes(self):

@@ -10,6 +10,8 @@
 - `fetch.bbox` limits ArcGIS downloads to a bounding box.
 - `band_anchor_valves`: inferred zone boundaries are moved onto pipes with real valves and off pipes with flow
   meters (new optional `CityInput.valves` and `CityInput.meters`).
+- `band_device_settings` (PRV settings and booster heads from inferred zones) and `booster_pressure_control`
+  (outlet PRV approximating variable-speed boosters).
 - Optional `[check.design]` utility design scenario: design peak hour with reservoirs at minimum operating level and
   design C, target maximum pressure, and multi-hydrant design fire flow.
 - The node GeoJSON carries the inferred zone (`zone`) when zones are inferred.

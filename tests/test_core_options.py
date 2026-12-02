@@ -91,3 +91,19 @@ def test_band_boundary_moves_onto_valve():
     assert closed == {"P102"}
     va = b.report["band_zones"]["valve_anchoring"]
     assert va["nodes_moved"] == 1 and va["after"]["on_valve"] == 1
+
+
+def test_band_device_settings_booster_head_from_zone():
+    # hill at 40 m served by the booster, inlet zone head 60: target HGL = 40 + 27 = 67, head = 67 - 60 + 5 = 12
+    xs = list(range(0, 1001, 100))
+    pipes = [_pipe(i, (X0 + a, Y0), (X0 + b, Y0), None) for i, (a, b) in enumerate(zip(xs, xs[1:]))]
+    inp = CityInput(pipes=pipes, sources=[((X0 - 5, Y0), "RES", ("RESERVOIR", "R", "T"), 60.0)],
+                    pumps=[((X0 + 500, Y0), ("PUMP_STATION", "B1"))],
+                    customers=[dict(xy=(X0 + x, Y0 + 2), cls="RES") for x in (150, 350, 750, 950)])
+    city = City("toy", ROOT)
+    city.build = dict(city.build, infer_band_zones=True, band_pmin=25.0, band_pmax=80.0, infer_zone_boundaries=False,
+                      pump_orient_dist=150.0, pump_zone_peak_factor=3.0, band_device_settings=True,
+                      band_setting_pmin=27.0, pump_headloss_margin=5.0, pump_min_head=10.0)
+    b = Builder(city, inp, lambda xy: 10.0 if xy[0] < X0 + 500 else 40.0).run()
+    s = b.report["band_device_settings"]["PU_B1"]
+    assert s["target_hgl"] == 67.0 and s["design_point"][1] == 12.0

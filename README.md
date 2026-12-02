@@ -92,6 +92,12 @@ For GIS that has no valve status or pressure zones (zones must be inferred), als
   - `band_anchor_valves`: boundaries are moved node by node onto pipes carrying a real valve (`CityInput.valves`) and
     off pipes carrying a flow meter (`CityInput.meters`). Moved nodes stay within the band ± `band_anchor_slack`.
 - `pump_zone_peak_factor`: booster design flow = factor × base demand of its inferred zone.
+- `band_device_settings`: PRV settings and booster heads from the zone each device supplies.
+  - Target head = the zone's high customer ground (`band_setting_q`) + `band_setting_pmin`, capped at its lowest
+    customer ground + `band_pmax`.
+  - Booster head = target − inlet zone head + `pump_headloss_margin` (at least `pump_min_head`).
+- `booster_pressure_control`: a booster also gets an outlet PRV at the target head, approximating a variable-speed
+  booster that holds a set outlet pressure.
 - `fetch.bbox`: limit ArcGIS downloads to a lon/lat box.
 
 Optional utility design check, `[check.design]` (off unless the table is present):
