@@ -685,15 +685,26 @@ class Builder:
                 inlet = zinfo[z].get("inlet_zone")
                 if (z, n) in seen or n in got or n in zinfo[z].get("forbid", ()) or (n in locked and firm.get(n) != z):
                     continue
-                if n in firm and firm[n] != z and not (relaxed and firm[n] == inlet):
+                if n in firm and firm[n] != z and not (relaxed and (firm[n] == inlet or zinfo[z]["kind"] == "RES")):
                     continue
-                if devices and p is not None and n in prov and prov[n] != inlet and prov[n] != z:
+                if devices and not relaxed and p is not None and n in prov and prov[n] != inlet and prov[n] != z:
                     continue  # another zone's (provisional) territory
                 seen.add((z, n))
                 pv[(z, n)] = p
-                if relaxed:  # inlet-zone nodes this device zone brings closer to the comfort band; the zone grows
-                    cur = firm.get(n, prov.get(n))  # only through nodes it takes (stays contiguous)
-                    take = p is not None and cur in (inlet, z) and miss(n, zhead[z]) < miss(n, zhead[cur]) - 1e-6
+                if relaxed and zinfo[z]["kind"] == "RES":  # reservoir zone: out-of-band (provisional) nodes of any
+                    cur = firm.get(n, prov.get(n))       # zone that it serves better; grows through its own nodes
+                    take = (p is not None and n in prov and n not in firm and cur not in (None, z)
+                            and miss(n, zhead[z]) < miss(n, zhead[cur]) - 1e-6)
+                    crossable = n in prov or (n in firm and cur is not None and zinfo[cur]["kind"] == "RES"
+                                              and ok(n, zhead[z]))
+                    if p is not None and not take and cur != z and (not crossable or gap > C.get("band_relax_reach", reach)):
+                        continue
+                elif relaxed:  # inlet-zone nodes this device zone brings closer to the comfort band (and, with
+                    cur = firm.get(n, prov.get(n))  # band_relax_reservoirs, out-of-band nodes of any reservoir zone);
+                    stranded = (C.get("band_relax_reservoirs") and n in prov and n not in firm and cur is not None
+                                and zinfo[cur]["kind"] == "RES")  # the zone grows only through nodes it takes
+                    take = (p is not None and (cur in (inlet, z) or stranded)
+                            and miss(n, zhead[z]) < miss(n, zhead[cur]) - 1e-6)
                     if p is not None and not take and cur != z and (cur != inlet or gap > reach):
                         continue  # beyond `reach` m of untaken inlet-zone main since the last taken node
                 else:
@@ -702,7 +713,7 @@ class Builder:
                     got[n] = (z, d)
                 elif not devices:
                     prov.setdefault(n, z)
-                g2 = 0.0 if (p is None or n in got) else gap
+                g2 = 0.0 if (p is None or n in got or firm.get(n, prov.get(n)) == z) else gap  # untaken run length
                 for lj in adj[n]:
                     if passable(lj):
                         l = links[lj]
@@ -753,6 +764,9 @@ class Builder:
                 if l["kind"] not in ("PUMP", "PRV") or lj in seeded or l.get("closed"):
                     continue
                 zi = firm.get(l["n1"], prov.get(l["n1"]))
+                pin = C.get("band_device_inlet", {}).get(l["id"])  # configured inlet zone (by supply id)
+                if pin:
+                    zi = next((k["zone"] for k in zinfo if k["supply"] == pin), zi)
                 if zi is None:
                     continue
                 m = l["n1"]  # the device's supply path (inlet back to its zone's supply) stays in the inlet zone
@@ -775,18 +789,37 @@ class Builder:
             allpv.update(pv)
             settle(got, pv)
         # out-of-band nodes still held provisionally go to a device zone that brings them closer to the band
+        relaxed_res = 0
+        if C.get("band_relax_reservoirs"):  # out-of-band nodes stranded in a reservoir zone go to one that serves them
+            got, pv = grow([(i, n) for i, n in enumerate(act)], devices=True, relaxed=True)
+            allpv.update(pv)
+            relaxed_res = sum(1 for n, (z, _) in got.items() if firm.get(n, prov.get(n)) != z)
+            for n, (z, _) in sorted(got.items(), key=lambda kv: kv[1][1]):
+                m = n
+                while m is not None and m not in locked:
+                    o = firm.get(m)
+                    if o == z:
+                        pass
+                    elif m in prov and o is None:
+                        prov[m] = z
+                    elif o is not None and zinfo[o]["kind"] == "RES" and ok(m, zhead[z]):
+                        firm[m] = z  # an in-band reservoir-zone node on the way stays in band in the new zone
+                    else:
+                        break
+                    m = pv.get((z, m))
         dev = [(zi["zone"], zi["seed"]) for zi in zinfo if zi["kind"] != "RES"]
         if dev:
             got, pv = grow(dev, devices=True, relaxed=True)
             allpv.update(pv)
             for n, (z, _) in sorted(got.items(), key=lambda kv: kv[1][1]):
                 m, inlet = n, zinfo[z]["inlet_zone"]
-                while m is not None and m not in locked and firm.get(m, prov.get(m)) in (inlet, z):
+                while m is not None and m not in locked and (firm.get(m, prov.get(m)) in (inlet, z) or m in got):
                     firm[m] = z
                     prov.pop(m, None)
                     m = pv.get((z, m))
         owner = dict(prov)
         owner.update(firm)
+        self._band_state = dict(firm=dict(firm), prov=dict(prov), locked=set(locked), zinfo=zinfo)
         unserved = sum(1 for n in prov if n not in firm)
         # connectivity: (1) a reservoir-zone node cut off from its reservoir by a device zone gets its search path
         # back; (2) any node still cut off from its own zone's supply is released and joins the zone that reaches it
@@ -850,16 +883,24 @@ class Builder:
             if C.get("band_anchor_valves") else None
         closed = sum(1 for l in links if l.get("band_zone_boundary") and l.get("closed"))
         cnt = collections.Counter(owner[n] for n in owner if nodes[n]["kind"] == "junction")
+        idle = []
         for zi in zinfo:
             zi["nodes"] = cnt.get(zi["zone"], 0)
             zi.pop("forbid", None)
             zi.pop("seed", None)
+            if zi["kind"] == "PUMP" and zi["nodes"] == 0:  # a booster without a zone of its own would only circulate
+                for l in links:
+                    if l["id"] == zi["supply"]:
+                        l["closed"] = True
+                        idle.append(l["id"])
         self.node_band_zone = owner
         for n, z in owner.items():
             nodes[n]["band_zone"] = zinfo[z]["supply"]
         self.report["band_zones"] = dict(zones=zinfo, boundary_pipes_closed=closed, nodes_outside_band=unserved,
                                          nodes_restored_for_connectivity=restored,
                                          nodes_released_to_neighbour_zone=len(released),
+                                         nodes_taken_by_reservoir_relaxed_pass=relaxed_res,
+                                         pumps_closed_without_zone=idle,
                                          **({"valve_anchoring": anchor} if anchor else {}))
 
     def anchor_band_boundaries(self, owner, zhead, fixed, adj):

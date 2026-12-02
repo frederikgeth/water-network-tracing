@@ -14,6 +14,8 @@
   (outlet PRV approximating variable-speed boosters).
 - Customers may carry a weight `w`; a demand class's volume is shared in proportion to it (e.g. non-residential by
   service size). Default 1, so existing builds are unchanged.
+- Zone inference: `band_relax_reservoirs` / `band_relax_reach`, `band_device_inlet`, closing boosters without a
+  zone; fix: the run-length limit on crossing other zones now restarts on a zone's own nodes.
 - Optional `[check.design]` utility design scenario: design peak hour with reservoirs at minimum operating level and
   design C, target maximum pressure, and multi-hydrant design fire flow.
 - The node GeoJSON carries the inferred zone (`zone`) when zones are inferred.

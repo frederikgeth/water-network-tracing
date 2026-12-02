@@ -92,6 +92,11 @@ For GIS that has no valve status or pressure zones (zones must be inferred), als
   - `band_anchor_valves`: boundaries are moved node by node onto pipes carrying a real valve (`CityInput.valves`) and
     off pipes carrying a flow meter (`CityInput.meters`). Moved nodes stay within the band ± `band_anchor_slack`.
 - `pump_zone_peak_factor`: booster design flow = factor × base demand of its inferred zone.
+- `band_relax_reservoirs` (with `band_relax_reach`): reservoir zones may take out-of-band nodes of other zones that
+  they serve better, crossing up to that length of another reservoir zone's in-band main (those nodes move too, if
+  they stay in band). Booster zones may then also take out-of-band nodes stranded in any reservoir zone.
+- `band_device_inlet`: pin a device's inlet zone by supply id (for documented assumptions).
+- Boosters left without a zone of their own are closed (reported as `pumps_closed_without_zone`).
 - `band_device_settings`: PRV settings and booster heads from the zone each device supplies.
   - Target head = the zone's high customer ground (`band_setting_q`) + `band_setting_pmin`, capped at its lowest
     customer ground + `band_pmax`.
