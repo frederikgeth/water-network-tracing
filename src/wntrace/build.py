@@ -793,6 +793,9 @@ class Builder:
                     l["closed"] = True
                     l["band_zone_boundary"] = True
                     closed += 1
+        anchor = self.anchor_band_boundaries(owner, zhead, set(seed_of.values()) | locked, adj) \
+            if C.get("band_anchor_valves") else None
+        closed = sum(1 for l in links if l.get("band_zone_boundary") and l.get("closed"))
         cnt = collections.Counter(owner[n] for n in owner if nodes[n]["kind"] == "junction")
         for zi in zinfo:
             zi["nodes"] = cnt.get(zi["zone"], 0)
@@ -803,7 +806,95 @@ class Builder:
             nodes[n]["band_zone"] = zinfo[z]["supply"]
         self.report["band_zones"] = dict(zones=zinfo, boundary_pipes_closed=closed, nodes_outside_band=unserved,
                                          nodes_restored_for_connectivity=restored,
-                                         nodes_released_to_neighbour_zone=len(released))
+                                         nodes_released_to_neighbour_zone=len(released),
+                                         **({"valve_anchoring": anchor} if anchor else {}))
+
+    def anchor_band_boundaries(self, owner, zhead, fixed, adj):
+        """Move inferred zone boundaries onto pipes that carry a real valve (CityInput.valves), and off pipes that
+        carry a flow meter (CityInput.meters), by shifting single nodes to the neighbouring zone.
+
+        A node moves only if (i) that reduces the number of boundary pipes at it without a valve (a pipe with a
+        meter counts double), (ii) its static pressure under the new zone's head stays within the band widened by
+        band_anchor_slack, (iii) it is not a supply/device node, and (iv) its old zone stays connected around it."""
+        C, nodes, links = self.C, self.nodes, self.links
+        pmin, pmax, slack = C["band_pmin"], C["band_pmax"], C.get("band_anchor_slack", 5.0)
+        pipes = [li for li, l in enumerate(links) if l["kind"] == "PIPE" and not l.get("synthetic")]
+        idx = SegIndex([links[li]["coords"] for li in pipes])
+
+        def on_pipes(points):
+            out = set()
+            for xy in points:
+                hit = idx.nearest(xy, C["valve_snap"])
+                if hit:
+                    out.add(pipes[hit[1]])
+            return out
+
+        vp, mp = on_pipes(self.inp.valves), on_pipes(self.inp.meters)
+
+        def other(lj, n):
+            return links[lj]["n2"] if links[lj]["n1"] == n else links[lj]["n1"]
+
+        def bad(lj):
+            return (lj not in vp) + (lj in mp)
+
+        def inc(n):
+            return [lj for lj in adj[n] if links[lj]["kind"] == "PIPE" and not links[lj].get("synthetic")
+                    and (not links[lj].get("closed") or links[lj].get("band_zone_boundary"))]
+
+        def bnd_score(n, z):
+            return sum(bad(lj) for lj in inc(n) if owner.get(other(lj, n)) != z)
+
+        def zone_ok_without(n, z):
+            nb = [other(lj, n) for lj in inc(n) if owner.get(other(lj, n)) == z]
+            if len(nb) <= 1:
+                return True
+            seen, st, want = {nb[0]}, [nb[0]], set(nb[1:])
+            while st and want and len(seen) < 5000:
+                m = st.pop()
+                for lj in inc(m):
+                    k = other(lj, m)
+                    if k != n and k not in seen and owner.get(k) == z:
+                        seen.add(k)
+                        want.discard(k)
+                        st.append(k)
+            return not want
+
+        def before():
+            b = [li for li in pipes if links[li].get("band_zone_boundary") and links[li].get("closed")]
+            return dict(boundary_pipes=len(b), on_valve=sum(1 for li in b if li in vp),
+                        on_meter=sum(1 for li in b if li in mp))
+
+        stats = dict(valves_on_pipes=len(vp), meters_on_pipes=len(mp), before=before())
+        moved = 0
+        for _ in range(C.get("band_anchor_passes", 10)):
+            changed = False
+            for li in pipes:
+                l = links[li]
+                if not (l.get("band_zone_boundary") and l.get("closed")) or not bad(li):
+                    continue
+                for n, keep in ((l["n2"], l["n1"]), (l["n1"], l["n2"])):
+                    if n in fixed or nodes[n]["kind"] != "junction" or n not in owner or keep not in owner:
+                        continue
+                    if any(links[lj]["kind"] != "PIPE" or links[lj].get("synthetic") for lj in adj[n]):
+                        continue
+                    zf, zt = owner[n], owner[keep]
+                    pr = zhead[zt] - nodes[n]["elev"]
+                    if not (pmin - slack <= pr <= pmax + slack):
+                        continue
+                    if bnd_score(n, zt) >= bnd_score(n, zf) or not zone_ok_without(n, zf):
+                        continue
+                    owner[n] = zt
+                    for lj in inc(n):
+                        diff = owner.get(other(lj, n)) != zt
+                        links[lj]["closed"] = diff
+                        links[lj]["band_zone_boundary"] = diff
+                    moved += 1
+                    changed = True
+                    break
+            if not changed:
+                break
+        stats.update(nodes_moved=moved, after=before())
+        return stats
 
     # ------------------------------------------------------------------ zones (optional; pipes carry "zone")
     def _zone_nodes(self):

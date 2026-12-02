@@ -22,5 +22,9 @@ class CityInput:
     customers: list = field(default_factory=list)
     # Hydrant points used by the fire-flow check: xy.
     hydrants: list = field(default_factory=list)
+    # (option band_anchor_valves) points of in-service isolating/check valves, xy: inferred zone boundaries are moved
+    # onto pipes carrying one. Flow-meter points, xy: pipes carrying one are never closed as boundaries.
+    valves: list = field(default_factory=list)
+    meters: list = field(default_factory=list)
     # Free-form adapter diagnostics copied into the build report (e.g. inferred reservoirs).
     notes: dict = field(default_factory=dict)

@@ -89,6 +89,8 @@ For GIS that has no valve status or pressure zones (zones must be inferred), als
   - Reservoir outlets and device supply paths are locked to their zone. Pockets cut off from their own supply join
     the neighbouring zone that reaches them.
   - Pipes between zones are closed.
+  - `band_anchor_valves`: boundaries are moved node by node onto pipes carrying a real valve (`CityInput.valves`) and
+    off pipes carrying a flow meter (`CityInput.meters`). Moved nodes stay within the band ± `band_anchor_slack`.
 - `pump_zone_peak_factor`: booster design flow = factor × base demand of its inferred zone.
 - `fetch.bbox`: limit ArcGIS downloads to a lon/lat box.
 

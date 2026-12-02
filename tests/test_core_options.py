@@ -70,3 +70,24 @@ def test_band_zones_booster_hill_and_bypass_closed():
     assert hill and all(b.nodes[n]["band_zone"] == "PU_B1" for n in hill)
     assert any(l.get("band_zone_boundary") for l in b.links)  # the bypass is cut
     assert b.report["pumps_sized_by_zone"]["PU_B1"]["design_point"][0] >= 20.0
+
+
+def test_band_boundary_moves_onto_valve():
+    # same hill as above; the natural boundary is the bypass pipe between (400,50) and (600,50), but the only valve
+    # on the bypass sits on the pipe (600,50)-(600,0): anchoring moves the boundary there
+    xs = list(range(0, 1001, 100))
+    pipes = [_pipe(i, (X0 + a, Y0), (X0 + b, Y0), None) for i, (a, b) in enumerate(zip(xs, xs[1:]))]
+    byp = [(X0 + 400, Y0), (X0 + 400, Y0 + 50), (X0 + 600, Y0 + 50), (X0 + 600, Y0)]
+    pipes += [_pipe(100 + i, a, b, None) for i, (a, b) in enumerate(zip(byp, byp[1:]))]
+    inp = CityInput(pipes=pipes, sources=[((X0 - 5, Y0), "RES", ("RESERVOIR", "R", "T"), 60.0)],
+                    pumps=[((X0 + 500, Y0), ("PUMP_STATION", "B1"))],
+                    customers=[dict(xy=(X0 + x, Y0 + 2), cls="RES") for x in (150, 350, 750, 950)],
+                    valves=[(X0 + 600, Y0 + 25)])
+    city = City("toy", ROOT)
+    city.build = dict(city.build, infer_band_zones=True, band_pmin=25.0, band_pmax=80.0, infer_zone_boundaries=False,
+                      pump_orient_dist=150.0, band_anchor_valves=True, band_anchor_slack=5.0)
+    b = Builder(city, inp, lambda xy: 10.0 if xy[0] < X0 + 500 else 40.0).run()
+    closed = {l["id"] for l in b.links if l.get("band_zone_boundary") and l.get("closed")}
+    assert closed == {"P102"}
+    va = b.report["band_zones"]["valve_anchoring"]
+    assert va["nodes_moved"] == 1 and va["after"]["on_valve"] == 1

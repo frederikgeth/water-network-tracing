@@ -8,6 +8,8 @@
   - pressure-band zone inference (`infer_band_zones`);
   - booster sizing by zone demand (`pump_zone_peak_factor`).
 - `fetch.bbox` limits ArcGIS downloads to a bounding box.
+- `band_anchor_valves`: inferred zone boundaries are moved onto pipes with real valves and off pipes with flow
+  meters (new optional `CityInput.valves` and `CityInput.meters`).
 - Optional `[check.design]` utility design scenario: design peak hour with reservoirs at minimum operating level and
   design C, target maximum pressure, and multi-hydrant design fire flow.
 - The node GeoJSON carries the inferred zone (`zone`) when zones are inferred.
