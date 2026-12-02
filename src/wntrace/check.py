@@ -70,8 +70,14 @@ class Checker:
         mult = {"DIURNAL": D["ph_ad"] * background, "NONRES": D.get("ph_ad_nr", D["ph_ad"]) * background}
         for name in wn.pattern_name_list:
             wn.get_pattern(name).multipliers = [mult.get(name, 1.0)]
+        info = self.build.get("reservoirs", {})
         for r in wn.reservoir_name_list:
-            wn.get_node(r).head_timeseries.base_value -= D.get("reservoir_drawdown", 0.0)
+            if "reservoir_drawdown_fraction" in D and r in info:  # minimum operating level = fraction of water depth
+                depth = D.get("reservoir_depth_override", {}).get(r, info[r]["head"] - info[r]["ground"])
+                dd = D["reservoir_drawdown_fraction"] * max(0.0, depth)
+            else:
+                dd = D.get("reservoir_drawdown", 0.0)
+            wn.get_node(r).head_timeseries.base_value -= dd
         rules = sorted(D.get("hw_c_by_max_dn", []))
         for n in wn.pipe_name_list:
             l = wn.get_link(n)
@@ -319,7 +325,9 @@ def verdict_rows(report, R):
         dz = report.get("design_peak_hour", {})
         lab = D.get("label", "utility design")
         rows += _rows_or_error([(
-            f"{lab}: PH = {D['ph_ad']}x AD, reservoirs -{D.get('reservoir_drawdown', 0):g} m, design C: demand below "
+            f"{lab}: PH = {D['ph_ad']}x AD, reservoirs "
+            + (f"-{D['reservoir_drawdown_fraction']:.0%} of depth" if "reservoir_drawdown_fraction" in D
+               else f"-{D.get('reservoir_drawdown', 0):g} m") + ", design C: demand below "
             f"{R['p_min_service']:.0f} m", f"{dz.get('share_customer_demand_below_22m', float('nan')):.1%}",
             verdict(dz.get('share_customer_demand_below_22m', 1) < 0.05,
                     dz.get('share_customer_demand_below_22m', 1) < 0.15))], dz, lab)

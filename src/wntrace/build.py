@@ -430,6 +430,8 @@ class Builder:
                                   synthetic=True, cv=C["sources_outflow_only"]))
                 sources.append(rn)
         report["sources_unplaced"] = src_unplaced
+        report["reservoirs"] = {nodes[n]["id"]: dict(head=round(nodes[n]["elev"], 2), ground=round(nodes[n]["ground"], 2))
+                                for n in sources}
         report["inactive_sources"] = [nodes[n]["id"] for n in sources if nodes[n]["inactive"]]
 
     # 8. pumps and PRVs: insert a link between the device node and one incident pipe

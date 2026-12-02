@@ -107,7 +107,8 @@ For GIS that has no valve status or pressure zones (zones must be inferred), als
 
 Optional utility design check, `[check.design]` (off unless the table is present):
 - a peak-hour scenario at `ph_ad` × average day (`ph_ad_nr` for non-residential), with losses not peaked;
-- reservoirs lowered by `reservoir_drawdown` (minimum operating level);
+- reservoirs lowered to minimum operating level: by `reservoir_drawdown_fraction` × water depth (head − ground from
+  the build report; `reservoir_depth_override` for elevated tanks), or by a fixed `reservoir_drawdown`;
 - design Hazen-Williams C by diameter (`hw_c_by_max_dn`);
 - the share of demand above a target maximum (`p_target_max`);
 - a design fire flow (`fire_flow`) split over up to `fire_hydrants` hydrants within `fire_hydrant_spacing`, on a

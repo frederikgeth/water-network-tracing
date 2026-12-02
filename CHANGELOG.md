@@ -16,6 +16,8 @@
   service size). Default 1, so existing builds are unchanged.
 - Zone inference: `band_relax_reservoirs` / `band_relax_reach`, `band_device_inlet`, closing boosters without a
   zone; fix: the run-length limit on crossing other zones now restarts on a zone's own nodes.
+- `[check.design]` `reservoir_drawdown_fraction`: minimum operating level as a fraction of each reservoir's depth
+  (the build report now lists reservoir heads and grounds).
 - Optional `[check.design]` utility design scenario: design peak hour with reservoirs at minimum operating level and
   design C, target maximum pressure, and multi-hydrant design fire flow.
 - The node GeoJSON carries the inferred zone (`zone`) when zones are inferred.
