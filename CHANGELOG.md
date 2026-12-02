@@ -15,7 +15,7 @@
 - Customers may carry a weight `w`; a demand class's volume is shared in proportion to it (e.g. non-residential by
   service size). Default 1, so existing builds are unchanged.
 - Zone inference: `band_relax_reservoirs` / `band_relax_reach`, `band_device_inlet`, closing boosters without a
-  zone; fix: the run-length limit on crossing other zones now restarts on a zone's own nodes.
+  zone (booster comfort pass runs before the reservoir pass, so boosters keep their marginal ground); fix: the run-length limit on crossing other zones now restarts on a zone's own nodes.
 - `[check.design]` `reservoir_drawdown_fraction`: minimum operating level as a fraction of each reservoir's depth
   (the build report now lists reservoir heads and grounds).
 - Optional `[check.design]` utility design scenario: design peak hour with reservoirs at minimum operating level and

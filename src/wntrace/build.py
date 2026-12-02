@@ -791,6 +791,16 @@ class Builder:
             allpv.update(pv)
             settle(got, pv)
         # out-of-band nodes still held provisionally go to a device zone that brings them closer to the band
+        dev = [(zi["zone"], zi["seed"]) for zi in zinfo if zi["kind"] != "RES"]
+        if dev:
+            got, pv = grow(dev, devices=True, relaxed=True)
+            allpv.update(pv)
+            for n, (z, _) in sorted(got.items(), key=lambda kv: kv[1][1]):
+                m, inlet = n, zinfo[z]["inlet_zone"]
+                while m is not None and m not in locked and (firm.get(m, prov.get(m)) in (inlet, z) or m in got):
+                    firm[m] = z
+                    prov.pop(m, None)
+                    m = pv.get((z, m))
         relaxed_res = 0
         if C.get("band_relax_reservoirs"):  # out-of-band nodes stranded in a reservoir zone go to one that serves them
             got, pv = grow([(i, n) for i, n in enumerate(act)], devices=True, relaxed=True)
@@ -808,16 +818,6 @@ class Builder:
                         firm[m] = z  # an in-band reservoir-zone node on the way stays in band in the new zone
                     else:
                         break
-                    m = pv.get((z, m))
-        dev = [(zi["zone"], zi["seed"]) for zi in zinfo if zi["kind"] != "RES"]
-        if dev:
-            got, pv = grow(dev, devices=True, relaxed=True)
-            allpv.update(pv)
-            for n, (z, _) in sorted(got.items(), key=lambda kv: kv[1][1]):
-                m, inlet = n, zinfo[z]["inlet_zone"]
-                while m is not None and m not in locked and (firm.get(m, prov.get(m)) in (inlet, z) or m in got):
-                    firm[m] = z
-                    prov.pop(m, None)
                     m = pv.get((z, m))
         owner = dict(prov)
         owner.update(firm)
