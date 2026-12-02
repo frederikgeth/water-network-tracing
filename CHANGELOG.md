@@ -12,6 +12,8 @@
   meters (new optional `CityInput.valves` and `CityInput.meters`).
 - `band_device_settings` (PRV settings and booster heads from inferred zones) and `booster_pressure_control`
   (outlet PRV approximating variable-speed boosters).
+- Customers may carry a weight `w`; a demand class's volume is shared in proportion to it (e.g. non-residential by
+  service size). Default 1, so existing builds are unchanged.
 - Optional `[check.design]` utility design scenario: design peak hour with reservoirs at minimum operating level and
   design C, target maximum pressure, and multi-hydrant design fire flow.
 - The node GeoJSON carries the inferred zone (`zone`) when zones are inferred.

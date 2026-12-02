@@ -1262,7 +1262,8 @@ class Builder:
                       if l["kind"] == "PIPE" and not l.get("synthetic") and keep_node[l["n1"]]]
         net_idx = SegIndex([links[li]["coords"] for li in kept_pipes])
         mstat = collections.Counter()
-        alloc = []  # (n1, n2, w, class)
+        alloc = []  # (n1, n2, position, class, weight)
+        wsum = collections.Counter()
         for cu in self.inp.customers:
             if "skip" in cu:
                 mstat[cu["skip"]] += 1
@@ -1274,19 +1275,20 @@ class Builder:
             d, jj, k, t, q, ch = hit
             l = links[kept_pipes[jj]]
             cls = cu["cls"]
-            alloc.append((l["n1"], l["n2"], ch / max(plen(l["coords"]), 1e-9), cls))
+            alloc.append((l["n1"], l["n2"], ch / max(plen(l["coords"]), 1e-9), cls, cu.get("w", 1.0)))
             mstat[f"allocated {cls}"] += 1
+            wsum[cls] += cu.get("w", 1.0)
         # unbilled authorised use (sourced - billed - losses) is scaled pro rata onto customer demand
         billed = C["residential_ML"] + C["nonresidential_ML"]
         other = max(0.0, C["sourced_ML"] - billed - C["losses_ML"])
         scale = (billed + other) / billed
-        q_cls = {"RES": C["residential_ML"] * scale * ML_TO_LPS / max(1, mstat["allocated RES"]),
-                 "NR": C["nonresidential_ML"] * scale * ML_TO_LPS / max(1, mstat["allocated NR"])}
+        q_cls = {"RES": C["residential_ML"] * scale * ML_TO_LPS / max(1e-9, wsum["RES"] or 1),
+                 "NR": C["nonresidential_ML"] * scale * ML_TO_LPS / max(1e-9, wsum["NR"] or 1)}  # per unit weight
         for nd in nodes:
             nd["dem"] = {"RES": 0.0, "NR": 0.0, "LOSS": 0.0}
-        for n1, n2, w_, cls in alloc:
-            nodes[n1]["dem"][cls] += q_cls[cls] * (1 - w_)
-            nodes[n2]["dem"][cls] += q_cls[cls] * w_
+        for n1, n2, w_, cls, wt in alloc:
+            nodes[n1]["dem"][cls] += q_cls[cls] * wt * (1 - w_)
+            nodes[n2]["dem"][cls] += q_cls[cls] * wt * w_
         # losses: uniform per metre of kept main, half to each end node
         loss_total = C["losses_ML"] * ML_TO_LPS
         km_kept = sum(links[li]["length"] for li in kept_pipes)
