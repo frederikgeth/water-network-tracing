@@ -8,6 +8,8 @@
   - pressure-band zone inference (`infer_band_zones`);
   - booster sizing by zone demand (`pump_zone_peak_factor`).
 - `fetch.bbox` limits ArcGIS downloads to a bounding box.
+- Optional `[check.design]` utility design scenario: design peak hour with reservoirs at minimum operating level and
+  design C, target maximum pressure, and multi-hydrant design fire flow.
 - The node GeoJSON carries the inferred zone (`zone`) when zones are inferred.
 
 ## v0.2 (2026-12-01)

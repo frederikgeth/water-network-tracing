@@ -60,6 +60,63 @@ class Checker:
         res = wntr.sim.WNTRSimulator(wn).run_sim(convergence_error=True)
         return wn, res
 
+    def design_snapshot(self, fire=(), background=1.0):
+        """Utility design scenario ([check.design]): customer demand x ph_ad (non-residential x ph_ad_nr), losses
+        unpeaked, reservoir levels lowered by reservoir_drawdown (minimum operating level), pipe Hazen-Williams C
+        replaced by the design values (hw_c_by_max_dn), optional fire demands [(node, L/s)]."""
+        wntr, D = self.wntr, self.R["design"]
+        wn = wntr.network.WaterNetworkModel(self.inp)
+        wn.options.time.duration = 0
+        mult = {"DIURNAL": D["ph_ad"] * background, "NONRES": D.get("ph_ad_nr", D["ph_ad"]) * background}
+        for name in wn.pattern_name_list:
+            wn.get_pattern(name).multipliers = [mult.get(name, 1.0)]
+        for r in wn.reservoir_name_list:
+            wn.get_node(r).head_timeseries.base_value -= D.get("reservoir_drawdown", 0.0)
+        rules = sorted(D.get("hw_c_by_max_dn", []))
+        for n in wn.pipe_name_list:
+            l = wn.get_link(n)
+            if rules and not n.startswith("L_"):
+                l.roughness = next((c for dn, c in rules if l.diameter * 1000 <= dn + 0.5), rules[-1][1])
+        for node, lps in fire:
+            wn.get_node(node).demand_timeseries_list.append((lps / 1000, None, "FIRE"))
+        res = wntr.sim.WNTRSimulator(wn).run_sim(convergence_error=True)
+        return wn, res
+
+    def design_fire_flows(self, hydrants, n=20, pool=200, seed=42):
+        """Design fire flow split over the flowing hydrant and the nearest other hydrant(s), on 2/3 PH background."""
+        D, wn0, J = self.R["design"], self.wn0, self.J
+        coords = {j: wn0.get_node(j).coordinates for j in J}
+        grid = collections.defaultdict(list)
+        for j, (x, y) in coords.items():
+            grid[(int(x // 50), int(y // 50))].append(j)
+        cust = set(self.cust)
+        hnode = []
+        for x, y in hydrants:
+            cand = [j for X in range(int(x // 50) - 1, int(x // 50) + 2)
+                    for Y in range(int(y // 50) - 1, int(y // 50) + 2) for j in grid.get((X, Y), ())]
+            if cand:
+                j = min(cand, key=lambda j: math.dist(coords[j], (x, y)))
+                if math.dist(coords[j], (x, y)) <= 10:
+                    hnode.append(j)
+        hset = sorted(set(hnode))
+        random.seed(seed)
+        sample = [j for j in random.sample(hset, min(pool, len(hset))) if j in cust][:n]
+        k = max(1, int(D.get("fire_hydrants", 1)))
+        out = []
+        for j in sample:
+            others = sorted((h for h in hset if h != j), key=lambda h: math.dist(coords[h], coords[j]))[:k - 1]
+            flowing = [j] + [h for h in others if math.dist(coords[h], coords[j]) <= D.get("fire_hydrant_spacing", 200.0)]
+            q = D["fire_flow"] / len(flowing)
+            try:
+                _, res = self.design_snapshot(fire=[(h, q) for h in flowing], background=D.get("fire_background", 2 / 3))
+                p = min(float(res.node["pressure"].iloc[0][h]) for h in flowing)
+            except Exception:  # noqa: BLE001
+                p = float("nan")
+            out.append((j, len(flowing), round(p, 1)))
+        ok = [r for r in out if r[2] >= D.get("fire_residual", 12.0)]
+        return dict(samples=len(out), passing=len(ok), residuals_m=sorted(r[2] for r in out),
+                    hydrants_used=collections.Counter(r[1] for r in out))
+
     def hydraulic_metrics(self, wn, res):
         R, cust, cust_w = self.R, self.cust, self.cust_w
         p = res.node["pressure"].iloc[0]
@@ -74,6 +131,9 @@ class Checker:
         out["share_customer_demand_below_22m"] = round(float(cust_w[pc < R["p_min_service"]].sum() / cust_w.sum()), 4)
         out["share_customer_demand_below_0m"] = round(float(cust_w[pc < 0].sum() / cust_w.sum()), 4)
         out["share_customer_demand_above_80m"] = round(float(cust_w[pc > R["p_max_static"]].sum() / cust_w.sum()), 4)
+        if R.get("design", {}).get("p_target_max"):
+            out["share_customer_demand_above_target_max"] = round(float(
+                cust_w[pc > R["design"]["p_target_max"]].sum() / cust_w.sum()), 4)
         L_tot = v_over = v_over2 = 0.0
         hl_tr_len = hl_tr_over = 0.0
         for n in wn.pipe_name_list:
@@ -254,6 +314,25 @@ def verdict_rows(report, R):
                      verdict(pd['share_customer_demand_below_22m'] < 0.05, pd['share_customer_demand_below_22m'] < 0.15)))
     else:
         rows += _rows_or_error([], pd, "Design peak day x peak hour")
+    D = R.get("design")
+    if D:
+        dz = report.get("design_peak_hour", {})
+        lab = D.get("label", "utility design")
+        rows += _rows_or_error([(
+            f"{lab}: PH = {D['ph_ad']}x AD, reservoirs -{D.get('reservoir_drawdown', 0):g} m, design C: demand below "
+            f"{R['p_min_service']:.0f} m", f"{dz.get('share_customer_demand_below_22m', float('nan')):.1%}",
+            verdict(dz.get('share_customer_demand_below_22m', 1) < 0.05,
+                    dz.get('share_customer_demand_below_22m', 1) < 0.15))], dz, lab)
+        if "share_customer_demand_above_target_max" in st:
+            rows.append((f"Near-static pressure > {D['p_target_max']:.0f} m (target maximum)",
+                         f"{st['share_customer_demand_above_target_max']:.1%}",
+                         verdict(st['share_customer_demand_above_target_max'] < 0.25, True)))
+        df = report.get("design_fire_flow")
+        if df:
+            rows.append((f"{lab}: fire flow {D['fire_flow']:g} L/s from up to {D.get('fire_hydrants', 1)} hydrants, "
+                         f"2/3 PH background, residual >= {D.get('fire_residual', 12):g} m",
+                         f"{df['passing']}/{df['samples']} hydrants",
+                         verdict(df['passing'] >= 0.8 * df['samples'], df['passing'] >= 0.5 * df['samples'])))
     ep = report.get("epanet_24h", {})
     if ep:
         unbal = ep.get("warnings", {}).get("WARNING: System unbalanced", 0)
@@ -320,6 +399,15 @@ def check_city(city, epanet=True):
     print("fire flows ...", flush=True)
     report["fire_flow"] = c.fire_flows(hydrants) if "error" not in report["avg_day_peak_hour"] else \
         dict(samples=0, passing_12m=0, residuals_m=[], error="peak-hour snapshot did not converge")
+    if R.get("design"):
+        print("utility design peak hour ...", flush=True)
+        try:
+            report["design_peak_hour"] = c.hydraulic_metrics(*c.design_snapshot())
+        except Exception as e:  # noqa: BLE001
+            report["design_peak_hour"] = {"error": str(e)[:200]}
+        if R["design"].get("fire_flow") and "error" not in report["design_peak_hour"]:
+            print("utility design fire flows ...", flush=True)
+            report["design_fire_flow"] = c.design_fire_flows(hydrants)
     if epanet:
         print("EPANET 24 h ...", flush=True)
         report["epanet_24h"] = c.epanet_24h()

@@ -92,6 +92,14 @@ For GIS that has no valve status or pressure zones (zones must be inferred), als
 - `pump_zone_peak_factor`: booster design flow = factor × base demand of its inferred zone.
 - `fetch.bbox`: limit ArcGIS downloads to a lon/lat box.
 
+Optional utility design check, `[check.design]` (off unless the table is present):
+- a peak-hour scenario at `ph_ad` × average day (`ph_ad_nr` for non-residential), with losses not peaked;
+- reservoirs lowered by `reservoir_drawdown` (minimum operating level);
+- design Hazen-Williams C by diameter (`hw_c_by_max_dn`);
+- the share of demand above a target maximum (`p_target_max`);
+- a design fire flow (`fire_flow`) split over up to `fire_hydrants` hydrants within `fire_hydrant_spacing`, on a
+  `fire_background` × peak-hour background.
+
 ## Tests
 
 ```bash
