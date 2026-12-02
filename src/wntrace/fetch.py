@@ -1,5 +1,6 @@
 """Download a city's inputs: ArcGIS feature layers, the GA 1-second DEM (WCS) and reference files."""
 import json
+import time
 import urllib.parse
 import urllib.request
 
@@ -11,28 +12,49 @@ def _get(url, path, timeout=600):
         f.write(r.read())
 
 
-def arcgis_layer(base, service, layer, out_epsg, page=2000, bbox=None):
+def arcgis_layer(base, service, layer, out_epsg, page=2000, bbox=None, retries=4):
     """All features of an ArcGIS FeatureServer layer as a GeoJSON FeatureCollection (paged).
 
     Servers may cap a page below `page` (maxRecordCount), so advance by the number of features actually
-    returned and stop on an empty page. `bbox` = [west, south, east, north] in lon/lat limits the query to
-    features intersecting that box.
+    returned. The server's feature count (returnCountOnly) is fetched first. An empty or failed page before that
+    count is retried with backoff, and a layer that still comes back short raises instead of being silently
+    truncated. `bbox` = [west, south, east, north] in lon/lat limits the query to features intersecting that box.
     """
-    feats, off = [], 0
     geo = {}
     if bbox:
         geo = {"geometry": ",".join(str(v) for v in bbox), "geometryType": "esriGeometryEnvelope", "inSR": 4326,
                "spatialRel": "esriSpatialRelIntersects"}
-    while True:
-        q = urllib.parse.urlencode({"where": "1=1", "outFields": "*", "outSR": out_epsg, "f": "geojson",
-                                    "resultOffset": off, "resultRecordCount": page, "orderByFields": "OBJECTID",
-                                    **geo})
-        with urllib.request.urlopen(f"{base}/{service}/FeatureServer/{layer}/query?{q}", timeout=180) as r:
-            fs = json.load(r).get("features", [])
+    url = f"{base}/{service}/FeatureServer/{layer}/query"
+
+    def get(q):
+        for k in range(retries + 1):
+            try:
+                with urllib.request.urlopen(f"{url}?{urllib.parse.urlencode(q)}", timeout=180) as r:
+                    d = json.load(r)
+                if "error" not in d:
+                    return d
+            except Exception:  # noqa: BLE001 - network hiccup: retry
+                pass
+            time.sleep(2 ** k)
+        raise RuntimeError(f"{service}/{layer}: query failed after {retries + 1} attempts")
+
+    expected = get({"where": "1=1", "returnCountOnly": "true", "f": "json", **geo}).get("count")
+    feats, off = [], 0
+    while expected is None or len(feats) < expected:
+        q = {"where": "1=1", "outFields": "*", "outSR": out_epsg, "f": "geojson", "resultOffset": off,
+             "resultRecordCount": page, "orderByFields": "OBJECTID", **geo}
+        fs = []
+        for k in range(retries + 1):
+            fs = get(q).get("features", [])
+            if fs or expected is None:
+                break
+            time.sleep(2 ** k)  # empty page before the expected count: retry
         if not fs:
             break
         feats += fs
         off += len(fs)
+    if expected is not None and len(feats) < expected:
+        raise RuntimeError(f"{service}/{layer}: got {len(feats)} of {expected} features (incomplete download)")
     return {"type": "FeatureCollection", "crs": {"type": "name", "properties": {"name": f"EPSG:{out_epsg}"}},
             "features": feats}
 

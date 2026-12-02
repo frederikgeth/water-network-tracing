@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix: the ArcGIS downloader checks the server's feature count, retries empty or failed pages, and raises on a
+  short download (a transient empty page could silently truncate a layer).
 - Builder options for GIS without valve status or pressure zones:
   - pump-station pipework replacement (`pump_station_radius`);
   - far-terrain booster orientation (`pump_orient_dist`);
