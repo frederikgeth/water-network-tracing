@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix: the EPANET check writes its temporary files to a short system temp folder (EPANET fails on paths over
+  ~255 characters).
 - Fix: the ArcGIS downloader checks the server's feature count, retries empty or failed pages, and raises on a
   short download (a transient empty page could silently truncate a layer).
 - Builder options for GIS without valve status or pressure zones:

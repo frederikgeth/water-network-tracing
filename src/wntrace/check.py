@@ -11,6 +11,8 @@ import math
 import os
 import random
 import re
+import shutil
+import tempfile
 import warnings
 
 import numpy as np
@@ -235,7 +237,8 @@ class Checker:
     def epanet_24h(self):
         try:
             wn = self.wntr.network.WaterNetworkModel(self.inp)
-            prefix = str(self.city.out_dir / "_epanet")
+            tmpdir = tempfile.mkdtemp(prefix="wntrace_")  # short path: EPANET limits file names to ~255 chars
+            prefix = os.path.join(tmpdir, "ep")
             res = self.wntr.sim.EpanetSimulator(wn).run_sim(file_prefix=prefix)
             pp = res.node["pressure"][self.cust]
             warn = collections.Counter()
@@ -244,9 +247,7 @@ class Checker:
                     if "WARNING" in line:
                         warn[re.sub(r" at [0-9:]+ hrs\.?", "",
                                     re.sub(r"(Pump|PRV|Node|Link|Valve) \S+", r"\1 X", line.strip()))] += 1
-            for ext in (".inp", ".rpt", ".bin"):
-                if os.path.exists(prefix + ext):
-                    os.remove(prefix + ext)
+            shutil.rmtree(tmpdir, ignore_errors=True)
             return dict(ok=True, timesteps=len(pp),
                         median_customer_p_by_hour=[round(float(pp.iloc[i].median()), 1) for i in range(len(pp))],
                         share_customer_demand_below_22m_peak=round(float(
