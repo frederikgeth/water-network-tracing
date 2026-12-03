@@ -136,4 +136,18 @@ v_max_design = 2.5                # m/s
 hl_trunk_max = 5.0                # m/km
 fire_flow = 15.0                  # L/s residential
 fire_residual = 12.0              # m
-pd_factor = 1.875                 # generic design peak day / average day (Gold Coast value not verified)
+pd_factor = 1.82                  # design PD/AD: SEQ Code Design Criteria v3.0 Table 4.1 A3, Gold Coast column, 2.12 (single
+                                  # detached) and 1.45 (multi-residential) weighted 55/45 by dwelling type (ASSUMPTION)
+
+[check.design]                    # SEQ WS&S D&C Code Design Criteria v3.0 (May 2025) Table 4.1, Gold Coast column
+label = "GC design"
+ph_ad = 4.65                      # A3 PH/AD 6.03 (single detached) and 2.97 (multi-residential), weighted 55/45 (ASSUMPTION)
+ph_ad_nr = 2.32                   # A3 commercial/public PH/AD
+reservoir_drawdown_fraction = 0.3 # minimum operating level = 30% of water depth below the assumed level (ASSUMPTION)
+reservoir_drawdown = 1.5          # m, where no depth is known
+hw_c_by_max_dn = [[150, 100], [100000, 110]]  # A9 design Hazen-Williams C
+p_target_max = 55.0               # A4 target maximum pressure (maximum 80 m)
+fire_flow = 15.0                  # A5 urban residential: 15 L/s for 2 hours
+fire_hydrants = 1
+fire_residual = 12.0              # A4 12 m minimum at the main at the hydrant
+fire_background = 0.6667          # A5 background demand 2/3 PH

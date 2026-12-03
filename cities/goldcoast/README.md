@@ -109,7 +109,12 @@ Current results are in [`models/goldcoast/sanity_report.md`](../../models/goldco
 
 - **Realistic reservoir levels make pressure management the dominant gap.** With levels that match OSM:
   - about 28% of night-time customer demand sees more than 80 m (32% near static);
-  - at peak hour, 13.9% (WNTR) and 16.0% (EPANET) of customer demand is below 22 m, and 22% on a design peak day.
+  - at peak hour, 13.9% (WNTR) and 16.0% (EPANET) of customer demand is below 22 m, and 21% on a design peak day
+    (peak day = 1.82 x average day, from the SEQ Design Criteria Gold Coast column);
+  - against the Gold Coast column of the SEQ WS&S D&C Code Design Criteria v3.0 (Table 4.1; `[check.design]`):
+    30% of demand is below 22 m at design peak hour (4.65 x average day, reservoirs 30% down, design C), 66% sees
+    more than the 55 m target maximum at near-static conditions, and 6 of 20 hydrants deliver the 15 L/s design fire
+    flow with 12 m residual.
 
   See [`models/goldcoast/sanity_report.md`](../../models/goldcoast/sanity_report.md).
 
@@ -120,6 +125,12 @@ Current results are in [`models/goldcoast/sanity_report.md`](../../models/goldco
   were wrong. Realistic sources were chosen over passing checks.
 - **EPANET is not hydraulically balanced** at 2 of 25 timesteps: two PRVs cannot hold their generic 40 m setting,
   and boosters with generic curves close.
+- **Diurnal pattern is generic.** The measured SEQ Residential End Use Study Gold Coast pattern (Beal & Stewart 2011)
+  peaks at 1.96 x the average-day rate at 7:00 (generic: 1.55). With it, peak-hour demand below 22 m rises to
+  16% (WNTR) and EPANET no longer balances at any timestep, so it is not adopted yet.
+- **Springfield-style zone inference was tried and not adopted.** Pressure-band zone inference and pump-station
+  replacement (used for the private Springfield model) left 18 Gold Coast pumps without a zone and the hydraulics
+  did not converge.
 - **Too many zone sources.** The fragment rule adds 102. Published reservoir sites and top water levels (often in
   LGIP/Netserv plans) would replace them directly.
 - **Boundary valves vs zone codes.** Which pipe a junction valve closes is a heuristic.

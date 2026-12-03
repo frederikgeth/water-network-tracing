@@ -243,6 +243,84 @@
  "treatment_plants": 0,
  "pumped_treatment_plants_inactive": 0,
  "sources_unplaced": [],
+ "reservoirs": {
+  "RES_RC02": {
+   "head": 87.8,
+   "ground": 82.8
+  },
+  "RES_RUC3": {
+   "head": 102.43,
+   "ground": 97.43
+  },
+  "RES_RBM2": {
+   "head": 161.76,
+   "ground": 156.76
+  },
+  "RES_RC01": {
+   "head": 85.08,
+   "ground": 80.08
+  },
+  "RES_CURRHLZ": {
+   "head": 75.46,
+   "ground": 70.46
+  },
+  "RES_MOLELLZ": {
+   "head": 73.06,
+   "ground": 68.06
+  },
+  "RES_ROBILLZ": {
+   "head": 80.3,
+   "ground": 75.3
+  },
+  "RES_TALLLLZ": {
+   "head": 94.16,
+   "ground": 89.16
+  },
+  "RES_B762529": {
+   "head": 81.79,
+   "ground": 90.8
+  },
+  "RES_B762530": {
+   "head": 81.79,
+   "ground": 48.44
+  },
+  "RES_B762531": {
+   "head": 104.9,
+   "ground": 39.78
+  },
+  "RES_B762532": {
+   "head": 94.98,
+   "ground": 16.42
+  },
+  "RES_B762533": {
+   "head": 17.9,
+   "ground": 12.9
+  },
+  "RES_B762535": {
+   "head": 23.45,
+   "ground": 17.7
+  },
+  "RES_B762536": {
+   "head": 45.27,
+   "ground": 40.27
+  },
+  "RES_B762539": {
+   "head": 67.45,
+   "ground": 62.45
+  },
+  "RES_B762542": {
+   "head": 81.67,
+   "ground": 14.29
+  },
+  "RES_B762543": {
+   "head": 97.42,
+   "ground": 87.61
+  },
+  "RES_B762544": {
+   "head": 94.98,
+   "ground": 74.36
+  }
+ },
  "inactive_sources": [],
  "devices": {
   "PUMP placed": 56,

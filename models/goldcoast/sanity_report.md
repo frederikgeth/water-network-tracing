@@ -16,7 +16,10 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
 | Avg-day peak hour: pipe length with v > 2.5 m/s | 0.09% | PASS |
 | Avg-day peak hour: trunk length with > 5 m/km | 0.8% | PASS |
 | Avg-day peak hour: reservoir gross inflow (circulation artefact) | 0.0 L/s vs net 3241.2 | PASS |
-| Design peak day x peak hour: demand below 22 m | 22.1% | FAIL |
+| Design peak day x peak hour: demand below 22 m | 21.1% | FAIL |
+| GC design: PH = 4.65x AD, reservoirs -30% of depth, design C: demand below 22 m | 30.2% | FAIL |
+| Near-static pressure > 55 m (target maximum) | 66.1% | WARN |
+| GC design: fire flow 15 L/s from up to 1 hydrants, 2/3 PH background, residual >= 12 m | 6/20 hydrants | FAIL |
 | EPANET 2.2 runs 24 h extended period | 25 steps, warnings 523 | PASS |
 | EPANET: hydraulically balanced at every step | 2 unbalanced steps | FAIL |
 | EPANET: peak-hour demand below 22 m | 16.0% | FAIL |
@@ -59,6 +62,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "share_customer_demand_below_22m": 0.0669,
   "share_customer_demand_below_0m": 0.0193,
   "share_customer_demand_above_80m": 0.3227,
+  "share_customer_demand_above_target_max": 0.6615,
   "share_pipe_length_v_above_2.0": 0.0001,
   "share_pipe_length_v_above_2.5": 0.0,
   "share_trunk_length_headloss_above_5m_per_km": 0.0,
@@ -75,6 +79,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "share_customer_demand_below_22m": 0.0834,
   "share_customer_demand_below_0m": 0.0307,
   "share_customer_demand_above_80m": 0.279,
+  "share_customer_demand_above_target_max": 0.6045,
   "share_pipe_length_v_above_2.0": 0.0002,
   "share_pipe_length_v_above_2.5": 0.0002,
   "share_trunk_length_headloss_above_5m_per_km": 0.0,
@@ -91,6 +96,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "share_customer_demand_below_22m": 0.1391,
   "share_customer_demand_below_0m": 0.0576,
   "share_customer_demand_above_80m": 0.1669,
+  "share_customer_demand_above_target_max": 0.5148,
   "share_pipe_length_v_above_2.0": 0.0014,
   "share_pipe_length_v_above_2.5": 0.0009,
   "share_trunk_length_headloss_above_5m_per_km": 0.0075,
@@ -101,19 +107,20 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "pumps_open": 54
  },
  "peak_day_peak_hour": {
-  "customer_p05_m": -70.1,
-  "customer_p50_m": 51.3,
-  "customer_p95_m": 119.9,
-  "share_customer_demand_below_22m": 0.221,
-  "share_customer_demand_below_0m": 0.1271,
-  "share_customer_demand_above_80m": 0.114,
-  "share_pipe_length_v_above_2.0": 0.0064,
-  "share_pipe_length_v_above_2.5": 0.0026,
-  "share_trunk_length_headloss_above_5m_per_km": 0.0396,
-  "reservoir_net_supply_Lps": 6077.3,
+  "customer_p05_m": -64.9,
+  "customer_p50_m": 51.9,
+  "customer_p95_m": 120.5,
+  "share_customer_demand_below_22m": 0.2107,
+  "share_customer_demand_below_0m": 0.1251,
+  "share_customer_demand_above_80m": 0.1153,
+  "share_customer_demand_above_target_max": 0.4249,
+  "share_pipe_length_v_above_2.0": 0.0053,
+  "share_pipe_length_v_above_2.5": 0.0025,
+  "share_trunk_length_headloss_above_5m_per_km": 0.0365,
+  "reservoir_net_supply_Lps": 5899.1,
   "reservoir_gross_inflow_Lps": 0.0,
-  "prv_closed": 73,
-  "prv_active": 41,
+  "prv_closed": 75,
+  "prv_active": 39,
   "pumps_open": 54
  },
  "fire_flow": {
@@ -141,6 +148,52 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    87.5,
    112.0
   ]
+ },
+ "design_peak_hour": {
+  "customer_p05_m": -227.0,
+  "customer_p50_m": 38.7,
+  "customer_p95_m": 108.7,
+  "share_customer_demand_below_22m": 0.3019,
+  "share_customer_demand_below_0m": 0.2089,
+  "share_customer_demand_above_80m": 0.0914,
+  "share_customer_demand_above_target_max": 0.2628,
+  "share_pipe_length_v_above_2.0": 0.0093,
+  "share_pipe_length_v_above_2.5": 0.0049,
+  "share_trunk_length_headloss_above_5m_per_km": 0.0654,
+  "reservoir_net_supply_Lps": 7824.8,
+  "reservoir_gross_inflow_Lps": 0.0,
+  "prv_closed": 65,
+  "prv_active": 35,
+  "pumps_open": 54
+ },
+ "design_fire_flow": {
+  "samples": 20,
+  "passing": 6,
+  "residuals_m": [
+   -198.9,
+   -191.0,
+   -168.4,
+   -161.0,
+   -141.0,
+   -129.1,
+   -121.7,
+   -101.9,
+   -75.8,
+   -70.0,
+   -55.1,
+   -38.8,
+   -8.5,
+   4.4,
+   22.3,
+   23.5,
+   29.6,
+   31.0,
+   49.4,
+   105.0
+  ],
+  "hydrants_used": {
+   "1": 20
+  }
  },
  "epanet_24h": {
   "ok": true,
