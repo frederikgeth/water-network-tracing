@@ -75,6 +75,8 @@ Optional builder features, all off by default and set in `[build]`, used by Gold
 - `valve_junction_rule = "zone_minority"`: zone-aware boundary valves (pipes carry a `zone` label).
 - `zone_design_sources`: a source for every unsupplied zone fragment, with `zone_head_rule` setting its level.
 - `prv_setting_from_zone`: PRV settings from the downstream zone head.
+- `prv_stub_max_nodes`: a PRV bordering a dead pocket (at most this many nodes, no source, no other PRV or pump) becomes
+  a short open pipe. Such PRVs carry no through-flow, and EPANET flips their status every trial and never balances.
 - Head overrides on adapter sources, including `"zone"` for the zone head.
 
 For GIS that has no valve status or pressure zones (zones must be inferred), also off by default:

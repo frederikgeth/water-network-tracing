@@ -28,6 +28,41 @@ def orient_prvs_by_flow(b):
     return flipped
 
 
+def replace_stub_prvs(b, max_nodes, C=140):
+    """Replace PRVs that border a dead pocket by short open pipes.
+
+    A dead pocket is a set of nodes joined by open pipes, with no source and no other PRV or pump, of at most
+    `max_nodes` nodes (usually a stub left where the GIS breaks a main at the valve). Such a PRV carries no
+    through-flow, and EPANET flips its status every trial and never balances.
+    """
+    nodes, KL = b.nodes, b.KL
+    parent = list(range(len(nodes)))
+
+    def find(n):
+        while parent[n] != n:
+            parent[n] = parent[parent[n]]
+            n = parent[n]
+        return n
+    for l in KL:
+        if l["kind"] == "PIPE" and not l.get("closed"):
+            parent[find(l["n1"])] = find(l["n2"])
+    size, ndev = {}, {}
+    for n in range(len(nodes)):
+        size[find(n)] = size.get(find(n), 0) + 1
+    src = {find(n) for n in b.sources if not nodes[n].get("inactive")}
+    for l in KL:
+        if l["kind"] in ("PRV", "PUMP"):
+            for r in {find(l["n1"]), find(l["n2"])}:
+                ndev[r] = ndev.get(r, 0) + 1
+    replaced = []
+    for l in KL:
+        if l["kind"] == "PRV" and any(r not in src and ndev[r] == 1 and size[r] <= max_nodes
+                                      for r in (find(l["n1"]), find(l["n2"]))):
+            l.update(kind="PIPE", length=1.0, C=C, closed=False, mat="PRV (stub, replaced)", synthetic=True)
+            replaced.append(l["id"])
+    return replaced
+
+
 def build_city(city, verbose=True):
     inp = city.adapter().load(city)
     dem = DEM(city.dem_path, city.epsg, city.dem_epsg)
@@ -35,6 +70,8 @@ def build_city(city, verbose=True):
     city.out_dir.mkdir(parents=True, exist_ok=True)
     if city.build["orient_prvs_by_flow"] and any(l["kind"] == "PRV" for l in b.KL):
         b.report["prvs_flipped_by_presolve"] = orient_prvs_by_flow(b)
+    if city.build.get("prv_stub_max_nodes", 0):
+        b.report["prvs_replaced_as_stub"] = replace_stub_prvs(b, city.build["prv_stub_max_nodes"])
     if city.build.get("prv_setting_from_zone", False):
         b.set_prv_settings_from_zones()
     write_inp(b, city.out(".inp"))

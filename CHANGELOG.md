@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+- `prv_stub_max_nodes`: PRVs bordering a dead pocket (no source, no other device) become short open pipes; they
+  made EPANET's PRV status logic hunt and leave every timestep unbalanced.
 - Gold Coast: utility design check (`[check.design]`, SEQ Design Criteria v3.0 Table 4.1 Gold Coast column) and
-  design peak-day factor 1.82 (was a generic 1.875). The model itself is unchanged; the fresh download matches v0.2
-  feature counts exactly.
+  design peak-day factor 1.82 (was a generic 1.875); the fresh download matches v0.2 feature counts exactly.
+- Gold Coast: measured SEQREUS Gold Coast residential diurnal pattern (peak 1.96 x average day, was 1.55) and
+  `prv_stub_max_nodes = 5` (25 stub PRVs become pipes). EPANET now balances at all 25 steps (v0.2: 2 unbalanced);
+  avg-day peak hour below 22 m 13.9% -> 16.2% because of the sharper peak.
 - Fix: the EPANET check writes its temporary files to a short system temp folder (EPANET fails on paths over
   ~255 characters).
 - Fix: the ArcGIS downloader checks the server's feature count, retries empty or failed pages, and raises on a

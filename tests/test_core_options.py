@@ -107,3 +107,19 @@ def test_band_device_settings_booster_head_from_zone():
     b = Builder(city, inp, lambda xy: 10.0 if xy[0] < X0 + 500 else 40.0).run()
     s = b.report["band_device_settings"]["PU_B1"]
     assert s["target_hgl"] == 67.0 and s["design_point"][1] == 12.0
+
+
+def test_stub_prv_replaced_by_pipe():
+    from types import SimpleNamespace
+
+    from wntrace.pipeline import replace_stub_prvs
+    # source 0 - 1 - 2 = PRV_A => 3 (dead stub, 1 node); 2 = PRV_B => 4 - 5 - 6 (zone, 3 nodes, no source)
+    nodes = [dict(kind="reservoir")] + [dict(kind="junction") for _ in range(6)]
+    pipe = lambda i, a, b: dict(id=f"P{i}", kind="PIPE", n1=a, n2=b, closed=False)  # noqa: E731
+    prv = lambda i, a, b: dict(id=i, kind="PRV", n1=a, n2=b, diam=150.0, setting=40.0, coords=[])  # noqa: E731
+    KL = [pipe(1, 0, 1), pipe(2, 1, 2), prv("PRV_A", 2, 3), prv("PRV_B", 2, 4), pipe(3, 4, 5), pipe(4, 5, 6)]
+    b = SimpleNamespace(nodes=nodes, KL=KL, sources=[0])
+    assert replace_stub_prvs(b, 2) == ["PRV_A"]  # PRV_B's zone has 3 nodes
+    assert KL[2]["kind"] == "PIPE" and KL[2]["length"] == 1.0 and KL[3]["kind"] == "PRV"
+    KL[2].update(kind="PRV")
+    assert replace_stub_prvs(b, 3) == ["PRV_A", "PRV_B"]

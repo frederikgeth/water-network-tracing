@@ -6,8 +6,8 @@ Approximate model of the City of Gold Coast drinking-water network.
 > locations and every reservoir level are inferred (the level rule was checked against OpenStreetMap, used as
 > validation only). Pipes, valves, PRVs, pump stations, zones and customers come from council data.
 >
-> The model **fails the pressure smell tests**, and EPANET is not balanced at every step, mainly because the
-> real network's pressure-reduction structure is not published. See [Known limitations](#known-limitations).
+> The model **fails the pressure smell tests**, mainly because the real network's pressure-reduction structure is
+> not published. EPANET balances at every step. See [Known limitations](#known-limitations).
 
 - **Config and assumptions:** [`city.toml`](city.toml)
 - **Field mapping and reservoir inference:** [`adapter.py`](adapter.py)
@@ -62,7 +62,9 @@ facility's code instead (`...-RESVR-RC01` for a reservoir, `...-WPUMP-PN2` for a
    intra-zone DMA boundaries was tried and made pressures worse. Orphan reconnection reopens 39 closed pipes.
 5. **PRVs (169) and pumps (54):** placed from `PRESSURE REDUCING` valves and Works Water Pump stations, with the
    same orientation rules and generic settings as Townsville (40 m downstream; 20 L/s @ 30 m). Zone-derived PRV
-   settings (`prv_setting_from_zone`) are available but did not help.
+   settings (`prv_setting_from_zone`) are available but did not help. 25 PRVs that border a dead pocket of at most
+   5 nodes (no source, no other device; stubs where the GIS breaks a main at the valve) become short pipes
+   (`prv_stub_max_nodes`): they carry no through-flow, and EPANET could not settle their status.
 6. **Demand:** 166,803 potable domestic service connections (fire services excluded). Connections ≥ 32 mm are
    non-residential (24,498). Volumes are calibrated to the 2024–25 KPIs: residential 43,680 ML, non-residential
    14,890 ML, losses 6,777 ML (spread per km of main), sourced 65,921 ML = 2,090 L/s.
@@ -108,8 +110,8 @@ Current results are in [`models/goldcoast/sanity_report.md`](../../models/goldco
 ## Known limitations
 
 - **Realistic reservoir levels make pressure management the dominant gap.** With levels that match OSM:
-  - about 28% of night-time customer demand sees more than 80 m (32% near static);
-  - at peak hour, 13.9% (WNTR) and 16.0% (EPANET) of customer demand is below 22 m, and 21% on a design peak day
+  - about 30% of night-time customer demand sees more than 80 m (32% near static);
+  - at peak hour, 16.2% (WNTR) and 17.2% (EPANET) of customer demand is below 22 m, and 25% on a design peak day
     (peak day = 1.82 x average day, from the SEQ Design Criteria Gold Coast column);
   - against the Gold Coast column of the SEQ WS&S D&C Code Design Criteria v3.0 (Table 4.1; `[check.design]`):
     30% of demand is below 22 m at design peak hour (4.65 x average day, reservoirs 30% down, design C), 66% sees
@@ -123,14 +125,7 @@ Current results are in [`models/goldcoast/sanity_report.md`](../../models/goldco
 
   Earlier variants with service-standard design heads passed more pressure checks, but OSM showed their levels
   were wrong. Realistic sources were chosen over passing checks.
-- **EPANET is not hydraulically balanced** at 2 of 25 timesteps: two PRVs cannot hold their generic 40 m setting,
-  and boosters with generic curves close.
-- **Diurnal pattern is generic.** The measured SEQ Residential End Use Study Gold Coast pattern (Beal & Stewart 2011)
-  peaks at 1.96 x the average-day rate at 7:00 (generic: 1.55). With it, peak-hour demand below 22 m rises to
-  16% (WNTR) and EPANET no longer balances at any timestep, so it is not adopted yet.
-- **Springfield-style zone inference was tried and not adopted.** Pressure-band zone inference and pump-station
-  replacement (used for the private Springfield model) left 18 Gold Coast pumps without a zone and the hydraulics
-  did not converge.
+- **Boosters with generic curves** close at most timesteps in EPANET ("cannot deliver head").
 - **Too many zone sources.** The fragment rule adds 102. Published reservoir sites and top water levels (often in
   LGIP/Netserv plans) would replace them directly.
 - **Boundary valves vs zone codes.** Which pipe a junction valve closes is a heuristic.

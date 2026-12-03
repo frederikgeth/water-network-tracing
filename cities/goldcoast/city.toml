@@ -18,6 +18,8 @@ structure_link_max = 50.0         # m, max distance from reservoir/WTP point to 
 structure_cluster = 150.0         # m, reservoir points closer than this are one site (one head per site)
 sources_outflow_only = true       # connect reservoirs/WTPs through a check valve (no inflow/filling)
 orient_prvs_by_flow = true        # pre-solve with PRVs open; orient each PRV along its open-pipe flow
+prv_stub_max_nodes = 5            # PRVs bordering a dead pocket (<= 5 nodes, no source, no other device) become pipes;
+                                  # EPANET cannot settle their status (all 25 steps unbalanced with the measured pattern)
 wtp_pump_radius = 500.0           # m, a WTP with a pump station this close is "pumped": its clear-water storage is
                                   # not a fixed-head source and its delivery pumps start Closed
 infer_zone_boundaries = true      # fallback: close a pipe between sources whose heads differ by > zone_dz
@@ -88,9 +90,12 @@ CI = [120, 0.6, 70]
 GAL = [120, 0.8, 60]
 RCP = [120, 0.2, 100]
 
-[patterns]                        # 24 hourly multipliers, normalised to mean 1.0 at load (ASSUMPTIONS)
-residential = [0.55, 0.45, 0.40, 0.40, 0.50, 0.85, 1.45, 1.70, 1.50, 1.25, 1.10, 1.05,
-               1.00, 0.95, 0.95, 1.00, 1.15, 1.45, 1.60, 1.40, 1.15, 0.95, 0.80, 0.65]
+[patterns]                        # 24 hourly multipliers (hour 0-1 first), normalised to mean 1.0 at load
+# residential: South East Queensland Residential End Use Study final report (Beal & Stewart 2011, UWSRA Technical Report
+# 47), Figure 81, Gold Coast sample, mean of winter 2010, summer 2010-11 and winter 2011 average-day diurnal use
+# (L/person/hour). Values printed truncated (e.g. "12.") are taken at the midpoint (12.5).
+residential = [0.70, 0.50, 0.43, 0.73, 1.13, 3.37, 9.23, 11.77, 11.03, 9.13, 6.90, 5.60,
+               5.27, 4.80, 4.23, 5.00, 6.53, 8.80, 8.17, 6.47, 4.87, 3.83, 2.93, 1.33]
 nonresidential = [0.35, 0.3, 0.3, 0.3, 0.35, 0.5, 0.9, 1.4, 1.7, 1.75, 1.75, 1.7,
                   1.6, 1.65, 1.65, 1.6, 1.45, 1.2, 0.9, 0.7, 0.55, 0.45, 0.4, 0.35]
 
