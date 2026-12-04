@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Logan: reservoir tank heights measured from Queensland LiDAR point clouds (`cities/logan/tank_heights_lidar.py`,
+  `models/logan/tank_heights_lidar.json`); optional `use_lidar_levels` (off: with measured levels the inferred zones
+  give much worse peak-hour pressures). The model itself is unchanged.
+- `[fetch] extra_dems`: Geoscience Australia WCS DEMs fetched in tiles and mosaicked (e.g. `DEM_LiDAR_5m_2025`).
 - New city: **Logan** (experimental), from Logan City Council's open water GIS (CC BY 3.0 AU), with customers on
   Queensland cadastral lots weighted by ABS 2021 mesh-block dwellings.
 - `flip_devices_into_dead_pockets`: PRVs and pumps pointing out of an unsupplied pocket are reversed (they left WNTR

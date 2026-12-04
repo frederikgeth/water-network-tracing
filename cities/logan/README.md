@@ -79,9 +79,18 @@ Current results are in [`models/logan/sanity_report.md`](../../models/logan/sani
   Structure, demand, velocities, headloss and fire flow (16 of 20 hydrants) pass. EPANET balances at all 25 steps;
   boosters with generic curves close at some steps.
 
-- **Reservoir levels are assumed** (ground + 5 m on a 30 m DEM). Ground + 10 m was tried and made peak-hour
-  pressures much worse (zones redraw around the higher heads). Published top water levels, or LiDAR roof heights
-  (ELVIS point clouds are public domain), would replace the assumption.
+- **Reservoir levels are assumed** (ground + 5 m on the 30 m SRTM DEM). They were also **measured** and tried:
+  - [`tank_heights_lidar.py`](tank_heights_lidar.py) finds each tank in Queensland LiDAR point clouds (Logan 2023,
+    Redland 2022 and Ipswich 2023 surveys via ELVIS, public domain) and takes TWL = wall top − 0.5 m. Results are in
+    [`models/logan/tank_heights_lidar.json`](../../models/logan/tank_heights_lidar.json): 21 ground tanks measured
+    (depth 3.4–15.6 m, median 8.8 m); the Southern Regional Water Pipeline balance tanks agree within 0.3 m with an
+    independent footprint-based measurement; Springwood Low 1 and Springwood Elevated were not found cleanly.
+  - With the measured levels (`use_lidar_levels = true`), on either the SRTM DEM or Geoscience Australia's 5 m LiDAR
+    DEM (`dem_lidar5m.tif`, CC BY 4.0; within about 1 m of the point-cloud ground), the inferred zones redraw: the
+    Mt Warren Park zone grows to about 35,000 nodes and 52–54% of peak-hour demand falls below 22 m (13–14% with the
+    assumed levels). Ground + 10 m gave 40%.
+  - So the published zone structure, not the reservoir levels, limits this model: Logan's reservoir-zone polygons
+    (one per DMA) are not yet used to constrain the zone inference. The measured levels stay off until they are.
 - **Zones are inferred**, not published as valve status. Logan's 12 supply zones and reservoir-zone polygons were
   tried as closure rules first: closing every `Zone Boundary` valve cut DMAs off from supply, and closing only where
   the zone label changes left the zones joined (93% of demand above 80 m at near-static conditions).

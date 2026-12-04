@@ -153,6 +153,37 @@ def customers(city):
     return out, notes
 
 
+def lidar_levels(city):
+    """Reservoir heads from models/<city>/tank_heights_lidar.json (cities/logan/tank_heights_lidar.py), if present.
+
+    Ground tanks: TWL = measured wall top - freeboard, accepted when the footprint radius >= lidar_min_radius and the
+    depth >= lidar_min_depth. Elevated tanks: TWL = 95th-percentile roof height - lidar_elevated_roof, accepted when
+    that stands >= lidar_elevated_min_height above ground. Otherwise LiDAR ground + the median accepted ground-tank
+    depth (ground) or + elevated_level (elevated). Returns {asset id: (head, how)}."""
+    C = city.build
+    path = city.out_dir / "tank_heights_lidar.json"
+    if not C.get("use_lidar_levels") or not path.exists():
+        return {}
+    R = json.load(open(path))["reservoirs"]
+    ok = {k: v for k, v in R.items() if "twl_m" in v and v["subtype"] != "Elevated"
+          and v["radius_m"] >= C["lidar_min_radius"] and v["depth_m"] >= C["lidar_min_depth"]}
+    depths = sorted(v["depth_m"] for v in ok.values())
+    med = depths[len(depths) // 2] if depths else C["reservoir_level"]
+    out = {}
+    for k, v in R.items():
+        if "ground_m" not in v:
+            continue
+        if k in ok:
+            out[k] = (v["twl_m"], "LiDAR wall top - freeboard")
+        elif v["subtype"] == "Elevated" and v["peak_m"] - v["ground_m"] >= C["lidar_elevated_min_height"]:
+            out[k] = (round(v["peak_m"] - C["lidar_elevated_roof"], 2), "LiDAR elevated roof top - allowance")
+        elif v["subtype"] == "Elevated":
+            out[k] = (round(v["ground_m"] + C["elevated_level"], 2), "LiDAR ground + assumed elevated level")
+        else:
+            out[k] = (round(v["ground_m"] + med, 2), f"LiDAR ground + median measured depth {med} m")
+    return out
+
+
 def hydrants(city):
     return [_xy(f) for f in _load(city, "Water_Hydrant") if f["geometry"]]
 
@@ -223,6 +254,7 @@ def load(city):
                               zone=zone_label(p, c[len(c) // 2]) if zone_label else p.get("WS_Zone")))
 
     dem = DEM(city.dem_path, city.epsg, city.dem_epsg)
+    lidar = lidar_levels(city)
     sources, res_notes = [], {}
     for f in _load(city, "Water_Reservoir"):
         p = f["properties"]
@@ -233,10 +265,14 @@ def load(city):
         elevated = p.get("Assetic_Asset_Subtype") == "Elevated"
         g = dem(xy) or 0.0
         head = round(g + (C["elevated_level"] if elevated else C["reservoir_level"]), 2)
+        how = "DEM ground + assumed level"
+        lv = lidar.get(str(p.get("Asset_ID")))
+        if lv:
+            head, how = lv
         owner = "SEQWATER" if str(name).startswith("Seqwater") else "LCC"
         sources.append((xy, "RES", ("RESERVOIR (elevated)" if elevated else "RESERVOIR", p.get("Asset_ID"), owner),
                         head))
-        res_notes[str(p.get("Asset_ID"))] = [name, "elevated" if elevated else "ground", round(g, 1), head]
+        res_notes[str(p.get("Asset_ID"))] = [name, "elevated" if elevated else "ground", round(g, 1), head, how]
 
     valves = [f for f in _load(city, "Water_Valves") if f["geometry"]]
     between = C.get("closed_valves_between_zones_only", False)  # skip boundary valves inside one supply zone (DMAs)
@@ -264,4 +300,4 @@ def load(city):
                      closed_valves=closed_valves, customers=cust, hydrants=hydrants(city), valves=anchor,
                      notes=dict(reservoirs=res_notes, customers=cust_notes, pipe_zone_label_source=dict(zone_src),
                                 zone_transitions_closed=len(transitions),
-                                _reservoirs_format="asset id: [name, type, DEM ground m, assumed head m]"))
+                                _reservoirs_format="asset id: [name, type, DEM ground m, head m, how the head was set]"))

@@ -146,7 +146,19 @@ pip. The scripts in this repository are MIT licensed (`LICENSE`).
 #### 4. Geoscience Australia: DEM SRTM 1 Second 2024
 - As for Townsville (item 2), Logan extent.
 
-#### 5. Queensland Government: water and sewerage service provider KPI data
+#### 5. Queensland Government: LiDAR point clouds (measurement only)
+- **Material:** classified LAS point clouds (AHD) around the reservoirs: Logan 2023 LGA (20 tiles), Redland 2022 LGA
+  (1 tile), Ipswich 2023 LGA (1 tile), via ELVIS (<https://elevation.fsdf.org.au/>). Used to measure tank heights
+  (`models/logan/tank_heights_lidar.json`); the point clouds are not redistributed.
+- **Licence:** [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) (dataset metadata).
+- **Attribution (courtesy):** State of Queensland (Department of Environment, Tourism, Science and Innovation).
+
+#### 6. Geoscience Australia: DEM LiDAR 5 m 2025 (optional alternative DEM)
+- **Material:** `DEM_LiDAR_5m_2025` by WCS, Logan extent (`data/logan/dem_lidar5m.tif`, not used by the default build).
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Attribution:** © Commonwealth of
+  Australia (Geoscience Australia).
+
+#### 7. Queensland Government: water and sewerage service provider KPI data
 - Logan Potable 2024–25 KPIs (mains length, properties, volumes, losses, population). As for Townsville (item 3).
 
 ### Changes made (CC BY 4.0 §3(a)(1)(B); CC BY 3.0 AU §4(b))

@@ -12,151 +12,176 @@
     "Greenbank Reservoir",
     "elevated",
     78.5,
-    103.48
+    103.48,
+    "DEM ground + assumed level"
    ],
    "259548": [
     "Seqwater - Kimberley Park Ground Reservoir",
     "ground",
     130.7,
-    135.66
+    135.66,
+    "DEM ground + assumed level"
    ],
    "259550": [
     "Seqwater - Karawatha Reservoir",
     "ground",
     100.4,
-    105.36
+    105.36,
+    "DEM ground + assumed level"
    ],
    "259551": [
     "Springwood Elevated",
     "elevated",
     119.0,
-    144.03
+    144.03,
+    "DEM ground + assumed level"
    ],
    "259557": [
     "Wuraga Rd Tower",
     "elevated",
     85.5,
-    110.46
+    110.46,
+    "DEM ground + assumed level"
    ],
    "259559": [
     "Seqwater - SWRP Springfield Balance Tanks and Pigging Pit  Facility",
     "ground",
     137.2,
-    142.22
+    142.22,
+    "DEM ground + assumed level"
    ],
    "259560": [
     "Seqwater - SWRP Springfield Balance Tanks and Pigging Pit  Facility",
     "ground",
     139.3,
-    144.31
+    144.31,
+    "DEM ground + assumed level"
    ],
    "259561": [
     "Seqwater - Mount Cotton Reservoir",
     "ground",
     70.8,
-    75.83
+    75.83,
+    "DEM ground + assumed level"
    ],
    "259563": [
     "Greenbank Reservoir 1",
     "ground",
     68.5,
-    73.46
+    73.46,
+    "DEM ground + assumed level"
    ],
    "259566": [
     "Illaweena Reservoir 3",
     "ground",
     80.1,
-    85.06
+    85.06,
+    "DEM ground + assumed level"
    ],
    "259567": [
     "Seqwater - Kimberley Park, Break of Head Reservoir",
     "ground",
     128.8,
-    133.79
+    133.79,
+    "DEM ground + assumed level"
    ],
    "259568": [
     "Springwood Low 1",
     "ground",
     100.4,
-    105.45
+    105.45,
+    "DEM ground + assumed level"
    ],
    "259570": [
     "Springwood High 1",
     "ground",
     120.7,
-    125.69
+    125.69,
+    "DEM ground + assumed level"
    ],
    "259571": [
     "Springwood High 2",
     "ground",
     119.5,
-    124.53
+    124.53,
+    "DEM ground + assumed level"
    ],
    "259572": [
     "Greenbank Reservoir 2",
     "ground",
     69.2,
-    74.22
+    74.22,
+    "DEM ground + assumed level"
    ],
    "259574": [
     "Spring Mountain",
     "ground",
     138.5,
-    143.54
+    143.54,
+    "DEM ground + assumed level"
    ],
    "259576": [
     "Woodhill",
     "ground",
     94.9,
-    99.89
+    99.89,
+    "DEM ground + assumed level"
    ],
    "259578": [
     "Travis Road 1",
     "ground",
     100.1,
-    105.15
+    105.15,
+    "DEM ground + assumed level"
    ],
    "259580": [
     "Mount Warren Park 2",
     "ground",
     83.2,
-    88.17
+    88.17,
+    "DEM ground + assumed level"
    ],
    "259583": [
     "Hideaway Mountain",
     "ground",
     128.3,
-    133.29
+    133.29,
+    "DEM ground + assumed level"
    ],
    "259585": [
     "Mundoolun",
     "ground",
     128.7,
-    133.75
+    133.75,
+    "DEM ground + assumed level"
    ],
    "259586": [
     "Round Mountain",
     "ground",
     107.5,
-    112.5
+    112.5,
+    "DEM ground + assumed level"
    ],
    "259587": [
     "Bluff Road Ground",
     "ground",
     169.6,
-    174.6
+    174.6,
+    "DEM ground + assumed level"
    ],
    "259591": [
     "Razorback",
     "ground",
     127.5,
-    132.53
+    132.53,
+    "DEM ground + assumed level"
    ],
    "674217": [
     "Travis Road 2",
     "ground",
     101.7,
-    106.67
+    106.67,
+    "DEM ground + assumed level"
    ]
   },
   "customers": {
@@ -180,7 +205,7 @@
    "polygon": 20042
   },
   "zone_transitions_closed": 0,
-  "_reservoirs_format": "asset id: [name, type, DEM ground m, assumed head m]"
+  "_reservoirs_format": "asset id: [name, type, DEM ground m, head m, how the head was set]"
  },
  "tjunction_repairs": 1136,
  "gap_bridges": 350,
@@ -2724,6 +2749,11 @@
   "clearwater_dz": 15.0,
   "reservoir_level": 5.0,
   "elevated_level": 25.0,
+  "use_lidar_levels": false,
+  "lidar_min_radius": 4.0,
+  "lidar_min_depth": 2.0,
+  "lidar_elevated_min_height": 10.0,
+  "lidar_elevated_roof": 1.0,
   "wtp_level": 3.0,
   "meter_snap": 150.0,
   "residential_ML": 18209.2,

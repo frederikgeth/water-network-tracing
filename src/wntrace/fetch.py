@@ -70,6 +70,42 @@ def ga_dem(bbox, path):
     _get(f"{GA_DEM_WCS}?{q}", path)
 
 
+def ga_dem_tiled(bbox, path, service, res=0.0001, tile=0.1):
+    """A Geoscience Australia WCS DEM (e.g. "DEM_LiDAR_5m_2025", CC BY 4.0) for a lon/lat bbox, fetched in tiles of
+    `tile` degrees at `res` degrees per pixel and mosaicked into one GeoTIFF (GDA94 lon/lat, -9999 = no data)."""
+    import numpy as np
+    import tifffile
+
+    url = f"https://services.ga.gov.au/gis/services/{service}/MapServer/WCSServer"
+    w, s, e, n = bbox
+    nx, ny = int(round((e - w) / res)), int(round((n - s) / res))
+    out = np.full((ny, nx), -9999.0, dtype="float32")
+    t = int(round(tile / res))
+    for r0 in range(0, ny, t):
+        for c0 in range(0, nx, t):
+            cw, rh = min(t, nx - c0), min(t, ny - r0)
+            bb = (w + c0 * res, n - (r0 + rh) * res, w + (c0 + cw) * res, n - r0 * res)
+            q = urllib.parse.urlencode({"service": "WCS", "version": "1.0.0", "request": "GetCoverage", "coverage": "1",
+                                        "crs": "EPSG:4283", "bbox": ",".join(f"{v:.7f}" for v in bb),
+                                        "width": cw, "height": rh, "format": "GeoTIFF"})
+            for k in range(4):
+                try:
+                    with urllib.request.urlopen(f"{url}?{q}", timeout=300) as r:
+                        data = r.read()
+                    break
+                except Exception:  # noqa: BLE001 - retry
+                    time.sleep(2 ** k)
+            else:
+                raise RuntimeError(f"{service}: tile {bb} failed")
+            import io
+            a = tifffile.imread(io.BytesIO(data)).astype("float32")
+            a = np.where(np.isfinite(a) & (a > -1000) & (a < 10000), a, -9999.0)
+            out[r0:r0 + rh, c0:c0 + cw] = a[:rh, :cw]
+    tifffile.imwrite(path, out, extratags=[(33550, "d", 3, (res, res, 0.0)),
+                                           (33922, "d", 6, (0.0, 0.0, 0.0, w, n, 0.0))])
+    return float((out > -9999).mean())
+
+
 def fetch_city(city):
     f = city.fetch
     raw = city.data_dir / "raw"
@@ -88,6 +124,10 @@ def fetch_city(city):
     if "dem_bbox" in f:
         ga_dem(f["dem_bbox"], city.dem_path)
         print("DEM ok", flush=True)
+    for fn, spec in f.get("extra_dems", {}).items():  # {file = {service, bbox, res, tile}}
+        cov = ga_dem_tiled(spec["bbox"], city.data_dir / fn, spec["service"], spec.get("res", 0.0001),
+                           spec.get("tile", 0.1))
+        print(fn, f"ok ({cov:.0%} of cells with data)", flush=True)
     for sub, d in (("reference", city.data_dir / "reference"), ("shared", city.shared_dir)):
         for fn, url in f.get(sub, {}).items():
             d.mkdir(parents=True, exist_ok=True)
