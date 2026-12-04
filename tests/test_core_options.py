@@ -139,3 +139,29 @@ def test_device_pointing_out_of_dead_pocket_is_flipped():
     assert flip_devices_into_dead_pockets(b) == ["PRV_A"]
     assert (KL[1]["n1"], KL[1]["n2"]) == (1, 2) and KL[1]["coords"][0] == (1, 0)
     assert flip_devices_into_dead_pockets(b) == []
+
+
+def test_band_supply_hints_assign_nodes_to_hinted_reservoir():
+    # a straight main between two reservoirs (A west, B east, both head 60 on flat 10 m ground): without hints each
+    # takes its nearer half; hinting the western 70% to B moves the boundary west of the middle
+    xs = list(range(0, 1001, 100))
+    pipes = [_pipe(i, (X0 + a, Y0), (X0 + b, Y0), None) for i, (a, b) in enumerate(zip(xs, xs[1:]))]
+    for i, p in enumerate(pipes):
+        if 1 <= i < 7:
+            p["supply_hint"] = ["B"]
+    inp = CityInput(pipes=pipes, sources=[((X0 - 5, Y0), "RES", ("RESERVOIR", "A", "T"), 60.0),
+                                          ((X0 + 1005, Y0), "RES", ("RESERVOIR", "B", "T"), 60.0)],
+                    customers=[dict(xy=(X0 + x, Y0 + 2), cls="RES") for x in (150, 450, 850)])
+    city = City("toy", ROOT)
+
+    def zone_at(b, x):
+        n = next(n for n in b.K if b.nodes[n]["kind"] == "junction" and abs(b.nodes[n]["xy"][0] - (X0 + x)) < 1)
+        return b.nodes[n]["band_zone"]
+    base = dict(city.build, infer_band_zones=True, band_pmin=25.0, band_pmax=80.0, infer_zone_boundaries=False)
+    city.build = dict(base)
+    b = Builder(city, inp, lambda xy: 10.0).run()
+    assert zone_at(b, 300) == "RES_A" and zone_at(b, 700) == "RES_B"
+    city.build = dict(base, band_supply_hints=True)
+    b = Builder(city, inp, lambda xy: 10.0).run()
+    assert zone_at(b, 300) == "RES_B" and zone_at(b, 700) == "RES_B" and zone_at(b, 0) == "RES_A"
+    assert b.report["band_zones"]["hinted_nodes"] > 0

@@ -89,8 +89,12 @@ Current results are in [`models/logan/sanity_report.md`](../../models/logan/sani
     DEM (`dem_lidar5m.tif`, CC BY 4.0; within about 1 m of the point-cloud ground), the inferred zones redraw: the
     Mt Warren Park zone grows to about 35,000 nodes and 52–54% of peak-hour demand falls below 22 m (13–14% with the
     assumed levels). Ground + 10 m gave 40%.
-  - So the published zone structure, not the reservoir levels, limits this model: Logan's reservoir-zone polygons
-    (one per DMA) are not yet used to constrain the zone inference. The measured levels stay off until they are.
+  - So the zone inference, not the reservoir levels, limits this model. Logan's published reservoir zone of each DMA
+    was then mapped to its reservoirs (`[build.reservoir_zone_supplies]`) and used to constrain the inference
+    (`band_supply_hints`). That made peak hour worse: 41% of demand below 22 m with the assumed levels, 48.8% with the
+    measured levels and the LiDAR DEM. Several published zones are pump-fed (Illaweena reservoir sits beside a DN900
+    pump station on a DN1200 main and is filled from Seqwater's Karawatha reservoir); the inference does not yet grow a
+    hinted zone from its pump, and pump duty heads are not published. Both options stay off.
 - **Zones are inferred**, not published as valve status. Logan's 12 supply zones and reservoir-zone polygons were
   tried as closure rules first: closing every `Zone Boundary` valve cut DMAs off from supply, and closing only where
   the zone label changes left the zones joined (93% of demand above 80 m at near-static conditions).

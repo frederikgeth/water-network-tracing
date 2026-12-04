@@ -204,6 +204,7 @@
    "supply zone": 4197,
    "polygon": 20042
   },
+  "supply_hints": null,
   "zone_transitions_closed": 0,
   "_reservoirs_format": "asset id: [name, type, DEM ground m, head m, how the head was set]"
  },
@@ -2807,6 +2808,7 @@
   "pump_zone_peak_factor": 4.0,
   "band_relax_reservoirs": true,
   "band_relax_reach": 2000.0,
+  "band_supply_hints": false,
   "pipe_uses": [
    "Reticulation",
    "Trunk"
@@ -2839,6 +2841,74 @@
   "res_mb_categories": [
    "Residential",
    "Primary Production"
-  ]
+  ],
+  "reservoir_zone_supplies": {
+   "Greenbank": [
+    "259546",
+    "259563",
+    "259572"
+   ],
+   "Springwood LL": [
+    "259568"
+   ],
+   "Springwood HL": [
+    "259570",
+    "259571",
+    "259551"
+   ],
+   "Elevated": [
+    "259551",
+    "259570",
+    "259571"
+   ],
+   "HL": [
+    "259570",
+    "259571",
+    "259551"
+   ],
+   "Kimberley Park": [
+    "259548",
+    "259567"
+   ],
+   "Kimberley Park Elevated": [
+    "259548",
+    "259567"
+   ],
+   "Illaweena": [
+    "259566",
+    "259550"
+   ],
+   "Mt Warren": [
+    "259580"
+   ],
+   "Wuraga Elevated": [
+    "259557"
+   ],
+   "Round Mountain": [
+    "259586"
+   ],
+   "Travis Rd": [
+    "259578",
+    "674217"
+   ],
+   "Spring Mountain": [
+    "259574"
+   ],
+   "Woodhill": [
+    "259576"
+   ],
+   "Bluff Road": [
+    "259587"
+   ],
+   "Razorback": [
+    "259591"
+   ],
+   "Mundoolun": [
+    "259585"
+   ],
+   "Hideaway Mtn": [
+    "259583"
+   ]
+  }
  }
 }

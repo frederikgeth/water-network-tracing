@@ -222,10 +222,42 @@ def reservoir_zone_labeller(city):
     return aliased, counts
 
 
+def supply_hinter(city):
+    """Pipe -> reservoir asset ids allowed to supply it (band_supply_hints), from its DMA's published reservoir zone
+    (Water_LW_ReservoirZone), else the zone polygon containing its midpoint; None where neither applies. Mixed zones
+    ("A and B") allow both. Zone names map to reservoirs by `reservoir_zone_supplies` in city.toml."""
+    zmap = city.build.get("reservoir_zone_supplies", {})
+    polys = _load(city, "Water_LW_ReservoirZone")
+    by_dma = {}
+    for f in polys:
+        by_dma.setdefault(f["properties"]["DMA_ID"], f["properties"]["Reservoir_Zone"])
+    unmapped = collections.Counter()
+
+    def refs(zname):
+        out = []
+        for part in zname.split(" and "):
+            if part in zmap:
+                out += zmap[part]
+            else:
+                unmapped[part] += 1
+        return sorted(set(out)) or None
+
+    def hint(p, mid):
+        if p.get("OWNER") == "SEQ":
+            return None
+        z = by_dma.get(p.get("DMA_Zone"))
+        if not z:
+            z = next((f["properties"]["Reservoir_Zone"] for f in polys
+                      if any(_inside(mid, poly) for poly in _rings(f["geometry"]))), None)
+        return refs(z) if z else None
+    return hint, unmapped
+
+
 def load(city):
     C = city.build
     pipes, skipped = [], collections.Counter()
     zone_label, zone_src = reservoir_zone_labeller(city) if C.get("zone_label") == "reservoir_zone" else (None, {})
+    hinter, unmapped = supply_hinter(city) if C.get("band_supply_hints") else (None, {})
     for f in _load(city, "Water_Supply_Pipes"):
         p = f["properties"]
         if p.get("USE_") not in C["pipe_uses"]:
@@ -251,7 +283,8 @@ def load(city):
                               diam=float(d) if d and d > 0 else C["unknown_diameter"],
                               dflag=None if d and d > 0 else "unknown", mat=MATERIAL.get(m, m),
                               year=_year(p.get("CONSTRUCTIONDATE")), asset=p.get("Asset_ID"), gid=None,
-                              zone=zone_label(p, c[len(c) // 2]) if zone_label else p.get("WS_Zone")))
+                              zone=zone_label(p, c[len(c) // 2]) if zone_label else p.get("WS_Zone"),
+                              supply_hint=hinter(p, c[len(c) // 2]) if hinter else None))
 
     dem = DEM(city.dem_path, city.epsg, city.dem_epsg)
     lidar = lidar_levels(city)
@@ -299,5 +332,7 @@ def load(city):
     return CityInput(pipes=pipes, pipes_skipped=dict(skipped), pumps=pumps, prvs=prvs, sources=sources,
                      closed_valves=closed_valves, customers=cust, hydrants=hydrants(city), valves=anchor,
                      notes=dict(reservoirs=res_notes, customers=cust_notes, pipe_zone_label_source=dict(zone_src),
+                                supply_hints=dict(pipes_hinted=sum(1 for q in pipes if q.get("supply_hint")),
+                                                  unmapped_zone_names=dict(unmapped)) if hinter else None,
                                 zone_transitions_closed=len(transitions),
                                 _reservoirs_format="asset id: [name, type, DEM ground m, head m, how the head was set]"))

@@ -99,6 +99,9 @@ For GIS that has no valve status or pressure zones (zones must be inferred), als
   they serve better, crossing up to that length of another reservoir zone's in-band main (those nodes move too, if
   they stay in band). Booster zones may then also take out-of-band nodes stranded in any reservoir zone.
 - `band_device_inlet`: pin a device's inlet zone by supply id (for documented assumptions).
+- `band_supply_hints`: pipes may carry `supply_hint`, the source refs allowed to supply them (e.g. from a published
+  reservoir-zone map). A zone takes a hinted node only if its root reservoir (a device zone's: through its inlet
+  zones) is one of them; leftover nodes join a compatible neighbouring zone first.
 - Boosters left without a zone of their own are closed (reported as `pumps_closed_without_zone`).
 - `band_device_settings`: PRV settings and booster heads from the zone each device supplies.
   - Target head = the zone's high customer ground (`band_setting_q`) + `band_setting_pmin`, capped at its lowest

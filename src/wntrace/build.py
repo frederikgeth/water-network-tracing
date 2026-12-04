@@ -653,11 +653,23 @@ class Builder:
     #       pump: inlet zone head + pump design head; PRV: min(inlet zone head, outlet ground + prv_setting).
     #       It claims only nodes no earlier zone could serve, plus the path linking them to the device outlet.
     #   Nodes nobody can serve join the nearest claimed zone. Pipes between different zones are closed.
+    #   (option band_supply_hints) pipes may carry `supply_hint`, the source refs (adapter reservoir ids) allowed to
+    #   supply them, e.g. from a published reservoir-zone map: a zone takes or holds a hinted node only if its root
+    #   reservoir (a device zone's: through its inlet zones) is one of them; leftover nodes prefer a compatible zone.
     def infer_band_zones(self):
         C, nodes, links = self.C, self.nodes, self.links
         pmin, pmax = C["band_pmin"], C["band_pmax"]
         adj = self.adjacency()
         firm, prov, zhead, zinfo, locked = {}, {}, {}, [], set()
+        hint = {}
+        if C.get("band_supply_hints"):
+            for l in links:
+                if l["kind"] == "PIPE" and l.get("supply_hint"):
+                    for n in (l["n1"], l["n2"]):
+                        hint.setdefault(n, set()).update(str(r) for r in l["supply_hint"])
+
+        def allowed(n, z):
+            return n not in hint or bool(zinfo[z]["_refs"] & hint[n])
 
         def passable(lj):
             return links[lj]["kind"] == "PIPE" and not links[lj].get("closed")
@@ -711,9 +723,10 @@ class Builder:
                         continue  # beyond `reach` m of untaken inlet-zone main since the last taken node
                 else:
                     take = p is None or ok(n, zhead[z])
+                take = take and (p is None or allowed(n, z))
                 if take:
                     got[n] = (z, d)
-                elif not devices:
+                elif not devices and allowed(n, z):
                     prov.setdefault(n, z)
                 g2 = 0.0 if (p is None or n in got or firm.get(n, prov.get(n)) == z) else gap  # untaken run length
                 for lj in adj[n]:
@@ -736,7 +749,8 @@ class Builder:
 
         act = [n for n in self.sources if not nodes[n]["inactive"]]
         for n in act:
-            zinfo.append(dict(zone=len(zinfo), supply=nodes[n]["id"], kind="RES", head=round(nodes[n]["elev"], 2)))
+            zinfo.append(dict(zone=len(zinfo), supply=nodes[n]["id"], kind="RES", head=round(nodes[n]["elev"], 2),
+                              _refs={str(pl[1]) for pl in nodes[n].get("src", [])}))
             zhead[len(zinfo) - 1] = nodes[n]["elev"]
         for z, r in enumerate(act):  # each reservoir owns its outlet main up to its first in-band node
             dist, prev, pq = {r: 0.0}, {r: None}, [(0.0, r)]
@@ -780,7 +794,7 @@ class Builder:
                     min(zhead[zi], nodes[l["n2"]]["elev"] + C["prv_setting"])
                 z = len(zinfo)
                 zinfo.append(dict(zone=z, supply=l["id"], kind=l["kind"], head=round(H, 2), inlet_zone=zi,
-                                  forbid={l["n1"]}))
+                                  forbid={l["n1"]}, _refs=zinfo[zi]["_refs"]))
                 zhead[z] = H
                 zinfo[-1]["seed"] = l["n2"]
                 new.append((z, l["n2"]))
@@ -814,7 +828,7 @@ class Builder:
                         pass
                     elif m in prov and o is None:
                         prov[m] = z
-                    elif o is not None and zinfo[o]["kind"] == "RES" and ok(m, zhead[z]):
+                    elif o is not None and zinfo[o]["kind"] == "RES" and ok(m, zhead[z]) and allowed(m, z):
                         firm[m] = z  # an in-band reservoir-zone node on the way stays in band in the new zone
                     else:
                         break
@@ -822,6 +836,7 @@ class Builder:
         owner = dict(prov)
         owner.update(firm)
         self._band_state = dict(firm=dict(firm), prov=dict(prov), locked=set(locked), zinfo=zinfo)
+        hinted_wrong = sum(1 for n, z in owner.items() if n in hint and not allowed(n, z))
         unserved = sum(1 for n in prov if n not in firm)
         # connectivity: (1) a reservoir-zone node cut off from its reservoir by a device zone gets its search path
         # back; (2) any node still cut off from its own zone's supply is released and joins the zone that reaches it
@@ -862,17 +877,18 @@ class Builder:
         released = [n for n in owner if n not in ok_nodes]
         for n in released:
             del owner[n]
-        frontier = collections.deque(owner)  # nodes never reached join the nearest zone
-        while frontier:
-            n = frontier.popleft()
-            for lj in adj[n]:
-                if passable(lj):
-                    l = links[lj]
-                    m = l["n2"] if l["n1"] == n else l["n1"]
-                    if m not in owner:
-                        owner[m] = owner[n]
-                        unserved += 1
-                        frontier.append(m)
+        for strict in ((True, False) if hint else (False,)):  # nodes never reached join the nearest (compatible) zone
+            frontier = collections.deque(owner)
+            while frontier:
+                n = frontier.popleft()
+                for lj in adj[n]:
+                    if passable(lj):
+                        l = links[lj]
+                        m = l["n2"] if l["n1"] == n else l["n1"]
+                        if m not in owner and (not strict or allowed(m, owner[n])):
+                            owner[m] = owner[n]
+                            unserved += 1
+                            frontier.append(m)
         closed = 0
         for l in links:
             if l["kind"] == "PIPE" and not l.get("synthetic") and not l.get("closed"):
@@ -890,6 +906,7 @@ class Builder:
             zi["nodes"] = cnt.get(zi["zone"], 0)
             zi.pop("forbid", None)
             zi.pop("seed", None)
+            zi.pop("_refs", None)
             if zi["kind"] == "PUMP" and zi["nodes"] == 0:  # a booster without a zone of its own would only circulate
                 for l in links:
                     if l["id"] == zi["supply"]:
@@ -903,6 +920,8 @@ class Builder:
                                          nodes_released_to_neighbour_zone=len(released),
                                          nodes_taken_by_reservoir_relaxed_pass=relaxed_res,
                                          pumps_closed_without_zone=idle,
+                                         **({"hinted_nodes": len(hint), "hinted_nodes_in_other_zone_after_growth":
+                                             hinted_wrong} if hint else {}),
                                          **({"valve_anchoring": anchor} if anchor else {}))
 
     def anchor_band_boundaries(self, owner, zhead, fixed, adj):

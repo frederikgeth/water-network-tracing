@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `band_supply_hints`: published zone maps can limit which reservoir supplies a pipe in the band-zone inference.
+  Tried for Logan (reservoir zone of each DMA mapped to reservoirs) and left off there: pump-fed zones are not yet
+  grown from their pumps, so peak-hour pressures got worse.
 - Logan: reservoir tank heights measured from Queensland LiDAR point clouds (`cities/logan/tank_heights_lidar.py`,
   `models/logan/tank_heights_lidar.json`); optional `use_lidar_levels` (off: with measured levels the inferred zones
   give much worse peak-hour pressures). The model itself is unchanged.

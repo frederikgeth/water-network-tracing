@@ -88,6 +88,9 @@ pump_min_head = 10.0              # m
 pump_zone_peak_factor = 4.0       # booster duty flow = this x base demand of its zone (ASSUMPTION, as Springfield)
 band_relax_reservoirs = true
 band_relax_reach = 2000.0         # m
+band_supply_hints = false         # true: a pipe's published reservoir zone (its DMA's) limits which reservoir may supply it;
+                                  # off: peak-hour demand below 22 m rose to 41% (48.8% with LiDAR levels) because pump-
+                                  # fed zones such as Illaweena are not grown from their pumps (see README)
 # Logan specific (adapter)
 pipe_uses = ["Reticulation", "Trunk"]   # USE_ values modelled (services and raw water dropped)
 drop_owners = []                  # Seqwater bulk mains (OWNER "SEQ") kept: zone inference separates the bulk network
@@ -104,6 +107,26 @@ prv_types = ["Pressure Relief", "Control"]  # TYPE of USE_ "Pressure Control" va
                                   # "Pressure Relief" here means pressure reducing)
 nr_mb_categories = ["Commercial", "Industrial", "Education", "Hospital/Medical", "Other"]
 res_mb_categories = ["Residential", "Primary Production"]
+
+[build.reservoir_zone_supplies]   # published reservoir-zone name -> reservoir asset ids (Water_Reservoir.Asset_ID)
+"Greenbank" = ["259546", "259563", "259572"]
+"Springwood LL" = ["259568"]
+"Springwood HL" = ["259570", "259571", "259551"]
+"Elevated" = ["259551", "259570", "259571"]     # in "Springwood HL and Elevated" (Springwood Elevated)
+"HL" = ["259570", "259571", "259551"]           # in "Springwood LL and HL"
+"Kimberley Park" = ["259548", "259567"]
+"Kimberley Park Elevated" = ["259548", "259567"]
+"Illaweena" = ["259566", "259550"]              # Illaweena reservoir 3 and Seqwater Karawatha beside it (ASSUMPTION)
+"Mt Warren" = ["259580"]
+"Wuraga Elevated" = ["259557"]
+"Round Mountain" = ["259586"]
+"Travis Rd" = ["259578", "674217"]
+"Spring Mountain" = ["259574"]
+"Woodhill" = ["259576"]
+"Bluff Road" = ["259587"]
+"Razorback" = ["259591"]
+"Mundoolun" = ["259585"]
+"Hideaway Mtn" = ["259583"]
 
 [roughness]                       # Hazen-Williams C: [new C, loss per year of age, floor]
 default = [120, 0.3, 90]
