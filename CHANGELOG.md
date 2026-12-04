@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New city: **Logan** (experimental), from Logan City Council's open water GIS (CC BY 3.0 AU), with customers on
+  Queensland cadastral lots weighted by ABS 2021 mesh-block dwellings.
+- `flip_devices_into_dead_pockets`: PRVs and pumps pointing out of an unsupplied pocket are reversed (they left WNTR
+  with a singular matrix).
+- `[fetch] layers` table form: per-layer server, base URL, `where` filter, sort field and query parameters.
 - `prv_stub_max_nodes`: PRVs bordering a dead pocket (no source, no other device) become short open pipes; they
   made EPANET's PRV status logic hunt and leave every timestep unbalanced.
 - Gold Coast: utility design check (`[check.design]`, SEQ Design Criteria v3.0 Table 4.1 Gold Coast column) and

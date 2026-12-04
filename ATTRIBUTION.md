@@ -106,3 +106,54 @@ warranties. Do not use it for operational, design or safety decisions.
 
 The scripts use [WNTR](https://github.com/USEPA/WNTR) (Revised BSD) and EPANET 2.2 (MIT), installed separately via
 pip. The scripts in this repository are MIT licensed (`LICENSE`).
+
+## Logan model (`models/logan/`) - experimental
+
+### Short credit line
+
+> Logan water network model (water-network-tracing), CC BY 4.0. Contains data © Logan City Council (CC BY 3.0 AU);
+> © State of Queensland (CC BY 4.0); © Australian Bureau of Statistics (CC BY 4.0); © Commonwealth of Australia
+> (Geoscience Australia) 2024 (CC BY 4.0). Modified from the originals. Not endorsed by any of these organisations.
+
+### Upstream material
+
+#### 1. Logan City Council: water information
+- **Material:** water supply pipes, valves, hydrants, fittings, reservoirs, water facilities (pump stations), supply
+  zones, reservoir zones and DMA boundaries ("Water Information" feature service, item
+  `73dfa912019041528d44cf87f402f811`, at `services5.arcgis.com/ZUCWDRj8F77Xo351`).
+- **Source:** Logan City Council open data portal, <https://data-logancity.opendata.arcgis.com/>.
+- **Licence:** [CC BY 3.0 AU](https://creativecommons.org/licenses/by/3.0/au/). The portal's terms of use
+  (<https://www.logan.qld.gov.au/about-council/about-the-city-of-logan/open-data>, read 2026-12-04) state that "all
+  content accessible on the portal is made available under" CC BY 3.0 AU. The item itself carries no licence field.
+- **Attribution:** © Logan City Council. The item's description notes that the data is not a substitute for a Before
+  You Dig enquiry and that locations are approximate.
+
+#### 2. Queensland Government: cadastral parcels
+- **Material:** base lots in Logan City (lot/plan, tenure, parcel type), used to place customers.
+- **Source:** `PlanningCadastre/LandParcelPropertyFramework` MapServer layer 4,
+  <https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer>
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Attribution:** © State of Queensland (Department of Resources).
+
+#### 3. Australian Bureau of Statistics: mesh blocks and mesh-block counts 2021
+- **Material:** ASGS Edition 3 (2021) mesh-block boundaries and categories; Census 2021 mesh-block dwelling and
+  person counts. Used to classify lots and weight residential demand.
+- **Source:** <https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/MB/MapServer>;
+  <https://www.abs.gov.au/census/guide-census-data/mesh-block-counts/2021>
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Attribution:** © Australian Bureau of Statistics.
+
+#### 4. Geoscience Australia: DEM SRTM 1 Second 2024
+- As for Townsville (item 2), Logan extent.
+
+#### 5. Queensland Government: water and sewerage service provider KPI data
+- Logan Potable 2024–25 KPIs (mains length, properties, volumes, losses, population). As for Townsville (item 3).
+
+### Changes made (CC BY 4.0 §3(a)(1)(B); CC BY 3.0 AU §4(b))
+
+The GIS was filtered (reticulation and trunk mains; Seqwater bulk mains, services and raw-water mains dropped),
+re-noded and repaired. Hydraulic elements were added: reservoirs as fixed heads at assumed levels, pump stations,
+PRVs, closed zone-boundary valves and design-head sources for unsupplied zone fragments. Customers were placed on
+cadastral lots and weighted by ABS dwelling counts. Elevations were sampled from the DEM, and demands, roughness, pump
+curves, PRV settings and reservoir levels were estimated or assumed. See `cities/logan/README.md` and
+`models/logan/logan_build_report.json`. The result is not the operational Logan network.

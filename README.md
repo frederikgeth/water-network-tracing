@@ -11,6 +11,7 @@ calibrated to published utility statistics and smell-tested against Australian d
 |---|---|---|---|
 | Townsville (Qld) | [`models/townsville/`](models/townsville/) | built | [details, data, assumptions, limitations](cities/townsville/README.md) |
 | Gold Coast (Qld) | [`models/goldcoast/`](models/goldcoast/) | experimental | [reservoirs inferred; details and limitations](cities/goldcoast/README.md) |
+| Logan (Qld) | [`models/logan/`](models/logan/) | experimental | [zones inferred, reservoir levels assumed; details and limitations](cities/logan/README.md) |
 
 ## Download
 
@@ -106,6 +107,10 @@ For GIS that has no valve status or pressure zones (zones must be inferred), als
 - `booster_pressure_control`: a booster also gets an outlet PRV at the target head, approximating a variable-speed
   booster that holds a set outlet pressure.
 - `fetch.bbox`: limit ArcGIS downloads to a lon/lat box.
+- `flip_devices_into_dead_pockets`: a PRV or pump pointing out of a pocket that no source can reach (the pocket's only
+  links to the network are outbound devices) is reversed, so it feeds the pocket.
+- `[fetch] layers` entries may be tables `{service, layer, base, server, where, order, params, bbox}` to download
+  from other ArcGIS servers (e.g. cadastre or ABS MapServers) with a filter and extra query parameters.
 
 Optional utility design check, `[check.design]` (off unless the table is present):
 - a peak-hour scenario at `ph_ad` × average day (`ph_ad_nr` for non-residential), with losses not peaked;

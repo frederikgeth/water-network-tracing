@@ -1,0 +1,2814 @@
+{
+ "pipes_in": 109667,
+ "pipes_skipped": {
+  "use Raw": 5,
+  "use Service": 243,
+  "use Commercial Service": 13
+ },
+ "diameter_flags": {},
+ "adapter_notes": {
+  "reservoirs": {
+   "259546": [
+    "Greenbank Reservoir",
+    "elevated",
+    78.5,
+    103.48
+   ],
+   "259548": [
+    "Seqwater - Kimberley Park Ground Reservoir",
+    "ground",
+    130.7,
+    135.66
+   ],
+   "259550": [
+    "Seqwater - Karawatha Reservoir",
+    "ground",
+    100.4,
+    105.36
+   ],
+   "259551": [
+    "Springwood Elevated",
+    "elevated",
+    119.0,
+    144.03
+   ],
+   "259557": [
+    "Wuraga Rd Tower",
+    "elevated",
+    85.5,
+    110.46
+   ],
+   "259559": [
+    "Seqwater - SWRP Springfield Balance Tanks and Pigging Pit  Facility",
+    "ground",
+    137.2,
+    142.22
+   ],
+   "259560": [
+    "Seqwater - SWRP Springfield Balance Tanks and Pigging Pit  Facility",
+    "ground",
+    139.3,
+    144.31
+   ],
+   "259561": [
+    "Seqwater - Mount Cotton Reservoir",
+    "ground",
+    70.8,
+    75.83
+   ],
+   "259563": [
+    "Greenbank Reservoir 1",
+    "ground",
+    68.5,
+    73.46
+   ],
+   "259566": [
+    "Illaweena Reservoir 3",
+    "ground",
+    80.1,
+    85.06
+   ],
+   "259567": [
+    "Seqwater - Kimberley Park, Break of Head Reservoir",
+    "ground",
+    128.8,
+    133.79
+   ],
+   "259568": [
+    "Springwood Low 1",
+    "ground",
+    100.4,
+    105.45
+   ],
+   "259570": [
+    "Springwood High 1",
+    "ground",
+    120.7,
+    125.69
+   ],
+   "259571": [
+    "Springwood High 2",
+    "ground",
+    119.5,
+    124.53
+   ],
+   "259572": [
+    "Greenbank Reservoir 2",
+    "ground",
+    69.2,
+    74.22
+   ],
+   "259574": [
+    "Spring Mountain",
+    "ground",
+    138.5,
+    143.54
+   ],
+   "259576": [
+    "Woodhill",
+    "ground",
+    94.9,
+    99.89
+   ],
+   "259578": [
+    "Travis Road 1",
+    "ground",
+    100.1,
+    105.15
+   ],
+   "259580": [
+    "Mount Warren Park 2",
+    "ground",
+    83.2,
+    88.17
+   ],
+   "259583": [
+    "Hideaway Mountain",
+    "ground",
+    128.3,
+    133.29
+   ],
+   "259585": [
+    "Mundoolun",
+    "ground",
+    128.7,
+    133.75
+   ],
+   "259586": [
+    "Round Mountain",
+    "ground",
+    107.5,
+    112.5
+   ],
+   "259587": [
+    "Bluff Road Ground",
+    "ground",
+    169.6,
+    174.6
+   ],
+   "259591": [
+    "Razorback",
+    "ground",
+    127.5,
+    132.53
+   ],
+   "674217": [
+    "Travis Road 2",
+    "ground",
+    101.7,
+    106.67
+   ]
+  },
+  "customers": {
+   "lots": 149649,
+   "lots_skipped": {
+    "not a base lot": 45690
+   },
+   "customer_classes": {
+    "RES lots": 137005,
+    "NR lots": 7169,
+    "skipped: Parkland": 1261,
+    "RES lots (mesh block without 2021 dwellings)": 4195,
+    "skipped: Transport": 13,
+    "skipped: Water": 1
+   },
+   "dwellings_on_res_lots": 128865
+  },
+  "pipe_zone_label_source": {
+   "DMA": 85428,
+   "supply zone": 4197,
+   "polygon": 20042
+  },
+  "zone_transitions_closed": 0,
+  "_reservoirs_format": "asset id: [name, type, DEM ground m, assumed head m]"
+ },
+ "tjunction_repairs": 1136,
+ "gap_bridges": 350,
+ "pump_points": 39,
+ "pump_stations_after_clustering": 37,
+ "prv_points": 159,
+ "devices_unplaced": {
+  "PUMP": 1
+ },
+ "ring_pipes_split": 3,
+ "unknown_diameter_inherited": 0,
+ "unknown_diameter_defaulted": 0,
+ "nodes_without_dem_value_set_to_0": 0,
+ "reservoir_tank_points": 25,
+ "reservoir_sites_after_clustering": 18,
+ "treatment_plants": 0,
+ "pumped_treatment_plants_inactive": 0,
+ "sources_unplaced": [],
+ "reservoirs": {
+  "RES_259546": {
+   "head": 103.48,
+   "ground": 78.48
+  },
+  "RES_259548": {
+   "head": 135.66,
+   "ground": 130.66
+  },
+  "RES_259550": {
+   "head": 105.36,
+   "ground": 100.36
+  },
+  "RES_259551": {
+   "head": 144.03,
+   "ground": 120.69
+  },
+  "RES_259557": {
+   "head": 110.46,
+   "ground": 85.46
+  },
+  "RES_259559": {
+   "head": 144.31,
+   "ground": 139.31
+  },
+  "RES_259561": {
+   "head": 75.83,
+   "ground": 70.83
+  },
+  "RES_259566": {
+   "head": 85.06,
+   "ground": 80.06
+  },
+  "RES_259568": {
+   "head": 105.45,
+   "ground": 100.45
+  },
+  "RES_259574": {
+   "head": 143.54,
+   "ground": 138.54
+  },
+  "RES_259576": {
+   "head": 99.89,
+   "ground": 94.89
+  },
+  "RES_259578": {
+   "head": 106.67,
+   "ground": 101.67
+  },
+  "RES_259580": {
+   "head": 88.17,
+   "ground": 83.17
+  },
+  "RES_259583": {
+   "head": 133.29,
+   "ground": 128.29
+  },
+  "RES_259585": {
+   "head": 133.75,
+   "ground": 128.75
+  },
+  "RES_259586": {
+   "head": 112.5,
+   "ground": 107.5
+  },
+  "RES_259587": {
+   "head": 174.6,
+   "ground": 169.6
+  },
+  "RES_259591": {
+   "head": 132.53,
+   "ground": 127.53
+  }
+ },
+ "inactive_sources": [],
+ "devices": {
+  "PUMP placed": 5,
+  "PUMP placed (station pipework replaced)": 31,
+  "PRV placed": 159
+ },
+ "wtp_pressure_breaks": [],
+ "closed_valves": {},
+ "band_zones": {
+  "zones": [
+   {
+    "zone": 0,
+    "supply": "RES_259546",
+    "kind": "RES",
+    "head": 103.48,
+    "nodes": 19685
+   },
+   {
+    "zone": 1,
+    "supply": "RES_259548",
+    "kind": "RES",
+    "head": 135.66,
+    "nodes": 426
+   },
+   {
+    "zone": 2,
+    "supply": "RES_259550",
+    "kind": "RES",
+    "head": 105.36,
+    "nodes": 3323
+   },
+   {
+    "zone": 3,
+    "supply": "RES_259551",
+    "kind": "RES",
+    "head": 144.03,
+    "nodes": 534
+   },
+   {
+    "zone": 4,
+    "supply": "RES_259557",
+    "kind": "RES",
+    "head": 110.46,
+    "nodes": 7065
+   },
+   {
+    "zone": 5,
+    "supply": "RES_259559",
+    "kind": "RES",
+    "head": 144.31,
+    "nodes": 143
+   },
+   {
+    "zone": 6,
+    "supply": "RES_259561",
+    "kind": "RES",
+    "head": 75.83,
+    "nodes": 124
+   },
+   {
+    "zone": 7,
+    "supply": "RES_259566",
+    "kind": "RES",
+    "head": 85.06,
+    "nodes": 120
+   },
+   {
+    "zone": 8,
+    "supply": "RES_259568",
+    "kind": "RES",
+    "head": 105.45,
+    "nodes": 8130
+   },
+   {
+    "zone": 9,
+    "supply": "RES_259574",
+    "kind": "RES",
+    "head": 143.54,
+    "nodes": 2385
+   },
+   {
+    "zone": 10,
+    "supply": "RES_259576",
+    "kind": "RES",
+    "head": 99.89,
+    "nodes": 3100
+   },
+   {
+    "zone": 11,
+    "supply": "RES_259578",
+    "kind": "RES",
+    "head": 106.67,
+    "nodes": 8484
+   },
+   {
+    "zone": 12,
+    "supply": "RES_259580",
+    "kind": "RES",
+    "head": 88.17,
+    "nodes": 32714
+   },
+   {
+    "zone": 13,
+    "supply": "RES_259583",
+    "kind": "RES",
+    "head": 133.29,
+    "nodes": 14
+   },
+   {
+    "zone": 14,
+    "supply": "RES_259585",
+    "kind": "RES",
+    "head": 133.75,
+    "nodes": 435
+   },
+   {
+    "zone": 15,
+    "supply": "RES_259586",
+    "kind": "RES",
+    "head": 112.5,
+    "nodes": 6916
+   },
+   {
+    "zone": 16,
+    "supply": "RES_259587",
+    "kind": "RES",
+    "head": 174.6,
+    "nodes": 1244
+   },
+   {
+    "zone": 17,
+    "supply": "RES_259591",
+    "kind": "RES",
+    "head": 132.53,
+    "nodes": 912
+   },
+   {
+    "zone": 18,
+    "supply": "PU_169475",
+    "kind": "PUMP",
+    "head": 133.48,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 19,
+    "supply": "PU_169514",
+    "kind": "PUMP",
+    "head": 135.45,
+    "inlet_zone": 8,
+    "nodes": 1
+   },
+   {
+    "zone": 20,
+    "supply": "PU_169522",
+    "kind": "PUMP",
+    "head": 135.36,
+    "inlet_zone": 2,
+    "nodes": 5
+   },
+   {
+    "zone": 21,
+    "supply": "PU_169523",
+    "kind": "PUMP",
+    "head": 135.45,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 22,
+    "supply": "PU_169524",
+    "kind": "PUMP",
+    "head": 174.03,
+    "inlet_zone": 3,
+    "nodes": 60
+   },
+   {
+    "zone": 23,
+    "supply": "PU_169527",
+    "kind": "PUMP",
+    "head": 135.45,
+    "inlet_zone": 8,
+    "nodes": 1
+   },
+   {
+    "zone": 24,
+    "supply": "PU_169532",
+    "kind": "PUMP",
+    "head": 135.45,
+    "inlet_zone": 8,
+    "nodes": 2
+   },
+   {
+    "zone": 25,
+    "supply": "PU_169541",
+    "kind": "PUMP",
+    "head": 165.66,
+    "inlet_zone": 1,
+    "nodes": 4
+   },
+   {
+    "zone": 26,
+    "supply": "PU_169542",
+    "kind": "PUMP",
+    "head": 133.48,
+    "inlet_zone": 0,
+    "nodes": 88
+   },
+   {
+    "zone": 27,
+    "supply": "PU_169543",
+    "kind": "PUMP",
+    "head": 129.89,
+    "inlet_zone": 10,
+    "nodes": 15
+   },
+   {
+    "zone": 28,
+    "supply": "PU_169544",
+    "kind": "PUMP",
+    "head": 140.46,
+    "inlet_zone": 4,
+    "nodes": 8
+   },
+   {
+    "zone": 29,
+    "supply": "PU_169549",
+    "kind": "PUMP",
+    "head": 173.54,
+    "inlet_zone": 9,
+    "nodes": 0
+   },
+   {
+    "zone": 30,
+    "supply": "PU_169550",
+    "kind": "PUMP",
+    "head": 133.48,
+    "inlet_zone": 0,
+    "nodes": 1
+   },
+   {
+    "zone": 31,
+    "supply": "PU_169551",
+    "kind": "PUMP",
+    "head": 105.83,
+    "inlet_zone": 6,
+    "nodes": 0
+   },
+   {
+    "zone": 32,
+    "supply": "PU_169552",
+    "kind": "PUMP",
+    "head": 204.6,
+    "inlet_zone": 16,
+    "nodes": 89
+   },
+   {
+    "zone": 33,
+    "supply": "PU_169558",
+    "kind": "PUMP",
+    "head": 118.17,
+    "inlet_zone": 12,
+    "nodes": 1
+   },
+   {
+    "zone": 34,
+    "supply": "PU_169561",
+    "kind": "PUMP",
+    "head": 162.53,
+    "inlet_zone": 17,
+    "nodes": 0
+   },
+   {
+    "zone": 35,
+    "supply": "PU_169563",
+    "kind": "PUMP",
+    "head": 173.54,
+    "inlet_zone": 9,
+    "nodes": 0
+   },
+   {
+    "zone": 36,
+    "supply": "PU_169564",
+    "kind": "PUMP",
+    "head": 135.45,
+    "inlet_zone": 8,
+    "nodes": 4
+   },
+   {
+    "zone": 37,
+    "supply": "PU_169565",
+    "kind": "PUMP",
+    "head": 135.45,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 38,
+    "supply": "PU_283456",
+    "kind": "PUMP",
+    "head": 135.45,
+    "inlet_zone": 8,
+    "nodes": 55
+   },
+   {
+    "zone": 39,
+    "supply": "PU_283457",
+    "kind": "PUMP",
+    "head": 140.46,
+    "inlet_zone": 4,
+    "nodes": 20
+   },
+   {
+    "zone": 40,
+    "supply": "PU_286098",
+    "kind": "PUMP",
+    "head": 142.5,
+    "inlet_zone": 15,
+    "nodes": 0
+   },
+   {
+    "zone": 41,
+    "supply": "PU_486187",
+    "kind": "PUMP",
+    "head": 135.45,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 42,
+    "supply": "PU_498986",
+    "kind": "PUMP",
+    "head": 140.46,
+    "inlet_zone": 4,
+    "nodes": 5
+   },
+   {
+    "zone": 43,
+    "supply": "PU_593714",
+    "kind": "PUMP",
+    "head": 140.46,
+    "inlet_zone": 4,
+    "nodes": 14
+   },
+   {
+    "zone": 44,
+    "supply": "PU_679461",
+    "kind": "PUMP",
+    "head": 133.48,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 45,
+    "supply": "PU_685796",
+    "kind": "PUMP",
+    "head": 140.46,
+    "inlet_zone": 4,
+    "nodes": 0
+   },
+   {
+    "zone": 46,
+    "supply": "PU_169560",
+    "kind": "PUMP",
+    "head": 136.67,
+    "inlet_zone": 11,
+    "nodes": 0
+   },
+   {
+    "zone": 47,
+    "supply": "PU_741682",
+    "kind": "PUMP",
+    "head": 142.5,
+    "inlet_zone": 15,
+    "nodes": 0
+   },
+   {
+    "zone": 48,
+    "supply": "PRV_246920",
+    "kind": "PRV",
+    "head": 46.47,
+    "inlet_zone": 12,
+    "nodes": 232
+   },
+   {
+    "zone": 49,
+    "supply": "PRV_246921",
+    "kind": "PRV",
+    "head": 47.91,
+    "inlet_zone": 1,
+    "nodes": 5
+   },
+   {
+    "zone": 50,
+    "supply": "PRV_246982",
+    "kind": "PRV",
+    "head": 71.02,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 51,
+    "supply": "PRV_246985",
+    "kind": "PRV",
+    "head": 57.26,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 52,
+    "supply": "PRV_247589",
+    "kind": "PRV",
+    "head": 135.66,
+    "inlet_zone": 1,
+    "nodes": 1
+   },
+   {
+    "zone": 53,
+    "supply": "PRV_247602",
+    "kind": "PRV",
+    "head": 135.66,
+    "inlet_zone": 1,
+    "nodes": 1
+   },
+   {
+    "zone": 54,
+    "supply": "PRV_247705",
+    "kind": "PRV",
+    "head": 100.67,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 55,
+    "supply": "PRV_252324",
+    "kind": "PRV",
+    "head": 74.28,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 56,
+    "supply": "PRV_252619",
+    "kind": "PRV",
+    "head": 116.13,
+    "inlet_zone": 3,
+    "nodes": 6
+   },
+   {
+    "zone": 57,
+    "supply": "PRV_252625",
+    "kind": "PRV",
+    "head": 51.75,
+    "inlet_zone": 12,
+    "nodes": 6
+   },
+   {
+    "zone": 58,
+    "supply": "PRV_252651",
+    "kind": "PRV",
+    "head": 48.87,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 59,
+    "supply": "PRV_252675",
+    "kind": "PRV",
+    "head": 58.76,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 60,
+    "supply": "PRV_253159",
+    "kind": "PRV",
+    "head": 85.32,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 61,
+    "supply": "PRV_253194",
+    "kind": "PRV",
+    "head": 61.62,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 62,
+    "supply": "PRV_253195",
+    "kind": "PRV",
+    "head": 62.38,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 63,
+    "supply": "PRV_253201",
+    "kind": "PRV",
+    "head": 53.96,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 64,
+    "supply": "PRV_253208",
+    "kind": "PRV",
+    "head": 132.13,
+    "inlet_zone": 1,
+    "nodes": 0
+   },
+   {
+    "zone": 65,
+    "supply": "PRV_253233",
+    "kind": "PRV",
+    "head": 88.59,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 66,
+    "supply": "PRV_253235",
+    "kind": "PRV",
+    "head": 55.08,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 67,
+    "supply": "PRV_253270",
+    "kind": "PRV",
+    "head": 85.71,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 68,
+    "supply": "PRV_253358",
+    "kind": "PRV",
+    "head": 52.68,
+    "inlet_zone": 8,
+    "nodes": 7
+   },
+   {
+    "zone": 69,
+    "supply": "PRV_253359",
+    "kind": "PRV",
+    "head": 103.53,
+    "inlet_zone": 3,
+    "nodes": 2229
+   },
+   {
+    "zone": 70,
+    "supply": "PRV_253377",
+    "kind": "PRV",
+    "head": 109.08,
+    "inlet_zone": 3,
+    "nodes": 0
+   },
+   {
+    "zone": 71,
+    "supply": "PRV_253579",
+    "kind": "PRV",
+    "head": 47.69,
+    "inlet_zone": 1,
+    "nodes": 14
+   },
+   {
+    "zone": 72,
+    "supply": "PRV_253587",
+    "kind": "PRV",
+    "head": 49.69,
+    "inlet_zone": 12,
+    "nodes": 765
+   },
+   {
+    "zone": 73,
+    "supply": "PRV_253617",
+    "kind": "PRV",
+    "head": 54.31,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 74,
+    "supply": "PRV_253618",
+    "kind": "PRV",
+    "head": 74.14,
+    "inlet_zone": 8,
+    "nodes": 16
+   },
+   {
+    "zone": 75,
+    "supply": "PRV_253652",
+    "kind": "PRV",
+    "head": 51.01,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 76,
+    "supply": "PRV_253695",
+    "kind": "PRV",
+    "head": 82.52,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 77,
+    "supply": "PRV_253698",
+    "kind": "PRV",
+    "head": 57.23,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 78,
+    "supply": "PRV_253705",
+    "kind": "PRV",
+    "head": 74.47,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 79,
+    "supply": "PRV_253761",
+    "kind": "PRV",
+    "head": 90.49,
+    "inlet_zone": 2,
+    "nodes": 0
+   },
+   {
+    "zone": 80,
+    "supply": "PRV_253768",
+    "kind": "PRV",
+    "head": 80.25,
+    "inlet_zone": 2,
+    "nodes": 0
+   },
+   {
+    "zone": 81,
+    "supply": "PRV_253797",
+    "kind": "PRV",
+    "head": 60.39,
+    "inlet_zone": 8,
+    "nodes": 3
+   },
+   {
+    "zone": 82,
+    "supply": "PRV_253809",
+    "kind": "PRV",
+    "head": 55.42,
+    "inlet_zone": 8,
+    "nodes": 123
+   },
+   {
+    "zone": 83,
+    "supply": "PRV_253837",
+    "kind": "PRV",
+    "head": 68.42,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 84,
+    "supply": "PRV_253843",
+    "kind": "PRV",
+    "head": 109.83,
+    "inlet_zone": 3,
+    "nodes": 133
+   },
+   {
+    "zone": 85,
+    "supply": "PRV_253871",
+    "kind": "PRV",
+    "head": 102.63,
+    "inlet_zone": 3,
+    "nodes": 7
+   },
+   {
+    "zone": 86,
+    "supply": "PRV_253884",
+    "kind": "PRV",
+    "head": 92.07,
+    "inlet_zone": 3,
+    "nodes": 7
+   },
+   {
+    "zone": 87,
+    "supply": "PRV_253888",
+    "kind": "PRV",
+    "head": 102.62,
+    "inlet_zone": 3,
+    "nodes": 9
+   },
+   {
+    "zone": 88,
+    "supply": "PRV_253911",
+    "kind": "PRV",
+    "head": 94.33,
+    "inlet_zone": 2,
+    "nodes": 0
+   },
+   {
+    "zone": 89,
+    "supply": "PRV_253918",
+    "kind": "PRV",
+    "head": 60.79,
+    "inlet_zone": 8,
+    "nodes": 82
+   },
+   {
+    "zone": 90,
+    "supply": "PRV_253924",
+    "kind": "PRV",
+    "head": 79.98,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 91,
+    "supply": "PRV_253947",
+    "kind": "PRV",
+    "head": 48.72,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 92,
+    "supply": "PRV_253952",
+    "kind": "PRV",
+    "head": 54.76,
+    "inlet_zone": 12,
+    "nodes": 39
+   },
+   {
+    "zone": 93,
+    "supply": "PRV_253986",
+    "kind": "PRV",
+    "head": 53.18,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 94,
+    "supply": "PRV_254001",
+    "kind": "PRV",
+    "head": 45.18,
+    "inlet_zone": 8,
+    "nodes": 8
+   },
+   {
+    "zone": 95,
+    "supply": "PRV_254056",
+    "kind": "PRV",
+    "head": 63.02,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 96,
+    "supply": "PRV_254061",
+    "kind": "PRV",
+    "head": 61.08,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 97,
+    "supply": "PRV_254073",
+    "kind": "PRV",
+    "head": 49.36,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 98,
+    "supply": "PRV_254080",
+    "kind": "PRV",
+    "head": 61.56,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 99,
+    "supply": "PRV_254088",
+    "kind": "PRV",
+    "head": 64.58,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 100,
+    "supply": "PRV_254094",
+    "kind": "PRV",
+    "head": 61.75,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 101,
+    "supply": "PRV_254114",
+    "kind": "PRV",
+    "head": 59.5,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 102,
+    "supply": "PRV_254124",
+    "kind": "PRV",
+    "head": 66.48,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 103,
+    "supply": "PRV_254150",
+    "kind": "PRV",
+    "head": 70.07,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 104,
+    "supply": "PRV_254155",
+    "kind": "PRV",
+    "head": 67.53,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 105,
+    "supply": "PRV_254158",
+    "kind": "PRV",
+    "head": 71.44,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 106,
+    "supply": "PRV_254162",
+    "kind": "PRV",
+    "head": 57.33,
+    "inlet_zone": 0,
+    "nodes": 251
+   },
+   {
+    "zone": 107,
+    "supply": "PRV_254172",
+    "kind": "PRV",
+    "head": 76.06,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 108,
+    "supply": "PRV_254194",
+    "kind": "PRV",
+    "head": 78.05,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 109,
+    "supply": "PRV_254226",
+    "kind": "PRV",
+    "head": 95.4,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 110,
+    "supply": "PRV_254229",
+    "kind": "PRV",
+    "head": 99.87,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 111,
+    "supply": "PRV_254235",
+    "kind": "PRV",
+    "head": 71.97,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 112,
+    "supply": "PRV_254257",
+    "kind": "PRV",
+    "head": 71.49,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 113,
+    "supply": "PRV_254261",
+    "kind": "PRV",
+    "head": 77.17,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 114,
+    "supply": "PRV_254278",
+    "kind": "PRV",
+    "head": 95.32,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 115,
+    "supply": "PRV_254290",
+    "kind": "PRV",
+    "head": 82.83,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 116,
+    "supply": "PRV_254295",
+    "kind": "PRV",
+    "head": 85.27,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 117,
+    "supply": "PRV_254299",
+    "kind": "PRV",
+    "head": 100.57,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 118,
+    "supply": "PRV_254302",
+    "kind": "PRV",
+    "head": 94.36,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 119,
+    "supply": "PRV_254314",
+    "kind": "PRV",
+    "head": 69.3,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 120,
+    "supply": "PRV_254318",
+    "kind": "PRV",
+    "head": 63.88,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 121,
+    "supply": "PRV_254325",
+    "kind": "PRV",
+    "head": 78.49,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 122,
+    "supply": "PRV_254329",
+    "kind": "PRV",
+    "head": 77.74,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 123,
+    "supply": "PRV_254336",
+    "kind": "PRV",
+    "head": 76.13,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 124,
+    "supply": "PRV_254344",
+    "kind": "PRV",
+    "head": 80.12,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 125,
+    "supply": "PRV_254375",
+    "kind": "PRV",
+    "head": 54.14,
+    "inlet_zone": 12,
+    "nodes": 8
+   },
+   {
+    "zone": 126,
+    "supply": "PRV_255108",
+    "kind": "PRV",
+    "head": 82.58,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 127,
+    "supply": "PRV_255168",
+    "kind": "PRV",
+    "head": 74.12,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 128,
+    "supply": "PRV_255203",
+    "kind": "PRV",
+    "head": 135.58,
+    "inlet_zone": 16,
+    "nodes": 16
+   },
+   {
+    "zone": 129,
+    "supply": "PRV_255204",
+    "kind": "PRV",
+    "head": 131.13,
+    "inlet_zone": 16,
+    "nodes": 4
+   },
+   {
+    "zone": 130,
+    "supply": "PRV_255390",
+    "kind": "PRV",
+    "head": 56.83,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 131,
+    "supply": "PRV_256124",
+    "kind": "PRV",
+    "head": 94.53,
+    "inlet_zone": 4,
+    "nodes": 0
+   },
+   {
+    "zone": 132,
+    "supply": "PRV_256186",
+    "kind": "PRV",
+    "head": 74.15,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 133,
+    "supply": "PRV_256212",
+    "kind": "PRV",
+    "head": 78.8,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 134,
+    "supply": "PRV_256294",
+    "kind": "PRV",
+    "head": 151.25,
+    "inlet_zone": 16,
+    "nodes": 0
+   },
+   {
+    "zone": 135,
+    "supply": "PRV_256654",
+    "kind": "PRV",
+    "head": 111.62,
+    "inlet_zone": 9,
+    "nodes": 0
+   },
+   {
+    "zone": 136,
+    "supply": "PRV_257304",
+    "kind": "PRV",
+    "head": 101.89,
+    "inlet_zone": 5,
+    "nodes": 6
+   },
+   {
+    "zone": 137,
+    "supply": "PRV_257305",
+    "kind": "PRV",
+    "head": 101.85,
+    "inlet_zone": 5,
+    "nodes": 3
+   },
+   {
+    "zone": 138,
+    "supply": "PRV_257776",
+    "kind": "PRV",
+    "head": 111.35,
+    "inlet_zone": 14,
+    "nodes": 0
+   },
+   {
+    "zone": 139,
+    "supply": "PRV_257895",
+    "kind": "PRV",
+    "head": 51.32,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 140,
+    "supply": "PRV_257958",
+    "kind": "PRV",
+    "head": 46.86,
+    "inlet_zone": 12,
+    "nodes": 6
+   },
+   {
+    "zone": 141,
+    "supply": "PRV_257960",
+    "kind": "PRV",
+    "head": 54.78,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 142,
+    "supply": "PRV_257970",
+    "kind": "PRV",
+    "head": 47.76,
+    "inlet_zone": 4,
+    "nodes": 4
+   },
+   {
+    "zone": 143,
+    "supply": "PRV_257971",
+    "kind": "PRV",
+    "head": 50.41,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 144,
+    "supply": "PRV_257972",
+    "kind": "PRV",
+    "head": 69.37,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 145,
+    "supply": "PRV_258005",
+    "kind": "PRV",
+    "head": 57.3,
+    "inlet_zone": 4,
+    "nodes": 7
+   },
+   {
+    "zone": 146,
+    "supply": "PRV_258020",
+    "kind": "PRV",
+    "head": 54.21,
+    "inlet_zone": 4,
+    "nodes": 81
+   },
+   {
+    "zone": 147,
+    "supply": "PRV_258033",
+    "kind": "PRV",
+    "head": 57.37,
+    "inlet_zone": 4,
+    "nodes": 50
+   },
+   {
+    "zone": 148,
+    "supply": "PRV_258044",
+    "kind": "PRV",
+    "head": 62.58,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 149,
+    "supply": "PRV_258052",
+    "kind": "PRV",
+    "head": 77.98,
+    "inlet_zone": 4,
+    "nodes": 549
+   },
+   {
+    "zone": 150,
+    "supply": "PRV_258277",
+    "kind": "PRV",
+    "head": 93.58,
+    "inlet_zone": 11,
+    "nodes": 0
+   },
+   {
+    "zone": 151,
+    "supply": "PRV_258652",
+    "kind": "PRV",
+    "head": 132.53,
+    "inlet_zone": 17,
+    "nodes": 1
+   },
+   {
+    "zone": 152,
+    "supply": "PRV_258658",
+    "kind": "PRV",
+    "head": 108.78,
+    "inlet_zone": 17,
+    "nodes": 0
+   },
+   {
+    "zone": 153,
+    "supply": "PRV_259003",
+    "kind": "PRV",
+    "head": 51.85,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 154,
+    "supply": "PRV_259198",
+    "kind": "PRV",
+    "head": 73.89,
+    "inlet_zone": 10,
+    "nodes": 0
+   },
+   {
+    "zone": 155,
+    "supply": "PRV_259222",
+    "kind": "PRV",
+    "head": 102.38,
+    "inlet_zone": 9,
+    "nodes": 59
+   },
+   {
+    "zone": 156,
+    "supply": "PRV_259297",
+    "kind": "PRV",
+    "head": 68.16,
+    "inlet_zone": 10,
+    "nodes": 0
+   },
+   {
+    "zone": 157,
+    "supply": "PRV_259303",
+    "kind": "PRV",
+    "head": 87.08,
+    "inlet_zone": 15,
+    "nodes": 0
+   },
+   {
+    "zone": 158,
+    "supply": "PRV_259335",
+    "kind": "PRV",
+    "head": 92.84,
+    "inlet_zone": 15,
+    "nodes": 0
+   },
+   {
+    "zone": 159,
+    "supply": "PRV_259344",
+    "kind": "PRV",
+    "head": 112.39,
+    "inlet_zone": 9,
+    "nodes": 0
+   },
+   {
+    "zone": 160,
+    "supply": "PRV_259351",
+    "kind": "PRV",
+    "head": 98.79,
+    "inlet_zone": 9,
+    "nodes": 5
+   },
+   {
+    "zone": 161,
+    "supply": "PRV_259372",
+    "kind": "PRV",
+    "head": 75.06,
+    "inlet_zone": 11,
+    "nodes": 0
+   },
+   {
+    "zone": 162,
+    "supply": "PRV_259376",
+    "kind": "PRV",
+    "head": 70.86,
+    "inlet_zone": 10,
+    "nodes": 0
+   },
+   {
+    "zone": 163,
+    "supply": "PRV_259384",
+    "kind": "PRV",
+    "head": 118.01,
+    "inlet_zone": 9,
+    "nodes": 0
+   },
+   {
+    "zone": 164,
+    "supply": "PRV_259389",
+    "kind": "PRV",
+    "head": 72.3,
+    "inlet_zone": 10,
+    "nodes": 0
+   },
+   {
+    "zone": 165,
+    "supply": "PRV_259932",
+    "kind": "PRV",
+    "head": 60.31,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 166,
+    "supply": "PRV_267859",
+    "kind": "PRV",
+    "head": 83.75,
+    "inlet_zone": 8,
+    "nodes": 62
+   },
+   {
+    "zone": 167,
+    "supply": "PRV_272820",
+    "kind": "PRV",
+    "head": 103.55,
+    "inlet_zone": 9,
+    "nodes": 108
+   },
+   {
+    "zone": 168,
+    "supply": "PRV_283842",
+    "kind": "PRV",
+    "head": 111.62,
+    "inlet_zone": 9,
+    "nodes": 0
+   },
+   {
+    "zone": 169,
+    "supply": "PRV_475463",
+    "kind": "PRV",
+    "head": 110.42,
+    "inlet_zone": 9,
+    "nodes": 857
+   },
+   {
+    "zone": 170,
+    "supply": "PRV_476769",
+    "kind": "PRV",
+    "head": 54.54,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 171,
+    "supply": "PRV_476770",
+    "kind": "PRV",
+    "head": 55.48,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 172,
+    "supply": "PRV_497964",
+    "kind": "PRV",
+    "head": 45.15,
+    "inlet_zone": 12,
+    "nodes": 2
+   },
+   {
+    "zone": 173,
+    "supply": "PRV_633214",
+    "kind": "PRV",
+    "head": 103.39,
+    "inlet_zone": 9,
+    "nodes": 17
+   },
+   {
+    "zone": 174,
+    "supply": "PRV_633903",
+    "kind": "PRV",
+    "head": 104.51,
+    "inlet_zone": 16,
+    "nodes": 26
+   },
+   {
+    "zone": 175,
+    "supply": "PRV_643769",
+    "kind": "PRV",
+    "head": 112.11,
+    "inlet_zone": 9,
+    "nodes": 0
+   },
+   {
+    "zone": 176,
+    "supply": "PRV_643773",
+    "kind": "PRV",
+    "head": 103.66,
+    "inlet_zone": 5,
+    "nodes": 0
+   },
+   {
+    "zone": 177,
+    "supply": "PRV_674211",
+    "kind": "PRV",
+    "head": 106.67,
+    "inlet_zone": 11,
+    "nodes": 1
+   },
+   {
+    "zone": 178,
+    "supply": "PRV_705044",
+    "kind": "PRV",
+    "head": 106.67,
+    "inlet_zone": 11,
+    "nodes": 3
+   },
+   {
+    "zone": 179,
+    "supply": "PRV_705063",
+    "kind": "PRV",
+    "head": 84.67,
+    "inlet_zone": 4,
+    "nodes": 0
+   },
+   {
+    "zone": 180,
+    "supply": "PRV_735043",
+    "kind": "PRV",
+    "head": 56.37,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 181,
+    "supply": "PRV_735053",
+    "kind": "PRV",
+    "head": 61.17,
+    "inlet_zone": 0,
+    "nodes": 7
+   },
+   {
+    "zone": 182,
+    "supply": "PRV_735179",
+    "kind": "PRV",
+    "head": 66.46,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 183,
+    "supply": "PRV_735171",
+    "kind": "PRV",
+    "head": 66.28,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 184,
+    "supply": "PRV_735168",
+    "kind": "PRV",
+    "head": 89.66,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 185,
+    "supply": "PRV_735165",
+    "kind": "PRV",
+    "head": 59.43,
+    "inlet_zone": 4,
+    "nodes": 4
+   },
+   {
+    "zone": 186,
+    "supply": "PRV_735159",
+    "kind": "PRV",
+    "head": 68.74,
+    "inlet_zone": 12,
+    "nodes": 0
+   },
+   {
+    "zone": 187,
+    "supply": "PRV_735690",
+    "kind": "PRV",
+    "head": 72.5,
+    "inlet_zone": 0,
+    "nodes": 0
+   },
+   {
+    "zone": 188,
+    "supply": "PRV_740952",
+    "kind": "PRV",
+    "head": 79.93,
+    "inlet_zone": 15,
+    "nodes": 0
+   },
+   {
+    "zone": 189,
+    "supply": "PRV_740945",
+    "kind": "PRV",
+    "head": 67.52,
+    "inlet_zone": 11,
+    "nodes": 17
+   },
+   {
+    "zone": 190,
+    "supply": "PRV_741097",
+    "kind": "PRV",
+    "head": 90.48,
+    "inlet_zone": 15,
+    "nodes": 0
+   },
+   {
+    "zone": 191,
+    "supply": "PRV_741111",
+    "kind": "PRV",
+    "head": 73.2,
+    "inlet_zone": 15,
+    "nodes": 34
+   },
+   {
+    "zone": 192,
+    "supply": "PRV_741112",
+    "kind": "PRV",
+    "head": 73.3,
+    "inlet_zone": 15,
+    "nodes": 0
+   },
+   {
+    "zone": 193,
+    "supply": "PRV_741107",
+    "kind": "PRV",
+    "head": 87.38,
+    "inlet_zone": 15,
+    "nodes": 0
+   },
+   {
+    "zone": 194,
+    "supply": "PRV_758564",
+    "kind": "PRV",
+    "head": 65.96,
+    "inlet_zone": 0,
+    "nodes": 37
+   },
+   {
+    "zone": 195,
+    "supply": "PRV_771051",
+    "kind": "PRV",
+    "head": 62.6,
+    "inlet_zone": 0,
+    "nodes": 3
+   },
+   {
+    "zone": 196,
+    "supply": "PRV_771052",
+    "kind": "PRV",
+    "head": 62.63,
+    "inlet_zone": 0,
+    "nodes": 3
+   },
+   {
+    "zone": 197,
+    "supply": "PRV_862938",
+    "kind": "PRV",
+    "head": 85.9,
+    "inlet_zone": 4,
+    "nodes": 0
+   }
+  ],
+  "boundary_pipes_closed": 385,
+  "nodes_outside_band": 23462,
+  "nodes_restored_for_connectivity": 0,
+  "nodes_released_to_neighbour_zone": 8812,
+  "nodes_taken_by_reservoir_relaxed_pass": 5676,
+  "pumps_closed_without_zone": [
+   "PU_169475",
+   "PU_169523",
+   "PU_169549",
+   "PU_169551",
+   "PU_169561",
+   "PU_169563",
+   "PU_169565",
+   "PU_286098",
+   "PU_486187",
+   "PU_679461",
+   "PU_685796",
+   "PU_169560",
+   "PU_741682"
+  ],
+  "valve_anchoring": {
+   "valves_on_pipes": 819,
+   "meters_on_pipes": 0,
+   "before": {
+    "boundary_pipes": 387,
+    "on_valve": 13,
+    "on_meter": 0
+   },
+   "nodes_moved": 13,
+   "after": {
+    "boundary_pipes": 385,
+    "on_valve": 25,
+    "on_meter": 0
+   }
+  }
+ },
+ "zone_separation_closures": [],
+ "closed_pipes_reopened_to_avoid_orphans": [
+  "P8494",
+  "P8985"
+ ],
+ "components_total": 1144,
+ "components_kept": 2,
+ "dropped_components_km_top10": [
+  6.55,
+  4.78,
+  2.62,
+  2.51,
+  1.92,
+  1.42,
+  1.42,
+  1.25,
+  1.22,
+  1.21
+ ],
+ "dropped_km_total": 65.2,
+ "meters": {
+  "allocated RES": 130684,
+  "allocated NR": 6136,
+  "no kept main within snap distance": 11549,
+  "mesh block category Parkland": 1261,
+  "outside mesh blocks": 5,
+  "mesh block category Transport": 13,
+  "mesh block category Water": 1
+ },
+ "demand_Lps": {
+  "residential_per_meter": 0.00491,
+  "nonres_per_meter": 0.0269,
+  "unbilled_authorised_scale": 1.0,
+  "losses_total": 124.5,
+  "losses_L_per_km_per_s": 0.0467
+ },
+ "total_base_demand_Lps": 866.9,
+ "pumps_sized_by_zone": {
+  "PU_169514": {
+   "zone_base_demand_Lps": 0.0,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_169522": {
+   "zone_base_demand_Lps": 0.17,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_169524": {
+   "zone_base_demand_Lps": 0.12,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_169527": {
+   "zone_base_demand_Lps": 0.0,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_169532": {
+   "zone_base_demand_Lps": 0.0,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_169541": {
+   "zone_base_demand_Lps": 0.0,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_169542": {
+   "zone_base_demand_Lps": 0.07,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_169543": {
+   "zone_base_demand_Lps": 0.01,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_169544": {
+   "zone_base_demand_Lps": 0.0,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_169550": {
+   "zone_base_demand_Lps": 0.0,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_169552": {
+   "zone_base_demand_Lps": 0.23,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_169558": {
+   "zone_base_demand_Lps": 0.0,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_169564": {
+   "zone_base_demand_Lps": 0.04,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_283456": {
+   "zone_base_demand_Lps": 0.23,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_283457": {
+   "zone_base_demand_Lps": 0.04,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_498986": {
+   "zone_base_demand_Lps": 0.06,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
+  "PU_593714": {
+   "zone_base_demand_Lps": 0.1,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  }
+ },
+ "band_device_settings": {
+  "PU_169514": {
+   "target_hgl": 37.6,
+   "design_point": [
+    20.0,
+    10.0
+   ],
+   "zone_ground": [
+    10.55,
+    10.55
+   ],
+   "outlet_control_setting_m": 27.0
+  },
+  "PU_169522": {
+   "target_hgl": 111.5,
+   "design_point": [
+    20.0,
+    11.1
+   ],
+   "zone_ground": [
+    63.56,
+    84.47
+   ],
+   "outlet_control_setting_m": 45.77
+  },
+  "PU_169524": {
+   "target_hgl": 148.6,
+   "design_point": [
+    20.0,
+    10.0
+   ],
+   "zone_ground": [
+    94.36,
+    121.65
+   ],
+   "outlet_control_setting_m": 28.26
+  },
+  "PU_169527": {
+   "target_hgl": 50.5,
+   "design_point": [
+    20.0,
+    10.0
+   ],
+   "zone_ground": [
+    23.53,
+    23.53
+   ],
+   "outlet_control_setting_m": 27.0
+  },
+  "PU_169532": {
+   "target_hgl": 97.4,
+   "design_point": [
+    20.0,
+    10.0
+   ],
+   "zone_ground": [
+    69.7,
+    70.38
+   ],
+   "outlet_control_setting_m": 27.68
+  },
+  "PU_169541": {
+   "target_hgl": 155.8,
+   "design_point": [
+    20.0,
+    25.1
+   ],
+   "zone_ground": [
+    127.45,
+    128.79
+   ],
+   "outlet_control_setting_m": 27.0
+  },
+  "PU_169542": {
+   "target_hgl": 98.9,
+   "design_point": [
+    20.0,
+    10.0
+   ],
+   "zone_ground": [
+    68.1,
+    71.88
+   ],
+   "outlet_control_setting_m": 28.66
+  },
+  "PU_169543": {
+   "target_hgl": 121.0,
+   "design_point": [
+    20.0,
+    26.1
+   ],
+   "zone_ground": [
+    93.41,
+    93.98
+   ],
+   "outlet_control_setting_m": 27.39
+  },
+  "PU_169544": {
+   "target_hgl": 110.8,
+   "design_point": [
+    20.0,
+    10.0
+   ],
+   "zone_ground": [
+    80.17,
+    83.83
+   ],
+   "outlet_control_setting_m": 29.87
+  },
+  "PU_169550": {
+   "target_hgl": 46.0,
+   "design_point": [
+    20.0,
+    10.0
+   ],
+   "zone_ground": [
+    19.0,
+    19.0
+   ],
+   "outlet_control_setting_m": 27.0
+  },
+  "PU_169552": {
+   "target_hgl": 197.9,
+   "design_point": [
+    20.0,
+    28.3
+   ],
+   "zone_ground": [
+    132.19,
+    170.93
+   ],
+   "outlet_control_setting_m": 27.81
+  },
+  "PU_169558": {
+   "target_hgl": 33.1,
+   "design_point": [
+    20.0,
+    10.0
+   ],
+   "zone_ground": [
+    6.09,
+    6.09
+   ],
+   "outlet_control_setting_m": 27.0
+  },
+  "PU_169564": {
+   "target_hgl": 94.4,
+   "design_point": [
+    20.0,
+    10.0
+   ],
+   "zone_ground": [
+    48.43,
+    67.39
+   ],
+   "outlet_control_setting_m": 45.96
+  },
+  "PU_283456": {
+   "target_hgl": 116.8,
+   "design_point": [
+    20.0,
+    16.4
+   ],
+   "zone_ground": [
+    36.82,
+    103.96
+   ],
+   "outlet_control_setting_m": 80.0
+  },
+  "PU_283457": {
+   "target_hgl": 115.4,
+   "design_point": [
+    20.0,
+    10.0
+   ],
+   "zone_ground": [
+    35.41,
+    92.04
+   ],
+   "outlet_control_setting_m": 80.0
+  },
+  "PU_498986": {
+   "target_hgl": 99.6,
+   "design_point": [
+    20.0,
+    10.0
+   ],
+   "zone_ground": [
+    41.56,
+    72.55
+   ],
+   "outlet_control_setting_m": 57.99
+  },
+  "PU_593714": {
+   "target_hgl": 130.0,
+   "design_point": [
+    20.0,
+    24.5
+   ],
+   "zone_ground": [
+    49.97,
+    117.45
+   ],
+   "outlet_control_setting_m": 80.0
+  },
+  "PRV_246920": {
+   "target_hgl": 38.1,
+   "setting_m": 31.65,
+   "zone_ground": [
+    3.91,
+    11.12
+   ]
+  },
+  "PRV_246921": {
+   "target_hgl": 36.5,
+   "setting_m": 28.55,
+   "zone_ground": [
+    7.65,
+    9.46
+   ]
+  },
+  "PRV_247589": {
+   "target_hgl": 134.7,
+   "setting_m": 15.0,
+   "zone_ground": [
+    123.87,
+    123.87
+   ]
+  },
+  "PRV_247602": {
+   "target_hgl": 134.7,
+   "setting_m": 15.0,
+   "zone_ground": [
+    127.44,
+    127.44
+   ]
+  },
+  "PRV_252619": {
+   "target_hgl": 103.1,
+   "setting_m": 27.0,
+   "zone_ground": [
+    75.53,
+    76.13
+   ]
+  },
+  "PRV_252625": {
+   "target_hgl": 38.8,
+   "setting_m": 27.0,
+   "zone_ground": [
+    8.13,
+    11.75
+   ]
+  },
+  "PRV_253358": {
+   "target_hgl": 39.7,
+   "setting_m": 27.03,
+   "zone_ground": [
+    12.65,
+    12.71
+   ]
+  },
+  "PRV_253359": {
+   "target_hgl": 104.0,
+   "setting_m": 40.5,
+   "zone_ground": [
+    35.89,
+    77.03
+   ]
+  },
+  "PRV_253579": {
+   "target_hgl": 34.7,
+   "setting_m": 27.0,
+   "zone_ground": [
+    6.4,
+    7.69
+   ]
+  },
+  "PRV_253587": {
+   "target_hgl": 64.3,
+   "setting_m": 54.61,
+   "zone_ground": [
+    0.23,
+    37.3
+   ]
+  },
+  "PRV_253618": {
+   "target_hgl": 66.3,
+   "setting_m": 32.19,
+   "zone_ground": [
+    23.69,
+    39.33
+   ]
+  },
+  "PRV_253797": {
+   "target_hgl": 47.4,
+   "setting_m": 27.0,
+   "zone_ground": [
+    20.29,
+    20.39
+   ]
+  },
+  "PRV_253809": {
+   "target_hgl": 53.0,
+   "setting_m": 37.57,
+   "zone_ground": [
+    11.97,
+    25.99
+   ]
+  },
+  "PRV_253843": {
+   "target_hgl": 99.5,
+   "setting_m": 29.71,
+   "zone_ground": [
+    60.59,
+    72.54
+   ]
+  },
+  "PRV_253871": {
+   "target_hgl": 89.6,
+   "setting_m": 27.01,
+   "zone_ground": [
+    62.51,
+    62.64
+   ]
+  },
+  "PRV_253884": {
+   "target_hgl": 79.1,
+   "setting_m": 27.0,
+   "zone_ground": [
+    51.91,
+    52.07
+   ]
+  },
+  "PRV_253888": {
+   "target_hgl": 89.6,
+   "setting_m": 27.02,
+   "zone_ground": [
+    62.51,
+    62.64
+   ]
+  },
+  "PRV_253918": {
+   "target_hgl": 51.4,
+   "setting_m": 30.56,
+   "zone_ground": [
+    9.9,
+    24.35
+   ]
+  },
+  "PRV_253952": {
+   "target_hgl": 41.6,
+   "setting_m": 26.88,
+   "zone_ground": [
+    5.01,
+    14.64
+   ]
+  },
+  "PRV_254001": {
+   "target_hgl": 32.2,
+   "setting_m": 27.04,
+   "zone_ground": [
+    4.93,
+    5.22
+   ]
+  },
+  "PRV_254162": {
+   "target_hgl": 55.1,
+   "setting_m": 37.73,
+   "zone_ground": [
+    13.18,
+    28.06
+   ]
+  },
+  "PRV_254375": {
+   "target_hgl": 41.3,
+   "setting_m": 27.13,
+   "zone_ground": [
+    10.36,
+    14.27
+   ]
+  },
+  "PRV_255203": {
+   "target_hgl": 133.7,
+   "setting_m": 38.16,
+   "zone_ground": [
+    86.76,
+    106.74
+   ]
+  },
+  "PRV_255204": {
+   "target_hgl": 118.5,
+   "setting_m": 27.39,
+   "zone_ground": [
+    91.13,
+    91.52
+   ]
+  },
+  "PRV_257304": {
+   "target_hgl": 88.9,
+   "setting_m": 27.0,
+   "zone_ground": [
+    61.71,
+    61.89
+   ]
+  },
+  "PRV_257305": {
+   "target_hgl": 88.8,
+   "setting_m": 27.0,
+   "zone_ground": [
+    61.7,
+    61.85
+   ]
+  },
+  "PRV_257958": {
+   "target_hgl": 33.9,
+   "setting_m": 27.0,
+   "zone_ground": [
+    6.58,
+    6.86
+   ]
+  },
+  "PRV_257970": {
+   "target_hgl": 35.1,
+   "setting_m": 27.32,
+   "zone_ground": [
+    7.76,
+    8.08
+   ]
+  },
+  "PRV_258005": {
+   "target_hgl": 44.5,
+   "setting_m": 27.23,
+   "zone_ground": [
+    17.3,
+    17.53
+   ]
+  },
+  "PRV_258020": {
+   "target_hgl": 93.6,
+   "setting_m": 79.34,
+   "zone_ground": [
+    13.55,
+    72.34
+   ]
+  },
+  "PRV_258033": {
+   "target_hgl": 52.1,
+   "setting_m": 34.73,
+   "zone_ground": [
+    8.89,
+    25.1
+   ]
+  },
+  "PRV_258052": {
+   "target_hgl": 61.4,
+   "setting_m": 23.47,
+   "zone_ground": [
+    12.36,
+    34.45
+   ]
+  },
+  "PRV_258652": {
+   "target_hgl": 131.5,
+   "setting_m": 15.0,
+   "zone_ground": [
+    126.93,
+    126.93
+   ]
+  },
+  "PRV_259222": {
+   "target_hgl": 99.0,
+   "setting_m": 36.61,
+   "zone_ground": [
+    58.0,
+    71.99
+   ]
+  },
+  "PRV_259351": {
+   "target_hgl": 85.8,
+   "setting_m": 27.06,
+   "zone_ground": [
+    58.74,
+    58.85
+   ]
+  },
+  "PRV_267859": {
+   "target_hgl": 65.1,
+   "setting_m": 21.34,
+   "zone_ground": [
+    21.38,
+    38.09
+   ]
+  },
+  "PRV_272820": {
+   "target_hgl": 102.0,
+   "setting_m": 38.45,
+   "zone_ground": [
+    58.84,
+    75.0
+   ]
+  },
+  "PRV_475463": {
+   "target_hgl": 96.6,
+   "setting_m": 26.19,
+   "zone_ground": [
+    41.01,
+    69.61
+   ]
+  },
+  "PRV_497964": {
+   "target_hgl": 32.2,
+   "setting_m": 27.0,
+   "zone_ground": [
+    5.06,
+    5.15
+   ]
+  },
+  "PRV_633214": {
+   "target_hgl": 94.4,
+   "setting_m": 31.03,
+   "zone_ground": [
+    63.33,
+    67.42
+   ]
+  },
+  "PRV_633903": {
+   "target_hgl": 91.8,
+   "setting_m": 27.33,
+   "zone_ground": [
+    58.65,
+    64.84
+   ]
+  },
+  "PRV_674211": {
+   "target_hgl": 105.7,
+   "setting_m": 15.0,
+   "zone_ground": [
+    98.9,
+    98.9
+   ]
+  },
+  "PRV_705044": {
+   "target_hgl": 105.7,
+   "setting_m": 15.0,
+   "zone_ground": [
+    98.84,
+    98.94
+   ]
+  },
+  "PRV_735053": {
+   "target_hgl": 48.2,
+   "setting_m": 27.0,
+   "zone_ground": [
+    21.01,
+    21.17
+   ]
+  },
+  "PRV_735165": {
+   "target_hgl": 46.4,
+   "setting_m": 27.0,
+   "zone_ground": [
+    19.37,
+    19.43
+   ]
+  },
+  "PRV_740945": {
+   "target_hgl": 55.4,
+   "setting_m": 27.91,
+   "zone_ground": [
+    25.86,
+    28.43
+   ]
+  },
+  "PRV_741111": {
+   "target_hgl": 62.4,
+   "setting_m": 29.21,
+   "zone_ground": [
+    29.77,
+    35.41
+   ]
+  },
+  "PRV_758564": {
+   "target_hgl": 52.9,
+   "setting_m": 26.98,
+   "zone_ground": [
+    17.26,
+    25.94
+   ]
+  },
+  "PRV_771051": {
+   "target_hgl": 49.7,
+   "setting_m": 27.06,
+   "zone_ground": [
+    22.6,
+    22.66
+   ]
+  },
+  "PRV_771052": {
+   "target_hgl": 49.7,
+   "setting_m": 27.05,
+   "zone_ground": [
+    22.63,
+    22.68
+   ]
+  }
+ },
+ "devices_flipped_into_dead_pockets": [
+  "PU_169517",
+  "PU_169529",
+  "PU_169530",
+  "PU_169547",
+  "PU_169553",
+  "PRV_251949",
+  "PRV_255729",
+  "PRV_497967",
+  "PRV_658499",
+  "PRV_735321"
+ ],
+ "prvs_replaced_as_stub": [
+  "PRV_246921",
+  "PRV_247589",
+  "PRV_247602",
+  "PRV_253797",
+  "PRV_255204",
+  "PRV_257305",
+  "PRV_257970",
+  "PRV_258652",
+  "PRV_259351",
+  "PRV_497964",
+  "PRV_497967",
+  "PRV_658499",
+  "PRV_674211",
+  "PRV_705044",
+  "PRV_735165",
+  "PRV_735321",
+  "PRV_771051",
+  "PRV_771052",
+  "PC_169514",
+  "PC_169522",
+  "PC_169527",
+  "PC_169532",
+  "PC_169541",
+  "PC_169550",
+  "PC_169558",
+  "PC_169564",
+  "PC_498986"
+ ],
+ "model": {
+  "junctions": 102211,
+  "reservoirs": 18,
+  "pipes": 105624,
+  "closed_pipes": 390,
+  "pumps": 35,
+  "prvs": 145,
+  "pipe_km": 2666.7,
+  "base_demand_Lps": 866.9
+ },
+ "config": {
+  "snap_tol": 0.01,
+  "tjunction_tol": 0.5,
+  "device_snap": 10.0,
+  "valve_snap": 1.0,
+  "node_snap": 0.5,
+  "structure_link_max": 100.0,
+  "structure_cluster": 150.0,
+  "sources_outflow_only": true,
+  "orient_prvs_by_flow": false,
+  "prv_stub_max_nodes": 5,
+  "flip_devices_into_dead_pockets": true,
+  "wtp_pump_radius": 500.0,
+  "infer_zone_boundaries": false,
+  "zone_dz": 60.0,
+  "zone_boundary_as_prv": false,
+  "zone_prv_offset": 2.0,
+  "zone_pmax": 80.0,
+  "zone_pmin": 22.0,
+  "raw_inflow_dz": 20.0,
+  "clearwater_dz": 15.0,
+  "reservoir_level": 5.0,
+  "elevated_level": 25.0,
+  "wtp_level": 3.0,
+  "meter_snap": 150.0,
+  "residential_ML": 18209.2,
+  "nonresidential_ML": 5204.5,
+  "sourced_ML": 26899.6,
+  "losses_ML": 3925.6,
+  "prv_setting": 40.0,
+  "pump_wtp": [
+   150.0,
+   50.0
+  ],
+  "pump_booster": [
+   20.0,
+   30.0
+  ],
+  "pump_cluster": 30.0,
+  "unknown_diameter": 100.0,
+  "ref_year": 2026,
+  "unknown_age": 40,
+  "min_length": 0.1,
+  "keep_only_sourced_components": true,
+  "gap_bridge_tol": 2.0,
+  "valve_junction_rule": "zone_minority",
+  "zone_design_sources": false,
+  "zone_source_min_km": 2.0,
+  "zone_head_rule": "highest_trunk_raw",
+  "design_node_min_mm": 225,
+  "design_min_pressure": 22.0,
+  "design_max_raise": 30.0,
+  "design_max_static": 80.0,
+  "prv_setting_from_zone": false,
+  "prv_setting_bounds": [
+   15.0,
+   80.0
+  ],
+  "pump_station_radius": 8.0,
+  "pump_orient_dist": 1500.0,
+  "infer_band_zones": true,
+  "band_pmin": 30.0,
+  "band_pmax": 80.0,
+  "band_pmin_comfort": 35.0,
+  "band_device_reach": 300.0,
+  "band_anchor_valves": true,
+  "band_anchor_slack": 5.0,
+  "band_device_settings": true,
+  "band_setting_q": 0.98,
+  "band_setting_pmin": 27.0,
+  "booster_pressure_control": true,
+  "pump_headloss_margin": 5.0,
+  "pump_min_head": 10.0,
+  "pump_zone_peak_factor": 4.0,
+  "band_relax_reservoirs": true,
+  "band_relax_reach": 2000.0,
+  "pipe_uses": [
+   "Reticulation",
+   "Trunk"
+  ],
+  "drop_owners": [],
+  "closed_valve_uses": [],
+  "anchor_valve_uses": [
+   "Zone Boundary"
+  ],
+  "zone_label": "reservoir_zone",
+  "zone_aliases": {
+   "Marsden": "Illaweena",
+   "Beenleigh North": "Mt Warren",
+   "Beenleigh South": "Mt Warren"
+  },
+  "close_zone_transitions": false,
+  "zone_transition_device_clearance": 30.0,
+  "closed_valves_between_zones_only": true,
+  "prv_types": [
+   "Pressure Relief",
+   "Control"
+  ],
+  "nr_mb_categories": [
+   "Commercial",
+   "Industrial",
+   "Education",
+   "Hospital/Medical",
+   "Other"
+  ],
+  "res_mb_categories": [
+   "Residential",
+   "Primary Production"
+  ]
+ }
+}

@@ -63,6 +63,42 @@ def replace_stub_prvs(b, max_nodes, C=140):
     return replaced
 
 
+def flip_devices_into_dead_pockets(b, rounds=5):
+    """Reverse PRVs and pumps that point out of a pocket no source can reach.
+
+    Water can reach a node from a source along open pipes (check-valve pipes one way) and along PRVs and pumps in
+    their direction only. A pocket that no source reaches, whose links to the rest of the network are only outbound
+    devices, has those devices the wrong way round (it can be supplied only through them). Returns flipped ids.
+    """
+    nodes, KL = b.nodes, b.KL
+    flipped = []
+    for _ in range(rounds):
+        out = {}
+        for l in KL:
+            if l.get("closed"):
+                continue
+            out.setdefault(l["n1"], []).append(l["n2"])
+            if l["kind"] == "PIPE" and not l.get("cv"):
+                out.setdefault(l["n2"], []).append(l["n1"])
+        seen = [n for n in b.sources if not nodes[n].get("inactive")]
+        reach = set(seen)
+        while seen:
+            n = seen.pop()
+            for m in out.get(n, ()):
+                if m not in reach:
+                    reach.add(m)
+                    seen.append(m)
+        now = [l for l in KL if l["kind"] in ("PRV", "PUMP") and not l.get("closed")
+               and l["n1"] not in reach and l["n2"] in reach]
+        if not now:
+            break
+        for l in now:
+            l["n1"], l["n2"] = l["n2"], l["n1"]
+            l["coords"] = l["coords"][::-1]
+            flipped.append(l["id"])
+    return flipped
+
+
 def build_city(city, verbose=True):
     inp = city.adapter().load(city)
     dem = DEM(city.dem_path, city.epsg, city.dem_epsg)
@@ -70,6 +106,8 @@ def build_city(city, verbose=True):
     city.out_dir.mkdir(parents=True, exist_ok=True)
     if city.build["orient_prvs_by_flow"] and any(l["kind"] == "PRV" for l in b.KL):
         b.report["prvs_flipped_by_presolve"] = orient_prvs_by_flow(b)
+    if city.build.get("flip_devices_into_dead_pockets"):
+        b.report["devices_flipped_into_dead_pockets"] = flip_devices_into_dead_pockets(b)
     if city.build.get("prv_stub_max_nodes", 0):
         b.report["prvs_replaced_as_stub"] = replace_stub_prvs(b, city.build["prv_stub_max_nodes"])
     if city.build.get("prv_setting_from_zone", False):

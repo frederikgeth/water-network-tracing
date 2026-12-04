@@ -12,19 +12,22 @@ def _get(url, path, timeout=600):
         f.write(r.read())
 
 
-def arcgis_layer(base, service, layer, out_epsg, page=2000, bbox=None, retries=4):
+def arcgis_layer(base, service, layer, out_epsg, page=2000, bbox=None, retries=4, server="FeatureServer", where="1=1",
+                 order="OBJECTID", params=None):
     """All features of an ArcGIS FeatureServer layer as a GeoJSON FeatureCollection (paged).
 
     Servers may cap a page below `page` (maxRecordCount), so advance by the number of features actually
     returned. The server's feature count (returnCountOnly) is fetched first. An empty or failed page before that
     count is retried with backoff, and a layer that still comes back short raises instead of being silently
     truncated. `bbox` = [west, south, east, north] in lon/lat limits the query to features intersecting that box.
+    `server` ("FeatureServer" or "MapServer"), `where`, `order` (paging sort field) and extra query `params` (e.g.
+    outFields, maxAllowableOffset) are passed through.
     """
     geo = {}
     if bbox:
         geo = {"geometry": ",".join(str(v) for v in bbox), "geometryType": "esriGeometryEnvelope", "inSR": 4326,
                "spatialRel": "esriSpatialRelIntersects"}
-    url = f"{base}/{service}/FeatureServer/{layer}/query"
+    url = f"{base}/{service}/{server}/{layer}/query"
 
     def get(q):
         for k in range(retries + 1):
@@ -38,11 +41,11 @@ def arcgis_layer(base, service, layer, out_epsg, page=2000, bbox=None, retries=4
             time.sleep(2 ** k)
         raise RuntimeError(f"{service}/{layer}: query failed after {retries + 1} attempts")
 
-    expected = get({"where": "1=1", "returnCountOnly": "true", "f": "json", **geo}).get("count")
+    expected = get({"where": where, "returnCountOnly": "true", "f": "json", **geo}).get("count")
     feats, off = [], 0
     while expected is None or len(feats) < expected:
-        q = {"where": "1=1", "outFields": "*", "outSR": out_epsg, "f": "geojson", "resultOffset": off,
-             "resultRecordCount": page, "orderByFields": "OBJECTID", **geo}
+        q = {"where": where, "outFields": "*", "outSR": out_epsg, "f": "geojson", "resultOffset": off,
+             "resultRecordCount": page, "orderByFields": order, **geo, **(params or {})}
         fs = []
         for k in range(retries + 1):
             fs = get(q).get("features", [])
@@ -71,8 +74,14 @@ def fetch_city(city):
     f = city.fetch
     raw = city.data_dir / "raw"
     raw.mkdir(parents=True, exist_ok=True)
-    for name, (service, layer) in f.get("layers", {}).items():
-        fc = arcgis_layer(f["arcgis"], service, layer, f.get("out_epsg", city.epsg), bbox=f.get("bbox"))
+    for name, spec in f.get("layers", {}).items():
+        if isinstance(spec, dict):  # {service, layer[, base, server, where, order, params, bbox]}
+            spec = dict(spec)
+            service, layer, base = spec.pop("service"), spec.pop("layer"), spec.pop("base", f.get("arcgis"))
+            kw = dict(bbox=spec.pop("bbox", f.get("bbox")), **spec)
+        else:
+            (service, layer), base, kw = spec, f["arcgis"], dict(bbox=f.get("bbox"))
+        fc = arcgis_layer(base, service, layer, f.get("out_epsg", city.epsg), **kw)
         with open(raw / f"{name}.geojson", "w") as fh:
             json.dump(fc, fh)
         print(f"{name}: {len(fc['features'])} features", flush=True)

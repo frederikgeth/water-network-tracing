@@ -123,3 +123,19 @@ def test_stub_prv_replaced_by_pipe():
     assert KL[2]["kind"] == "PIPE" and KL[2]["length"] == 1.0 and KL[3]["kind"] == "PRV"
     KL[2].update(kind="PRV")
     assert replace_stub_prvs(b, 3) == ["PRV_A", "PRV_B"]
+
+
+def test_device_pointing_out_of_dead_pocket_is_flipped():
+    from types import SimpleNamespace
+
+    from wntrace.pipeline import flip_devices_into_dead_pockets
+    # source 0 - 1; PRV_A points 2 -> 1 (out of pocket 2-3, which nothing else feeds); PRV_B 1 -> 4 is fine
+    nodes = [dict(kind="reservoir")] + [dict(kind="junction") for _ in range(4)]
+    KL = [dict(id="P1", kind="PIPE", n1=0, n2=1, closed=False, cv=True),
+          dict(id="PRV_A", kind="PRV", n1=2, n2=1, coords=[(2, 0), (1, 0)]),
+          dict(id="P2", kind="PIPE", n1=2, n2=3, closed=False),
+          dict(id="PRV_B", kind="PRV", n1=1, n2=4, coords=[(1, 0), (4, 0)])]
+    b = SimpleNamespace(nodes=nodes, KL=KL, sources=[0])
+    assert flip_devices_into_dead_pockets(b) == ["PRV_A"]
+    assert (KL[1]["n1"], KL[1]["n2"]) == (1, 2) and KL[1]["coords"][0] == (1, 0)
+    assert flip_devices_into_dead_pockets(b) == []
