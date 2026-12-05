@@ -970,7 +970,7 @@ class Builder:
             if zi["kind"] == "RES" and zi["nodes"] == 0 and C.get("band_close_idle"):  # a reservoir without
                 for l in links:  # a zone of its own would only raise the head of the zone its outlet joins
                     if l["kind"] == "PIPE" and l.get("synthetic") and zi["supply"] in (nodes[l["n1"]]["id"], nodes[l["n2"]]["id"]):
-                        l.update(closed=True, cv=False)  # (the writer writes any check-valve pipe as CV, i.e. open)
+                        l["closed"] = True
                         idle.append(zi["supply"])
         if C.get("band_close_idle"):  # PRVs never seeded (no inlet zone when zones grew) between zoned nodes (one
             have = {zi["supply"] for zi in zinfo}  # next to an unzoned pocket may yet feed it: flip_devices_into_...)
