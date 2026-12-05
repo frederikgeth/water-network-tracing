@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fix: the `[PIPES]` writer wrote a closed pipe that carries a check valve as `CV`, i.e. open. The links of
+  inactive sources (closed, outflow-only) are now written `Closed`. Townsville: `L_WTP_DWTP` and `L_RES_RES28`
+  become `Closed`; hydraulics unchanged, since both reservoirs sit ~50 m below the network head and the check
+  valve already kept them shut (sanity report: EPANET warnings 246 -> 247, trunk length > 5 m/km 0.19% -> 0.18%,
+  every verdict the same). The rebuilt build report also gains the `reservoirs` section, which earlier code adds
+  but the committed report did not yet have. Gold Coast and Logan rebuild byte-identical (Logan already cleared
+  `cv` on closed reservoirs).
 - Logan: pressure checks. The inferred zones now follow Logan's published reservoir-zone map and the reservoirs sit
   at their LiDAR-measured levels. Avg-day peak hour below 22 m 14.3% -> 0.5%, design peak day 32.0% -> 3.6%,
   near-static above 80 m 40.6% -> 24.9% (still FAIL; see cities/logan/README.md); 17 of 18 checks pass. 95% of

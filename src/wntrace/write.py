@@ -2,6 +2,14 @@
 import json
 
 
+def pipe_status(l):
+    """[PIPES] status of pipe `l`. A closed pipe is Closed even if it carries a check valve (an inactive source's
+    outflow-only link): EPANET would otherwise write it as an open CV pipe."""
+    if l.get("closed"):
+        return "Closed"
+    return "CV" if l.get("cv") else "Open"
+
+
 def write_inp(b, path, prv_open=False):
     """Write builder `b` as an EPANET 2.2 input file. prv_open=True writes PRVs as open TCVs (pre-solve)."""
     nodes, K, KL, out = b.nodes, b.K, b.KL, b.city.output
@@ -35,7 +43,7 @@ def write_inp(b, path, prv_open=False):
     for l in KL:
         if l["kind"] == "PIPE":
             w(f"{l['id']}\t{NID(l['n1'])}\t{NID(l['n2'])}\t{l['length']:.2f}\t{l['diam']:.0f}\t{l['C']}\t0\t"
-              f"{'CV' if l.get('cv') else ('Closed' if l['closed'] else 'Open')}\t;{l.get('mat')}")
+              f"{pipe_status(l)}\t;{l.get('mat')}")
     w("")
     w("[PUMPS]")
     w(";ID\tNode1\tNode2\tParameters")
