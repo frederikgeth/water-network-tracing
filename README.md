@@ -11,7 +11,7 @@ calibrated to published utility statistics and smell-tested against Australian d
 |---|---|---|---|
 | Townsville (Qld) | [`models/townsville/`](models/townsville/) | built | [details, data, assumptions, limitations](cities/townsville/README.md) |
 | Gold Coast (Qld) | [`models/goldcoast/`](models/goldcoast/) | experimental | [reservoirs inferred; details and limitations](cities/goldcoast/README.md) |
-| Logan (Qld) | [`models/logan/`](models/logan/) | experimental | [zones inferred, reservoir levels assumed; details and limitations](cities/logan/README.md) |
+| Logan (Qld) | [`models/logan/`](models/logan/) | experimental | [zones inferred from the published zone map, reservoir levels from LiDAR; details and limitations](cities/logan/README.md) |
 
 ## Download
 
@@ -73,6 +73,10 @@ scripts/explore/    one-off GIS exploration scripts used while developing the To
 
 Optional builder features, all off by default and set in `[build]`, used by Gold Coast:
 - `gap_bridge_tol`: join pipes broken at valves and fittings.
+- `gap_bridge_trunk = [tol, min_dn]`: also join mutual-nearest dangling ends of mains of the same diameter (>= min_dn)
+  up to `tol` m apart (breaks at reservoir sites and valve chambers).
+- `structure_cluster_separate`: source refs kept as sources of their own instead of being merged into a nearby site
+  (e.g. an elevated tower beside ground tanks that serve another zone).
 - `valve_junction_rule = "zone_minority"`: zone-aware boundary valves (pipes carry a `zone` label).
 - `zone_design_sources`: a source for every unsupplied zone fragment, with `zone_head_rule` setting its level.
 - `prv_setting_from_zone`: PRV settings from the downstream zone head.
@@ -103,6 +107,20 @@ For GIS that has no valve status or pressure zones (zones must be inferred), als
   reservoir-zone map). A zone takes a hinted node only if its root reservoir (a device zone's: through its inlet
   zones) is one of them; leftover nodes join a compatible neighbouring zone first.
 - Boosters left without a zone of their own are closed (reported as `pumps_closed_without_zone`).
+- Consistency options (Logan), all off by default:
+  - `band_lock_supply_paths`: a device's supply path (its inlet back to its zone's supply) is taken into the inlet zone
+    even where another zone reached it first; released nodes on that path never rejoin the device's own zone, and a
+    device whose inlet ends up in another zone is fed from that zone (`device_inlet_zone_changed`).
+  - `band_close_station_hubs`: the manifold pipes that join a replaced pump station's connections may be zone
+    boundaries (otherwise a station could join two zones).
+  - `band_prv_trunk_dn` / `band_prv_trunk_flag`: a PRV zone never takes a node on a trunk main (a pipe of at least
+    this diameter, or one the adapter flags `trunk`), unless the PRV sits on a trunk main itself: the trunk carries
+    its inlet zone's supply past PRVs on branches.
+  - `band_close_idle`: reservoirs left without a zone are closed, and so are PRVs between zoned nodes that have no zone
+    of their own or were never seeded (with the default setting they link two zones or hunt inside one);
+    reported as `sources_and_prvs_closed_without_zone`.
+- `reconnect_directional`: the orphan check follows PRVs, pumps and check valves in their direction only, and reopens
+  the largest closed pipe first.
 - `band_device_settings`: PRV settings and booster heads from the zone each device supplies.
   - Target head = the zone's high customer ground (`band_setting_q`) + `band_setting_pmin`, capped at its lowest
     customer ground + `band_pmax`.

@@ -159,16 +159,17 @@
   "259568": {
    "name": "Springwood Low 1",
    "subtype": "Ground",
-   "centre_offset_m": 20.7,
-   "radius_m": 2.5,
-   "area_m2": 19,
-   "ground_m": 104.11,
-   "eave_m": 105.39,
-   "peak_m": 107.78,
-   "twl_m": 104.89,
-   "depth_m": 0.78,
-   "points_annulus": 79,
-   "building_class_used": true
+   "centre_offset_m": 8.8,
+   "radius_m": 47.9,
+   "area_m2": 7219,
+   "ground_m": 103.16,
+   "eave_m": 105.15,
+   "peak_m": 105.26,
+   "twl_m": 104.65,
+   "depth_m": 1.48,
+   "points_annulus": 20981,
+   "building_class_used": true,
+   "low_profile": true
   },
   "259570": {
    "name": "Springwood High 1",
