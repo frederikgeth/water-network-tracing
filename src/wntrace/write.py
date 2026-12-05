@@ -55,7 +55,7 @@ def write_inp(b, path, prv_open=False):
     w("[STATUS]")
     w(";pumps of pumped treatment plants (not modelled as sources) start closed")
     for l in KL:
-        if l["kind"] == "PUMP" and l.get("closed"):
+        if l["kind"] in ("PUMP", "PRV") and l.get("closed"):
             w(f"{l['id']}\tClosed")
     w("")
     w("[CURVES]")

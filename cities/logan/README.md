@@ -3,8 +3,9 @@
 Approximate model of the Logan City Council (Logan Water) drinking-water network.
 
 > **Status: experimental.** Logan publishes its pipes, valves, reservoirs, pump stations, supply zones and DMAs, but
-> not valve status, reservoir levels, PRV settings or customer meters. Pressure zones are therefore **inferred**,
-> reservoir levels are **assumed**, and customers are **estimated** from cadastral lots and ABS dwelling counts.
+> not valve status, reservoir levels, PRV settings or customer meters. Pressure zones are therefore **inferred**
+> (constrained by the published reservoir-zone map), reservoir levels are **measured** from Queensland LiDAR, and
+> customers are **estimated** from cadastral lots and ABS dwelling counts.
 > See [Known limitations](#known-limitations).
 
 - **Config and assumptions:** [`city.toml`](city.toml)
@@ -24,6 +25,7 @@ wntrace all logan      # fetch (~250 MB) + build (~12 min, zone inference) + che
 | [Cadastral parcels](https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer) (layer 4, Logan City base lots) | State of Queensland | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Customer locations |
 | [ASGS 2021 mesh blocks](https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/MB/MapServer) and [mesh-block counts 2021](https://www.abs.gov.au/census/guide-census-data/mesh-block-counts/2021) | Australian Bureau of Statistics | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Customer class and residential weights |
 | [DEM SRTM 1 Second 2024](https://services.ga.gov.au/gis/rest/services/DEM_SRTM_1Second_2024/MapServer) | Geoscience Australia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Elevations |
+| [Queensland LiDAR point clouds](https://elevation.fsdf.org.au/) (Logan 2023, Redland 2022, Ipswich 2023 LGA surveys, via ELVIS) | State of Queensland | [Public Domain Mark](https://creativecommons.org/publicdomain/mark/1.0/) | Reservoir top water levels ([`tank_heights_lidar.py`](tank_heights_lidar.py)); the point clouds are not redistributed |
 | [Qld water and sewerage service provider KPIs](https://www.data.qld.gov.au/dataset/water-and-sewerage-service-provider-qld-key-performance-indicator-data) (Logan Potable 2024–25) | State of Queensland | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Demand calibration and checks |
 
 The Queensland LiDAR DEM (QldDem) is not used: it is CC BY-NC, which is not compatible with this repository's
@@ -34,12 +36,21 @@ CC BY 4.0 outputs.
 1. **Pipes:** reticulation and trunk mains (`USE_`), including the Seqwater bulk mains that cross Logan
    (`OWNER = "SEQ"`, 826 pipes). Services and raw-water mains are dropped. Diameter, material and construction date
    are almost complete. DI and MS are taken as cement lined (ASSUMPTION).
-2. **Topology:** T-junction repairs and gap bridges (pipes broken at valves), as for Gold Coast. Components
-   without a source are dropped.
-3. **Sources:** the 25 published reservoirs (excluding a 200 L diaphragm tank) as fixed heads at DEM ground + 5 m
-   (ground reservoirs) or + 25 m (elevated reservoirs and towers). **These levels are assumptions.** The Seqwater
-   bulk reservoirs in the layer (Kimberley Park, Karawatha, Mt Cotton, the Southern Regional Water Pipeline
-   balance tanks at Springfield) are included, so the bulk network is supplied too.
+2. **Topology:** T-junction repairs and gap bridges (pipes broken at valves, up to 2 m), as for Gold Coast, plus 13
+   wider breaks (up to 10 m) between dangling ends of mains of the same diameter of DN300 and over
+   (`gap_bridge_trunk`). One of them is Illaweena Reservoir 3's DN600 outlet, broken 4.8 m from the DN600/750 main
+   into Logan; without it the reservoir's mains were a closed tree whose only exit crosses ~100 m ground at the
+   Karawatha site, above the reservoir's 90 m level. Components without a source are dropped.
+3. **Sources:** the 25 published reservoirs (excluding a 200 L diaphragm tank) as fixed heads at their top water level
+   **measured from Queensland LiDAR** ([`tank_heights_lidar.py`](tank_heights_lidar.py),
+   [`tank_heights_lidar.json`](../../models/logan/tank_heights_lidar.json)): wall top − 0.5 m for ground tanks,
+   roof top − 1 m for elevated tanks. Springwood Low 1 (35 ML) is partly buried: its flat roof (105.15 m, radius
+   47.9 m, so 4.85 m of water for 35 ML) stands less than 2.5 m above the uphill ground, and the script takes the
+   largest building-class structure there (TWL 104.65 m). Springwood Elevated was not measured cleanly and stays at
+   ground + 25 m (ASSUMPTION). Tanks within 150 m are one site at its highest level (Greenbank's ground tanks fill
+   its elevated tank), except Springwood Elevated, which keeps its own source: it serves the published "Springwood
+   HL and Elevated" zone while the Springwood High tanks serve "Springwood HL". The Seqwater bulk reservoirs in the
+   layer (Kimberley Park, Karawatha, Mt Cotton, the Southern Regional Water Pipeline balance tanks) are included.
 4. **Devices:** 159 PRVs from `Pressure Control` valves of type `Pressure Relief` or `Control` (read as pressure
    reducing, ASSUMPTION) and 37 pump stations from Water Facilities.
 5. **Pressure zones (inferred):** the `wntrace` pressure-band zone inference used for the private Springfield model
@@ -48,6 +59,15 @@ CC BY 4.0 outputs.
    `Zone Boundary` valves where possible (`band_anchor_valves`); PRV settings and booster heads come from the zone
    each device supplies. Devices that point out of an unsupplied pocket are reversed, and PRVs on dead stubs become
    pipes.
+   - **Published zone map:** each pipe's DMA gives its published reservoir zone, mapped to the reservoirs it is
+     named after (`[build.reservoir_zone_supplies]`); a reservoir zone may take a pipe only if its reservoir is
+     one of them (`band_supply_hints`). Illaweena maps to Illaweena Reservoir 3 only: Seqwater's Karawatha bulk
+     reservoir beside it (111 m) fills it but, as a direct supply, out-competed Illaweena's 90 m level.
+   - **Consistency** (see the main README): device supply paths stay in their inlet zone
+     (`band_lock_supply_paths`); pump-station manifold pipes may be zone boundaries (`band_close_station_hubs`);
+     PRV zones do not take trunk mains larger than the PRV's own main (`band_prv_trunk_dn = 300`: Logan's PRVs are
+     DN80–250 bar six); reservoirs and PRVs left without a zone of their own are closed (`band_close_idle`); the
+     orphan check follows device directions and reopens the largest closed pipe (`reconnect_directional`).
 6. **Customers:** Queensland cadastral base lots, each placed in its ABS 2021 mesh block. Lots in residential and
    primary-production mesh blocks are residential, weighted by the mesh block's 2021 dwellings over its lots (weight 1
    where it had no dwellings in 2021, mostly newer estates). Lots in commercial, industrial, education, hospital and

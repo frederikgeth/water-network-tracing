@@ -19,6 +19,8 @@ structure_link_max = 100.0        # m, max distance from reservoir point to the 
 structure_cluster = 150.0         # m, reservoir points closer than this are one site, at the site's highest level: ground
                                   # tanks that fill an elevated tank by pump (Greenbank, Springwood) supply at its level
                                   # (10 m, one source per tank, left the elevated zones unsupplied: 54% below 22 m at peak)
+structure_cluster_separate = ["259551"]  # Springwood Elevated tower: its own source (published zone "Springwood HL
+                                  # and Elevated"), not merged into the Springwood High tanks' site level
 sources_outflow_only = true       # connect reservoirs through a check valve (no inflow/filling)
 orient_prvs_by_flow = false       # band zones fix PRV orientation (inlet zone -> PRV zone)
 prv_stub_max_nodes = 5            # PRVs bordering a dead pocket (<= 5 nodes, no source, no other device) become pipes
@@ -32,12 +34,13 @@ zone_pmax = 80.0
 zone_pmin = 22.0
 raw_inflow_dz = 20.0
 clearwater_dz = 15.0
-reservoir_level = 5.0             # m above DEM ground: assumed top water level of ground reservoirs (ASSUMPTION; 10 m gave
-                                  # 40% of peak-hour demand below 22 m vs 13% with 5 m, as zones redraw)
-elevated_level = 25.0             # m above DEM ground: assumed operating level of elevated reservoirs/towers (ASSUMPTION)
-use_lidar_levels = false          # true: reservoir heads from models/logan/tank_heights_lidar.json (Queensland LiDAR,
-                                  # public domain; cities/logan/tank_heights_lidar.py). Off: with measured levels the
-                                  # inferred zones redraw and peak-hour pressures get much worse (see README)
+reservoir_level = 5.0             # m above DEM ground: assumed top water level of ground reservoirs (ASSUMPTION), used only
+                                  # with use_lidar_levels = false
+elevated_level = 25.0             # m above ground: assumed operating level of elevated reservoirs/towers (ASSUMPTION), used
+                                  # where LiDAR did not measure the tower (Springwood Elevated)
+use_lidar_levels = true           # reservoir heads from models/logan/tank_heights_lidar.json (Queensland LiDAR, public
+                                  # domain; cities/logan/tank_heights_lidar.py); reservoir_level/elevated_level only
+                                  # where a tank was not measured
 lidar_min_radius = 4.0            # m, smaller footprints are not taken as a ground tank (structure misidentified)
 lidar_min_depth = 2.0             # m
 lidar_elevated_min_height = 10.0  # m, elevated tank roof must stand this far above ground
@@ -59,6 +62,9 @@ unknown_age = 40
 min_length = 0.1                  # m
 keep_only_sourced_components = true
 gap_bridge_tol = 2.0              # m, join facing dangling ends this close (pipes broken at valves/fittings)
+gap_bridge_trunk = [10.0, 300]    # also join mutual-nearest dangling ends of mains >= DN300 of the same diameter up to 10 m
+                                  # apart (13 joins; one is Illaweena Reservoir 3's DN600 outlet, broken 4.8 m from the
+                                  # DN600/750 main into Logan: without it the reservoir was cut off from its zone)
 valve_junction_rule = "zone_minority"  # boundary valve at a junction: close the pipes of the smaller zone group
 zone_design_sources = false       # (zones are inferred instead)
 zone_source_min_km = 2.0
@@ -88,9 +94,15 @@ pump_min_head = 10.0              # m
 pump_zone_peak_factor = 4.0       # booster duty flow = this x base demand of its zone (ASSUMPTION, as Springfield)
 band_relax_reservoirs = true
 band_relax_reach = 2000.0         # m
-band_supply_hints = false         # true: a pipe's published reservoir zone (its DMA's) limits which reservoir may supply it;
-                                  # off: peak-hour demand below 22 m rose to 41% (48.8% with LiDAR levels) because pump-
-                                  # fed zones such as Illaweena are not grown from their pumps (see README)
+band_supply_hints = true          # a pipe's published reservoir zone (its DMA's) limits which reservoir may supply it
+band_lock_supply_paths = true     # a device's supply path stays in its inlet zone even where another zone reached it first
+band_close_station_hubs = true    # pump-station manifold pipes may be zone boundaries (a station draws from one zone)
+band_prv_trunk_dn = 300           # a PRV zone never takes a node whose mains are all >= DN300 and larger than the PRV's own
+                                  # main (Logan's PRVs are DN80-250 bar six: they sit on reticulation, off trunk mains)
+band_close_idle = true            # reservoirs left without a zone are closed, and so are PRVs between zoned nodes without a
+                                  # zone of their own (or never seeded): with the 40 m default setting they linked two zones
+                                  # or hunted inside one (EPANET left a step unbalanced)
+reconnect_directional = true      # orphan check follows PRVs/pumps/check valves one way; reopens the largest closed pipe
 # Logan specific (adapter)
 pipe_uses = ["Reticulation", "Trunk"]   # USE_ values modelled (services and raw water dropped)
 drop_owners = []                  # Seqwater bulk mains (OWNER "SEQ") kept: zone inference separates the bulk network
@@ -111,12 +123,13 @@ res_mb_categories = ["Residential", "Primary Production"]
 [build.reservoir_zone_supplies]   # published reservoir-zone name -> reservoir asset ids (Water_Reservoir.Asset_ID)
 "Greenbank" = ["259546", "259563", "259572"]
 "Springwood LL" = ["259568"]
-"Springwood HL" = ["259570", "259571", "259551"]
-"Elevated" = ["259551", "259570", "259571"]     # in "Springwood HL and Elevated" (Springwood Elevated)
-"HL" = ["259570", "259571", "259551"]           # in "Springwood LL and HL"
+"Springwood HL" = ["259570", "259571"]         # Springwood High 1 and 2
+"Elevated" = ["259551"]                         # in "Springwood HL and Elevated": the Springwood Elevated tower
+"HL" = ["259570", "259571"]                     # in "Springwood LL and HL"
 "Kimberley Park" = ["259548", "259567"]
 "Kimberley Park Elevated" = ["259548", "259567"]
-"Illaweena" = ["259566", "259550"]              # Illaweena reservoir 3 and Seqwater Karawatha beside it (ASSUMPTION)
+"Illaweena" = ["259566"]                        # Illaweena Reservoir 3 (Seqwater's Karawatha bulk reservoir beside it fills
+                                                # it; as a direct supply its 111 m level out-competed Illaweena's 90 m)
 "Mt Warren" = ["259580"]
 "Wuraga Elevated" = ["259557"]
 "Round Mountain" = ["259586"]
@@ -162,9 +175,9 @@ nonresidential = [0.35, 0.3, 0.3, 0.3, 0.35, 0.5, 0.9, 1.4, 1.7, 1.75, 1.75, 1.7
 name = "Logan water network model (approximate)"
 license = "https://creativecommons.org/licenses/by/4.0/"
 attribution = "Logan water network model (water-network-tracing), CC BY 4.0. Contains data (c) Logan City Council (CC BY 3.0 AU); (c) State of Queensland (CC BY 4.0); (c) Australian Bureau of Statistics (CC BY 4.0); (c) Commonwealth of Australia (Geoscience Australia) 2024 (CC BY 4.0). Modified from the originals. Not endorsed by any of these organisations."
-note = "Adapted material; not the operational network. Reservoir levels, customers and demands are estimated. See ATTRIBUTION.md and cities/logan/README.md."
+note = "Adapted material; not the operational network. Pressure zones, customers and demands are estimated; reservoir levels measured from LiDAR. See ATTRIBUTION.md and cities/logan/README.md."
 title_lines = [
-  "Logan water distribution - approximate model traced from public GIS (not the operational network); reservoir levels assumed",
+  "Logan water distribution - approximate model traced from public GIS (not the operational network); zones inferred, reservoir levels from LiDAR",
   "Licence: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ - see ATTRIBUTION.md. Contains data (c) Logan City Council (CC BY 3.0 AU);",
   "(c) State of Queensland (CC BY 4.0); (c) ABS (CC BY 4.0); (c) Commonwealth of Australia (Geoscience Australia) 2024. Modified; not endorsed.",
 ]

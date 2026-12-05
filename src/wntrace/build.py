@@ -279,6 +279,29 @@ class Builder:
                               dflag=None, mat="BRIDGE", year=None, asset=None, gid=None,
                               C=min(p["C"], q["C"]), closed=False, zone=p.get("zone"), bridge=True))
         self.report["gap_bridges"] = n
+        if C.get("gap_bridge_trunk"):  # wider gaps between dangling ends of trunk mains of the same diameter
+            tol_t, dmin = C["gap_bridge_trunk"]
+            big = [e for e in dang if e not in used and pipes[e // 2]["diam"] >= dmin]
+
+            def near_t(e):
+                c = [(math.dist(E[e], E[e2]), e2) for e2 in big if e2 // 2 != e // 2 and e2 not in used
+                     and pipes[e2 // 2]["diam"] == pipes[e // 2]["diam"] and math.dist(E[e], E[e2]) <= tol_t]
+                return min(c) if c else None
+            nt = []
+            for e in big:
+                if e in used:
+                    continue
+                b = near_t(e)
+                if not b or near_t(b[1])[1] != e:
+                    continue
+                used |= {e, b[1]}
+                p, q = pipes[e // 2], pipes[b[1] // 2]
+                n += 1
+                pipes.append(dict(id=f"B{n}", coords=[E[e], E[b[1]]], diam=p["diam"], dflag=None, mat="BRIDGE",
+                                  year=None, asset=None, gid=None, C=min(p["C"], q["C"]), closed=False,
+                                  zone=p.get("zone"), bridge=True))
+                nt.append([p["id"], q["id"], p["diam"], round(b[0], 1)])
+            self.report["gap_bridges_trunk"] = nt
 
     # 3. point devices (pumps, PRVs) located on the pipe network (split where needed)
     def locate_devices(self):
@@ -384,7 +407,10 @@ class Builder:
         src_items = [(s[0], (s[2][0], s[2][1], s[2][2], s[0]) + ((s[3],) if len(s) > 3 else ()), s[1])
                      for s in self.inp.sources]
         wtp_sites = cluster_points([(xy, pl) for xy, pl, k in src_items if k == "WTP"], C["structure_cluster"])
-        res_sites = cluster_points([(xy, pl) for xy, pl, k in src_items if k != "WTP"], C["structure_cluster"])
+        sep = {str(r) for r in C.get("structure_cluster_separate", [])}  # refs that stay sources of their own
+        res_sites = cluster_points([(xy, pl) for xy, pl, k in src_items if k != "WTP" and str(pl[1]) not in sep],
+                                   C["structure_cluster"])
+        res_sites += [(xy, [pl]) for xy, pl, k in src_items if k != "WTP" and str(pl[1]) in sep]
         report["reservoir_tank_points"] = sum(1 for x in src_items if x[2] != "WTP")
         report["reservoir_sites_after_clustering"] = len(res_sites)
         report["treatment_plants"] = len(wtp_sites)
@@ -548,7 +574,7 @@ class Builder:
                 dmax = max([links[lj]["diam"] for lj in adj[n] if links[lj]["kind"] == "PIPE"] or [150])
                 links.append(dict(id=f"PS{tag}_{dv['src'][0][1]}_{k}"[:31], kind="PIPE", n1=hub, n2=n, diam=dmax,
                                   C=130.0, length=1.0, coords=[nodes[hub]["xy"], nodes[n]["xy"]], closed=False,
-                                  mat="ASSUMED", synthetic=True))
+                                  mat="ASSUMED", synthetic=True, station_hub=True))
             return hub
         suc, hub = join(sucs, "S"), join(dels, "D")
         pid = f"PU_{re.sub(r'[^A-Za-z0-9]', '', str(dv['src'][0][1] or '')) or len(links)}"[:31]
@@ -683,6 +709,13 @@ class Builder:
             pr = H - nodes[n]["elev"]
             return max(0.0, pcomf - pr, pr - pmax)
 
+        tdn = C.get("band_prv_trunk_dn")  # a PRV zone never takes a trunk-main node (all pipes >= tdn) whose mains are
+        trunk = {}                        # larger than the PRV's own: the trunk carries its inlet zone's supply past it
+        for n in range(len(nodes)):
+            ds = [links[lj]["diam"] for lj in adj[n] if links[lj]["kind"] == "PIPE"]
+            if tdn and ds and min(ds) >= tdn:
+                trunk[n] = min(ds)
+
         def grow(seeds, devices=False, relaxed=False):
             """Multi-source Dijkstra over open pipes; seeds = [(zone, node)].
 
@@ -698,6 +731,8 @@ class Builder:
                 d, z, n, p, gap = heapq.heappop(pq)
                 inlet = zinfo[z].get("inlet_zone")
                 if (z, n) in seen or n in got or n in zinfo[z].get("forbid", ()) or (n in locked and firm.get(n) != z):
+                    continue
+                if p is not None and trunk.get(n, 0) > zinfo[z].get("_diam", 1e9):
                     continue
                 if n in firm and firm[n] != z and not (relaxed and (firm[n] == inlet or zinfo[z]["kind"] == "RES")):
                     continue
@@ -774,6 +809,7 @@ class Builder:
         got, allpv = grow([(i, n) for i, n in enumerate(act)])
         settle(got, allpv, paths_firm=False)
         seeded = set()
+        lock_paths = C.get("band_lock_supply_paths", False)  # device supply paths also through other zones' nodes
         for _ in range(20):
             new = []
             for lj, l in enumerate(links):
@@ -785,16 +821,18 @@ class Builder:
                     zi = next((k["zone"] for k in zinfo if k["supply"] == pin), zi)
                 if zi is None:
                     continue
-                m = l["n1"]  # the device's supply path (inlet back to its zone's supply) stays in the inlet zone
-                while m is not None and firm.get(m) in (None, zi):
+                m, path = l["n1"], set()  # the device's supply path (inlet back to its zone's supply) stays in
+                while m is not None and (firm.get(m) in (None, zi) or (lock_paths and m not in locked)):  # the inlet zone
                     firm[m] = zi
                     locked.add(m)
+                    path.add(m)
                     m = allpv.get((zi, m))
                 H = zhead[zi] + l["curve"][1] if l["kind"] == "PUMP" else \
                     min(zhead[zi], nodes[l["n2"]]["elev"] + C["prv_setting"])
                 z = len(zinfo)
                 zinfo.append(dict(zone=z, supply=l["id"], kind=l["kind"], head=round(H, 2), inlet_zone=zi,
-                                  forbid={l["n1"]}, _refs=zinfo[zi]["_refs"]))
+                                  forbid={l["n1"]}, _refs=zinfo[zi]["_refs"], _path=path if lock_paths else set(),
+                                  _inlet=l["n1"], **({"_diam": l["diam"]} if l["kind"] == "PRV" else {})))
                 zhead[z] = H
                 zinfo[-1]["seed"] = l["n2"]
                 new.append((z, l["n2"]))
@@ -885,13 +923,21 @@ class Builder:
                     if passable(lj):
                         l = links[lj]
                         m = l["n2"] if l["n1"] == n else l["n1"]
-                        if m not in owner and (not strict or allowed(m, owner[n])):
-                            owner[m] = owner[n]
+                        if m not in owner and (not strict or allowed(m, owner[n])) and m not in zinfo[owner[n]].get("_path", ()):
+                            owner[m] = owner[n]  # (a device zone never takes back its own supply path)
                             unserved += 1
                             frontier.append(m)
+        rezoned = []
+        for zi in zinfo:  # a device whose inlet now lies in another zone is fed from that zone
+            if zi["kind"] != "RES" and lock_paths:
+                o = owner.get(zi["_inlet"])
+                if o is not None and o != zi["zone"] and o != zi["inlet_zone"]:
+                    zi["inlet_zone"] = o
+                    rezoned.append(zi["supply"])
         closed = 0
+        hubs = C.get("band_close_station_hubs", False)  # station manifold pipes may separate zones too
         for l in links:
-            if l["kind"] == "PIPE" and not l.get("synthetic") and not l.get("closed"):
+            if l["kind"] == "PIPE" and (not l.get("synthetic") or (hubs and l.get("station_hub"))) and not l.get("closed"):
                 a_, b_ = owner.get(l["n1"]), owner.get(l["n2"])
                 if a_ is not None and b_ is not None and a_ != b_:
                     l["closed"] = True
@@ -907,11 +953,31 @@ class Builder:
             zi.pop("forbid", None)
             zi.pop("seed", None)
             zi.pop("_refs", None)
+            zi.pop("_path", None)
+            zi.pop("_inlet", None)
+            zi.pop("_diam", None)
             if zi["kind"] == "PUMP" and zi["nodes"] == 0:  # a booster without a zone of its own would only circulate
                 for l in links:
                     if l["id"] == zi["supply"]:
                         l["closed"] = True
                         idle.append(l["id"])
+            if zi["kind"] == "PRV" and zi["nodes"] == 0 and C.get("band_close_idle"):  # a PRV without a zone of its
+                for l in links:  # own between zoned nodes: it would link two zones or hunt inside one (no setting)
+                    if l["id"] == zi["supply"] and owner.get(l["n1"]) is not None and owner.get(l["n2"]) is not None:
+                        l["closed"] = True
+                        idle.append(l["id"])
+            if zi["kind"] == "RES" and zi["nodes"] == 0 and C.get("band_close_idle"):  # a reservoir without
+                for l in links:  # a zone of its own would only raise the head of the zone its outlet joins
+                    if l["kind"] == "PIPE" and l.get("synthetic") and zi["supply"] in (nodes[l["n1"]]["id"], nodes[l["n2"]]["id"]):
+                        l.update(closed=True, cv=False)  # (the writer writes any check-valve pipe as CV, i.e. open)
+                        idle.append(zi["supply"])
+        if C.get("band_close_idle"):  # PRVs never seeded (no inlet zone when zones grew) between zoned nodes (one
+            have = {zi["supply"] for zi in zinfo}  # next to an unzoned pocket may yet feed it: flip_devices_into_...)
+            for l in links:
+                if l["kind"] == "PRV" and l["id"] not in have and not l.get("closed") \
+                        and owner.get(l["n1"]) is not None and owner.get(l["n2"]) is not None:
+                    l["closed"] = True
+                    idle.append(l["id"])
         self.node_band_zone = owner
         for n, z in owner.items():
             nodes[n]["band_zone"] = zinfo[z]["supply"]
@@ -919,7 +985,10 @@ class Builder:
                                          nodes_restored_for_connectivity=restored,
                                          nodes_released_to_neighbour_zone=len(released),
                                          nodes_taken_by_reservoir_relaxed_pass=relaxed_res,
-                                         pumps_closed_without_zone=idle,
+                                         pumps_closed_without_zone=[i for i in idle if i.startswith("PU")],
+                                         **({"device_inlet_zone_changed": rezoned} if lock_paths else {}),
+                                         **({"sources_and_prvs_closed_without_zone": [i for i in idle if not
+                                             i.startswith("PU")]} if C.get("band_close_idle") else {}),
                                          **({"hinted_nodes": len(hint), "hinted_nodes_in_other_zone_after_growth":
                                              hinted_wrong} if hint else {}),
                                          **({"valve_anchoring": anchor} if anchor else {}))
@@ -1275,11 +1344,13 @@ class Builder:
             reach = set()
             stack = [n for n in self.sources if not nodes[n]["inactive"]]
             reach.update(stack)
+            directed = self.C.get("reconnect_directional", False)  # devices and check valves pass one way only, and
+                                                                    # the largest closed pipe is reopened first
             while stack:
                 n = stack.pop()
                 for lj in adj_[n]:
                     l = links[lj]
-                    if l.get("closed"):
+                    if l.get("closed") or (directed and (l["kind"] != "PIPE" or l.get("cv")) and l["n1"] != n):
                         continue
                     m = l["n2"] if l["n1"] == n else l["n1"]
                     if m not in reach:
@@ -1290,7 +1361,7 @@ class Builder:
                     and ((l["n1"] in reach) != (l["n2"] in reach))]
             if not cand:
                 break
-            lj = cand[0]
+            lj = max(cand, key=lambda x: links[x]["diam"]) if directed else cand[0]
             links[lj]["closed"] = False
             reopened.append(links[lj]["id"])
         return reopened
