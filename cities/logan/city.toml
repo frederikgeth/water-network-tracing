@@ -97,8 +97,9 @@ band_relax_reach = 2000.0         # m
 band_supply_hints = true          # a pipe's published reservoir zone (its DMA's) limits which reservoir may supply it
 band_lock_supply_paths = true     # a device's supply path stays in its inlet zone even where another zone reached it first
 band_close_station_hubs = true    # pump-station manifold pipes may be zone boundaries (a station draws from one zone)
-band_prv_trunk_dn = 300           # a PRV zone never takes a node whose mains are all >= DN300 and larger than the PRV's own
-                                  # main (Logan's PRVs are DN80-250 bar six: they sit on reticulation, off trunk mains)
+band_prv_trunk_flag = true        # a PRV zone never takes a node on a published trunk main (USE_ "Trunk"), unless the PRV
+                                  # sits on a trunk main itself: Logan's PRVs are DN80-250 bar six and sit on branches, so the
+                                  # trunk carries the upstream zone's supply past them (else they cut it off downstream)
 band_close_idle = true            # reservoirs left without a zone are closed, and so are PRVs between zoned nodes without a
                                   # zone of their own (or never seeded): with the 40 m default setting they linked two zones
                                   # or hunted inside one (EPANET left a step unbalanced)

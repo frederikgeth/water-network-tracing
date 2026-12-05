@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- Logan: pressure checks. The inferred zones now follow Logan's published reservoir-zone map and the reservoirs sit
+  at their LiDAR-measured levels. Avg-day peak hour below 22 m 14.3% -> 0.5%, design peak day 32.0% -> 3.6%,
+  near-static above 80 m 40.6% -> 24.9% (still FAIL; see cities/logan/README.md); 17 of 18 checks pass. 95% of
+  customer demand is now fed from a reservoir its published zone is named after (46% before). What changed and why:
+  - a synthetic pump-station manifold pipe joined Springwood LL and Mt Warren: the oversized inferred Mt Warren zone
+    (39% of demand vs 15% published) was in fact fed from Springwood LL (`band_close_station_hubs`);
+  - PRVs whose supply path crossed other zones lost their inlet and fed nothing (zones fed through a reopened DN100);
+    supply paths are now kept (`band_lock_supply_paths`), and the orphan check follows device direction
+    (`reconnect_directional`);
+  - PRVs without a zone kept the 40 m default setting between zones or hunted inside one (`band_close_idle`); closed
+    PRVs were not written to the .inp at all (writer fix);
+  - Illaweena Reservoir 3's DN600 outlet is broken 4.8 m from its main into Logan (`gap_bridge_trunk`), and the
+    Illaweena zone maps to it alone, not to Seqwater's Karawatha bulk reservoir beside it;
+  - Springwood Low 1 (35 ML) is partly buried: the LiDAR script now finds low-profile tanks (TWL 104.65 m; the
+    fallback was 112.9 m); Springwood Elevated keeps its own source; Springwood HL maps to the High tanks;
+  - PRV zones no longer take nodes on published trunk mains (`band_prv_trunk_flag`), which cut the Springwood LL
+    feeders and left the zone's far end on DN150s;
+  - `use_lidar_levels` and `band_supply_hints` are on.
+  Townsville and Gold Coast rebuild byte-identical.
 - `band_supply_hints`: published zone maps can limit which reservoir supplies a pipe in the band-zone inference.
   Tried for Logan (reservoir zone of each DMA mapped to reservoirs) and left off there: pump-fed zones are not yet
   grown from their pumps, so peak-hour pressures got worse.

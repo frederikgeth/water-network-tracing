@@ -85,36 +85,39 @@ CC BY 4.0 outputs.
 | Connected non-residential properties | 5,875 | 7,169 lots in non-residential mesh blocks | QG 1.14 |
 | Water sourced | 26,900 ML/yr = 853 L/s | 867 L/s average day | QG 1.12 |
 | Population served | 375,285 | — | QG 1.24 |
+| Reservoir zones | 22 published zone labels on DMAs | 95% of customer demand fed (directly or through PRVs and boosters) from a reservoir its published zone is named after (46% before the zone map was used) | Logan reservoir-zone layer |
 
 Current results are in [`models/logan/sanity_report.md`](../../models/logan/sanity_report.md).
 
 ## Known limitations
 
-- **Pressures fail some smell tests** (see the sanity report):
-  - 14.3% of customer demand is below 22 m at the average-day peak hour (WNTR and EPANET agree), and 32% on a design
-    peak day (generic factor 1.875). The shortfalls sit mainly in the inferred Springwood Low and Wuraga Rd tower
-    zones;
-  - 41% of demand sees more than 80 m at near-static conditions (19% at 03:00 on an average day).
+- **High static pressure (the one failing smell test):** 24.9% of customer demand sees more than 80 m at near-static
+  conditions (24.5% at 03:00 on an average day). It sits where the ground lies more than 80 m below a zone's measured
+  reservoir level and no published PRV is close enough to give it a zone of its own: low-lying parts of the
+  Springwood LL zone (ground under ~25 m, about 9.6% of demand), Mt Warren (under ~16 m, 4.8%), Springwood HL (3.1%),
+  Greenbank (3.0%) and Kimberley Park (1.4%). Logan publishes PRV locations but not the extent of the zones they
+  feed, their settings, or which pipes are closed around them; the inference gives a PRV only the out-of-band nodes it
+  reaches across reticulation. Keeping PRV zones off trunk mains (needed to keep the feeders open: without it peak-day
+  demand below 22 m was 6.3% and fire flow 14/20) adds about 3 points. In an earlier configuration, letting PRV zones cross 1 km of
+  the parent zone instead of 300 m (`band_device_reach`) lowered it to 19.5% but pushed peak-hour shortfalls from 3%
+  to 5.5%, so it stays at 300 m.
 
-  Structure, demand, velocities, headloss and fire flow (16 of 20 hydrants) pass. EPANET balances at all 25 steps;
-  boosters with generic curves close at some steps.
+  Everything else passes: peak hour 0.5% of demand below 22 m (WNTR and EPANET agree), design peak day 3.6% (generic
+  factor 1.875), median peak-hour pressure 66 m, velocities and headloss, fire flow 16 of 20 hydrants, and EPANET
+  balances at all 25 steps (boosters with generic curves close at some steps).
 
-- **Reservoir levels are assumed** (ground + 5 m on the 30 m SRTM DEM). They were also **measured** and tried:
-  - [`tank_heights_lidar.py`](tank_heights_lidar.py) finds each tank in Queensland LiDAR point clouds (Logan 2023,
-    Redland 2022 and Ipswich 2023 surveys via ELVIS, public domain) and takes TWL = wall top − 0.5 m. Results are in
-    [`models/logan/tank_heights_lidar.json`](../../models/logan/tank_heights_lidar.json): 21 ground tanks measured
-    (depth 3.4–15.6 m, median 8.8 m); the Southern Regional Water Pipeline balance tanks agree within 0.3 m with an
-    independent footprint-based measurement; Springwood Low 1 and Springwood Elevated were not found cleanly.
-  - With the measured levels (`use_lidar_levels = true`), on either the SRTM DEM or Geoscience Australia's 5 m LiDAR
-    DEM (`dem_lidar5m.tif`, CC BY 4.0; within about 1 m of the point-cloud ground), the inferred zones redraw: the
-    Mt Warren Park zone grows to about 35,000 nodes and 52–54% of peak-hour demand falls below 22 m (13–14% with the
-    assumed levels). Ground + 10 m gave 40%.
-  - So the zone inference, not the reservoir levels, limits this model. Logan's published reservoir zone of each DMA
-    was then mapped to its reservoirs (`[build.reservoir_zone_supplies]`) and used to constrain the inference
-    (`band_supply_hints`). That made peak hour worse: 41% of demand below 22 m with the assumed levels, 48.8% with the
-    measured levels and the LiDAR DEM. Several published zones are pump-fed (Illaweena reservoir sits beside a DN900
-    pump station on a DN1200 main and is filled from Seqwater's Karawatha reservoir); the inference does not yet grow a
-    hinted zone from its pump, and pump duty heads are not published. Both options stay off.
+- **Reservoir levels are measured, with caveats:** 22 ground tanks from LiDAR wall tops (TWL = wall top − 0.5 m,
+  freeboard assumed); the Southern Regional Water Pipeline balance tanks agree within 0.3 m with an independent
+  footprint-based measurement. Elevated tanks use roof top − 1 m (ASSUMPTION); Springwood Elevated was not found
+  cleanly and stays at ground + 25 m. The model holds every reservoir at that level (no drawdown); reservoirs are
+  fixed heads that cannot take inflow, so filling pumps and bulk transfers are not modelled.
+- **How the pressure checks were fixed** (from 14.3% / 32.0% / 40.6% of demand below 22 m at peak hour / below 22 m on
+  a peak day / above 80 m static): the earlier conclusion that pump-fed zones were the problem did not hold up. The
+  inferred zones (46% agreement with the published map) leaned on hidden links: a pump-station manifold pipe joined
+  Springwood LL to an oversized Mt Warren zone, several PRV zones had lost their inlet and fed nothing, and zoneless
+  PRVs linked zones at their default setting. With those fixed, the published zone map (`band_supply_hints`) and the
+  measured levels (`use_lidar_levels`) work together; the Illaweena outlet gap, the partly buried Springwood Low tank
+  and the trunk-main rule did the rest. Both options are on.
 - **Zones are inferred**, not published as valve status. Logan's 12 supply zones and reservoir-zone polygons were
   tried as closure rules first: closing every `Zone Boundary` valve cut DMAs off from supply, and closing only where
   the zone label changes left the zones joined (93% of demand above 80 m at near-static conditions).

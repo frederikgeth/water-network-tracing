@@ -11,7 +11,7 @@ calibrated to published utility statistics and smell-tested against Australian d
 |---|---|---|---|
 | Townsville (Qld) | [`models/townsville/`](models/townsville/) | built | [details, data, assumptions, limitations](cities/townsville/README.md) |
 | Gold Coast (Qld) | [`models/goldcoast/`](models/goldcoast/) | experimental | [reservoirs inferred; details and limitations](cities/goldcoast/README.md) |
-| Logan (Qld) | [`models/logan/`](models/logan/) | experimental | [zones inferred, reservoir levels assumed; details and limitations](cities/logan/README.md) |
+| Logan (Qld) | [`models/logan/`](models/logan/) | experimental | [zones inferred from the published zone map, reservoir levels from LiDAR; details and limitations](cities/logan/README.md) |
 
 ## Download
 
@@ -113,8 +113,9 @@ For GIS that has no valve status or pressure zones (zones must be inferred), als
     device whose inlet ends up in another zone is fed from that zone (`device_inlet_zone_changed`).
   - `band_close_station_hubs`: the manifold pipes that join a replaced pump station's connections may be zone
     boundaries (otherwise a station could join two zones).
-  - `band_prv_trunk_dn`: a PRV zone never takes a node whose mains are all at least this diameter and larger than the
-    PRV's own main (a trunk main carries the inlet zone's supply past the PRV).
+  - `band_prv_trunk_dn` / `band_prv_trunk_flag`: a PRV zone never takes a node on a trunk main (a pipe of at least
+    this diameter, or one the adapter flags `trunk`), unless the PRV sits on a trunk main itself: the trunk carries
+    its inlet zone's supply past PRVs on branches.
   - `band_close_idle`: reservoirs left without a zone are closed, and so are PRVs between zoned nodes that have no zone
     of their own or were never seeded (with the default setting they link two zones or hunt inside one);
     reported as `sources_and_prvs_closed_without_zone`.

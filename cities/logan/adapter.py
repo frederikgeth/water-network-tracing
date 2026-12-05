@@ -284,6 +284,7 @@ def load(city):
                               dflag=None if d and d > 0 else "unknown", mat=MATERIAL.get(m, m),
                               year=_year(p.get("CONSTRUCTIONDATE")), asset=p.get("Asset_ID"), gid=None,
                               zone=zone_label(p, c[len(c) // 2]) if zone_label else p.get("WS_Zone"),
+                              trunk=p.get("USE_") == "Trunk",
                               supply_hint=hinter(p, c[len(c) // 2]) if hinter else None))
 
     dem = DEM(city.dem_path, city.epsg, city.dem_epsg)

@@ -12,176 +12,176 @@
     "Greenbank Reservoir",
     "elevated",
     78.5,
-    103.48,
-    "DEM ground + assumed level"
+    113.98,
+    "LiDAR elevated roof top - allowance"
    ],
    "259548": [
     "Seqwater - Kimberley Park Ground Reservoir",
     "ground",
     130.7,
-    135.66,
-    "DEM ground + assumed level"
+    140.06,
+    "LiDAR wall top - freeboard"
    ],
    "259550": [
     "Seqwater - Karawatha Reservoir",
     "ground",
     100.4,
-    105.36,
-    "DEM ground + assumed level"
+    110.92,
+    "LiDAR wall top - freeboard"
    ],
    "259551": [
     "Springwood Elevated",
     "elevated",
     119.0,
-    144.03,
-    "DEM ground + assumed level"
+    145.01,
+    "LiDAR ground + assumed elevated level"
    ],
    "259557": [
     "Wuraga Rd Tower",
     "elevated",
     85.5,
-    110.46,
-    "DEM ground + assumed level"
+    106.05,
+    "LiDAR elevated roof top - allowance"
    ],
    "259559": [
     "Seqwater - SWRP Springfield Balance Tanks and Pigging Pit  Facility",
     "ground",
     137.2,
-    142.22,
-    "DEM ground + assumed level"
+    148.03,
+    "LiDAR wall top - freeboard"
    ],
    "259560": [
     "Seqwater - SWRP Springfield Balance Tanks and Pigging Pit  Facility",
     "ground",
     139.3,
-    144.31,
-    "DEM ground + assumed level"
+    147.75,
+    "LiDAR wall top - freeboard"
    ],
    "259561": [
     "Seqwater - Mount Cotton Reservoir",
     "ground",
     70.8,
-    75.83,
-    "DEM ground + assumed level"
+    88.35,
+    "LiDAR wall top - freeboard"
    ],
    "259563": [
     "Greenbank Reservoir 1",
     "ground",
     68.5,
-    73.46,
-    "DEM ground + assumed level"
+    74.45,
+    "LiDAR wall top - freeboard"
    ],
    "259566": [
     "Illaweena Reservoir 3",
     "ground",
     80.1,
-    85.06,
-    "DEM ground + assumed level"
+    90.24,
+    "LiDAR wall top - freeboard"
    ],
    "259567": [
     "Seqwater - Kimberley Park, Break of Head Reservoir",
     "ground",
     128.8,
-    133.79,
-    "DEM ground + assumed level"
+    140.91,
+    "LiDAR wall top - freeboard"
    ],
    "259568": [
     "Springwood Low 1",
     "ground",
     100.4,
-    105.45,
-    "DEM ground + assumed level"
+    104.65,
+    "LiDAR wall top - freeboard"
    ],
    "259570": [
     "Springwood High 1",
     "ground",
     120.7,
-    125.69,
-    "DEM ground + assumed level"
+    126.75,
+    "LiDAR wall top - freeboard"
    ],
    "259571": [
     "Springwood High 2",
     "ground",
     119.5,
-    124.53,
-    "DEM ground + assumed level"
+    130.45,
+    "LiDAR wall top - freeboard"
    ],
    "259572": [
     "Greenbank Reservoir 2",
     "ground",
     69.2,
-    74.22,
-    "DEM ground + assumed level"
+    76.04,
+    "LiDAR wall top - freeboard"
    ],
    "259574": [
     "Spring Mountain",
     "ground",
     138.5,
-    143.54,
-    "DEM ground + assumed level"
+    146.47,
+    "LiDAR wall top - freeboard"
    ],
    "259576": [
     "Woodhill",
     "ground",
     94.9,
-    99.89,
-    "DEM ground + assumed level"
+    101.23,
+    "LiDAR wall top - freeboard"
    ],
    "259578": [
     "Travis Road 1",
     "ground",
     100.1,
-    105.15,
-    "DEM ground + assumed level"
+    109.68,
+    "LiDAR wall top - freeboard"
    ],
    "259580": [
     "Mount Warren Park 2",
     "ground",
     83.2,
-    88.17,
-    "DEM ground + assumed level"
+    95.5,
+    "LiDAR wall top - freeboard"
    ],
    "259583": [
     "Hideaway Mountain",
     "ground",
     128.3,
-    133.29,
-    "DEM ground + assumed level"
+    135.56,
+    "LiDAR wall top - freeboard"
    ],
    "259585": [
     "Mundoolun",
     "ground",
     128.7,
-    133.75,
-    "DEM ground + assumed level"
+    140.12,
+    "LiDAR wall top - freeboard"
    ],
    "259586": [
     "Round Mountain",
     "ground",
     107.5,
-    112.5,
-    "DEM ground + assumed level"
+    105.94,
+    "LiDAR wall top - freeboard"
    ],
    "259587": [
     "Bluff Road Ground",
     "ground",
     169.6,
-    174.6,
-    "DEM ground + assumed level"
+    173.43,
+    "LiDAR wall top - freeboard"
    ],
    "259591": [
     "Razorback",
     "ground",
     127.5,
-    132.53,
-    "DEM ground + assumed level"
+    142.94,
+    "LiDAR wall top - freeboard"
    ],
    "674217": [
     "Travis Road 2",
     "ground",
     101.7,
-    106.67,
-    "DEM ground + assumed level"
+    109.35,
+    "LiDAR wall top - freeboard"
    ]
   },
   "customers": {
@@ -204,12 +204,95 @@
    "supply zone": 4197,
    "polygon": 20042
   },
-  "supply_hints": null,
+  "supply_hints": {
+   "pipes_hinted": 105105,
+   "unmapped_zone_names": {}
+  },
   "zone_transitions_closed": 0,
   "_reservoirs_format": "asset id: [name, type, DEM ground m, head m, how the head was set]"
  },
  "tjunction_repairs": 1136,
  "gap_bridges": 350,
+ "gap_bridges_trunk": [
+  [
+   "P18745",
+   "P56117",
+   600.0,
+   4.8
+  ],
+  [
+   "P34344",
+   "P34345",
+   300.0,
+   2.5
+  ],
+  [
+   "P37713",
+   "P37719",
+   300.0,
+   8.7
+  ],
+  [
+   "P38148",
+   "P64184",
+   375.0,
+   8.9
+  ],
+  [
+   "P45013",
+   "P45014",
+   300.0,
+   5.9
+  ],
+  [
+   "P52127",
+   "P52477",
+   300.0,
+   8.4
+  ],
+  [
+   "P52622",
+   "P52623",
+   600.0,
+   2.8
+  ],
+  [
+   "P96100",
+   "P96118_2",
+   450.0,
+   7.0
+  ],
+  [
+   "P96106",
+   "P96115",
+   450.0,
+   2.2
+  ],
+  [
+   "P96565",
+   "P107002",
+   300.0,
+   4.5
+  ],
+  [
+   "P98824",
+   "P103846",
+   375.0,
+   2.9
+  ],
+  [
+   "P101981",
+   "P103472",
+   300.0,
+   3.1
+  ],
+  [
+   "P104514",
+   "P104515",
+   300.0,
+   8.5
+  ]
+ ],
  "pump_points": 39,
  "pump_stations_after_clustering": 37,
  "prv_points": 159,
@@ -221,82 +304,86 @@
  "unknown_diameter_defaulted": 0,
  "nodes_without_dem_value_set_to_0": 0,
  "reservoir_tank_points": 25,
- "reservoir_sites_after_clustering": 18,
+ "reservoir_sites_after_clustering": 19,
  "treatment_plants": 0,
  "pumped_treatment_plants_inactive": 0,
  "sources_unplaced": [],
  "reservoirs": {
   "RES_259546": {
-   "head": 103.48,
+   "head": 113.98,
    "ground": 78.48
   },
   "RES_259548": {
-   "head": 135.66,
+   "head": 140.91,
    "ground": 130.66
   },
   "RES_259550": {
-   "head": 105.36,
+   "head": 110.92,
    "ground": 100.36
   },
-  "RES_259551": {
-   "head": 144.03,
-   "ground": 120.69
-  },
   "RES_259557": {
-   "head": 110.46,
+   "head": 106.05,
    "ground": 85.46
   },
   "RES_259559": {
-   "head": 144.31,
+   "head": 148.03,
    "ground": 139.31
   },
   "RES_259561": {
-   "head": 75.83,
+   "head": 88.35,
    "ground": 70.83
   },
   "RES_259566": {
-   "head": 85.06,
+   "head": 90.24,
    "ground": 80.06
   },
   "RES_259568": {
-   "head": 105.45,
+   "head": 104.65,
    "ground": 100.45
   },
+  "RES_259570": {
+   "head": 130.45,
+   "ground": 120.69
+  },
   "RES_259574": {
-   "head": 143.54,
+   "head": 146.47,
    "ground": 138.54
   },
   "RES_259576": {
-   "head": 99.89,
+   "head": 101.23,
    "ground": 94.89
   },
   "RES_259578": {
-   "head": 106.67,
+   "head": 109.68,
    "ground": 101.67
   },
   "RES_259580": {
-   "head": 88.17,
+   "head": 95.5,
    "ground": 83.17
   },
   "RES_259583": {
-   "head": 133.29,
+   "head": 135.56,
    "ground": 128.29
   },
   "RES_259585": {
-   "head": 133.75,
+   "head": 140.12,
    "ground": 128.75
   },
   "RES_259586": {
-   "head": 112.5,
+   "head": 105.94,
    "ground": 107.5
   },
   "RES_259587": {
-   "head": 174.6,
+   "head": 173.43,
    "ground": 169.6
   },
   "RES_259591": {
-   "head": 132.53,
+   "head": 142.94,
    "ground": 127.53
+  },
+  "RES_259551": {
+   "head": 145.01,
+   "ground": 119.03
   }
  },
  "inactive_sources": [],
@@ -313,690 +400,665 @@
     "zone": 0,
     "supply": "RES_259546",
     "kind": "RES",
-    "head": 103.48,
-    "nodes": 19685
+    "head": 113.98,
+    "nodes": 17323
    },
    {
     "zone": 1,
     "supply": "RES_259548",
     "kind": "RES",
-    "head": 135.66,
-    "nodes": 426
+    "head": 140.91,
+    "nodes": 1944
    },
    {
     "zone": 2,
     "supply": "RES_259550",
     "kind": "RES",
-    "head": 105.36,
-    "nodes": 3323
+    "head": 110.92,
+    "nodes": 69
    },
    {
     "zone": 3,
-    "supply": "RES_259551",
+    "supply": "RES_259557",
     "kind": "RES",
-    "head": 144.03,
-    "nodes": 534
+    "head": 106.05,
+    "nodes": 904
    },
    {
     "zone": 4,
-    "supply": "RES_259557",
+    "supply": "RES_259559",
     "kind": "RES",
-    "head": 110.46,
-    "nodes": 7065
+    "head": 148.03,
+    "nodes": 60
    },
    {
     "zone": 5,
-    "supply": "RES_259559",
+    "supply": "RES_259561",
     "kind": "RES",
-    "head": 144.31,
-    "nodes": 143
+    "head": 88.35,
+    "nodes": 126
    },
    {
     "zone": 6,
-    "supply": "RES_259561",
+    "supply": "RES_259566",
     "kind": "RES",
-    "head": 75.83,
-    "nodes": 124
+    "head": 90.24,
+    "nodes": 13798
    },
    {
     "zone": 7,
-    "supply": "RES_259566",
+    "supply": "RES_259568",
     "kind": "RES",
-    "head": 85.06,
-    "nodes": 120
+    "head": 104.65,
+    "nodes": 14027
    },
    {
     "zone": 8,
-    "supply": "RES_259568",
+    "supply": "RES_259570",
     "kind": "RES",
-    "head": 105.45,
-    "nodes": 8130
+    "head": 130.45,
+    "nodes": 6276
    },
    {
     "zone": 9,
     "supply": "RES_259574",
     "kind": "RES",
-    "head": 143.54,
-    "nodes": 2385
+    "head": 146.47,
+    "nodes": 5436
    },
    {
     "zone": 10,
     "supply": "RES_259576",
     "kind": "RES",
-    "head": 99.89,
-    "nodes": 3100
+    "head": 101.23,
+    "nodes": 3061
    },
    {
     "zone": 11,
     "supply": "RES_259578",
     "kind": "RES",
-    "head": 106.67,
-    "nodes": 8484
+    "head": 109.68,
+    "nodes": 7207
    },
    {
     "zone": 12,
     "supply": "RES_259580",
     "kind": "RES",
-    "head": 88.17,
-    "nodes": 32714
+    "head": 95.5,
+    "nodes": 15097
    },
    {
     "zone": 13,
     "supply": "RES_259583",
     "kind": "RES",
-    "head": 133.29,
+    "head": 135.56,
     "nodes": 14
    },
    {
     "zone": 14,
     "supply": "RES_259585",
     "kind": "RES",
-    "head": 133.75,
-    "nodes": 435
+    "head": 140.12,
+    "nodes": 446
    },
    {
     "zone": 15,
     "supply": "RES_259586",
     "kind": "RES",
-    "head": 112.5,
-    "nodes": 6916
+    "head": 105.94,
+    "nodes": 5982
    },
    {
     "zone": 16,
     "supply": "RES_259587",
     "kind": "RES",
-    "head": 174.6,
-    "nodes": 1244
+    "head": 173.43,
+    "nodes": 1319
    },
    {
     "zone": 17,
     "supply": "RES_259591",
     "kind": "RES",
-    "head": 132.53,
-    "nodes": 912
+    "head": 142.94,
+    "nodes": 472
    },
    {
     "zone": 18,
-    "supply": "PU_169475",
-    "kind": "PUMP",
-    "head": 133.48,
-    "inlet_zone": 0,
+    "supply": "RES_259551",
+    "kind": "RES",
+    "head": 145.01,
     "nodes": 0
    },
    {
     "zone": 19,
-    "supply": "PU_169514",
+    "supply": "PU_169475",
     "kind": "PUMP",
-    "head": 135.45,
-    "inlet_zone": 8,
-    "nodes": 1
+    "head": 143.98,
+    "inlet_zone": 0,
+    "nodes": 0
    },
    {
     "zone": 20,
+    "supply": "PU_169514",
+    "kind": "PUMP",
+    "head": 134.65,
+    "inlet_zone": 7,
+    "nodes": 1
+   },
+   {
+    "zone": 21,
     "supply": "PU_169522",
     "kind": "PUMP",
-    "head": 135.36,
+    "head": 140.92,
     "inlet_zone": 2,
     "nodes": 5
    },
    {
-    "zone": 21,
+    "zone": 22,
     "supply": "PU_169523",
     "kind": "PUMP",
-    "head": 135.45,
+    "head": 134.65,
+    "inlet_zone": 7,
+    "nodes": 1
+   },
+   {
+    "zone": 23,
+    "supply": "PU_169524",
+    "kind": "PUMP",
+    "head": 160.45,
+    "inlet_zone": 8,
+    "nodes": 23
+   },
+   {
+    "zone": 24,
+    "supply": "PU_169527",
+    "kind": "PUMP",
+    "head": 134.65,
+    "inlet_zone": 7,
+    "nodes": 1
+   },
+   {
+    "zone": 25,
+    "supply": "PU_169532",
+    "kind": "PUMP",
+    "head": 160.45,
     "inlet_zone": 8,
     "nodes": 0
    },
    {
-    "zone": 22,
-    "supply": "PU_169524",
-    "kind": "PUMP",
-    "head": 174.03,
-    "inlet_zone": 3,
-    "nodes": 60
-   },
-   {
-    "zone": 23,
-    "supply": "PU_169527",
-    "kind": "PUMP",
-    "head": 135.45,
-    "inlet_zone": 8,
-    "nodes": 1
-   },
-   {
-    "zone": 24,
-    "supply": "PU_169532",
-    "kind": "PUMP",
-    "head": 135.45,
-    "inlet_zone": 8,
-    "nodes": 2
-   },
-   {
-    "zone": 25,
+    "zone": 26,
     "supply": "PU_169541",
     "kind": "PUMP",
-    "head": 165.66,
+    "head": 170.91,
     "inlet_zone": 1,
     "nodes": 4
    },
    {
-    "zone": 26,
+    "zone": 27,
     "supply": "PU_169542",
     "kind": "PUMP",
-    "head": 133.48,
+    "head": 143.98,
     "inlet_zone": 0,
-    "nodes": 88
-   },
-   {
-    "zone": 27,
-    "supply": "PU_169543",
-    "kind": "PUMP",
-    "head": 129.89,
-    "inlet_zone": 10,
-    "nodes": 15
+    "nodes": 0
    },
    {
     "zone": 28,
-    "supply": "PU_169544",
+    "supply": "PU_169543",
     "kind": "PUMP",
-    "head": 140.46,
-    "inlet_zone": 4,
-    "nodes": 8
+    "head": 131.23,
+    "inlet_zone": 10,
+    "nodes": 0
    },
    {
     "zone": 29,
+    "supply": "PU_169544",
+    "kind": "PUMP",
+    "head": 136.05,
+    "inlet_zone": 3,
+    "nodes": 8
+   },
+   {
+    "zone": 30,
     "supply": "PU_169549",
     "kind": "PUMP",
-    "head": 173.54,
+    "head": 176.47,
     "inlet_zone": 9,
     "nodes": 0
    },
    {
-    "zone": 30,
+    "zone": 31,
     "supply": "PU_169550",
     "kind": "PUMP",
-    "head": 133.48,
+    "head": 143.98,
     "inlet_zone": 0,
     "nodes": 1
    },
    {
-    "zone": 31,
+    "zone": 32,
     "supply": "PU_169551",
     "kind": "PUMP",
-    "head": 105.83,
-    "inlet_zone": 6,
+    "head": 118.35,
+    "inlet_zone": 5,
     "nodes": 0
    },
    {
-    "zone": 32,
+    "zone": 33,
     "supply": "PU_169552",
     "kind": "PUMP",
-    "head": 204.6,
+    "head": 203.43,
     "inlet_zone": 16,
     "nodes": 89
    },
    {
-    "zone": 33,
+    "zone": 34,
     "supply": "PU_169558",
     "kind": "PUMP",
-    "head": 118.17,
+    "head": 125.5,
     "inlet_zone": 12,
     "nodes": 1
    },
    {
-    "zone": 34,
+    "zone": 35,
     "supply": "PU_169561",
     "kind": "PUMP",
-    "head": 162.53,
-    "inlet_zone": 17,
-    "nodes": 0
-   },
-   {
-    "zone": 35,
-    "supply": "PU_169563",
-    "kind": "PUMP",
-    "head": 173.54,
-    "inlet_zone": 9,
+    "head": 131.23,
+    "inlet_zone": 10,
     "nodes": 0
    },
    {
     "zone": 36,
-    "supply": "PU_169564",
+    "supply": "PU_169563",
     "kind": "PUMP",
-    "head": 135.45,
-    "inlet_zone": 8,
-    "nodes": 4
-   },
-   {
-    "zone": 37,
-    "supply": "PU_169565",
-    "kind": "PUMP",
-    "head": 135.45,
-    "inlet_zone": 8,
+    "head": 176.47,
+    "inlet_zone": 9,
     "nodes": 0
    },
    {
-    "zone": 38,
-    "supply": "PU_283456",
+    "zone": 37,
+    "supply": "PU_169564",
     "kind": "PUMP",
-    "head": 135.45,
-    "inlet_zone": 8,
-    "nodes": 55
+    "head": 170.91,
+    "inlet_zone": 1,
+    "nodes": 4
+   },
+   {
+    "zone": 38,
+    "supply": "PU_169565",
+    "kind": "PUMP",
+    "head": 134.65,
+    "inlet_zone": 7,
+    "nodes": 0
    },
    {
     "zone": 39,
-    "supply": "PU_283457",
+    "supply": "PU_286098",
     "kind": "PUMP",
-    "head": 140.46,
-    "inlet_zone": 4,
-    "nodes": 20
+    "head": 135.94,
+    "inlet_zone": 15,
+    "nodes": 83
    },
    {
     "zone": 40,
-    "supply": "PU_286098",
+    "supply": "PU_486187",
     "kind": "PUMP",
-    "head": 142.5,
-    "inlet_zone": 15,
+    "head": 134.65,
+    "inlet_zone": 7,
     "nodes": 0
    },
    {
     "zone": 41,
-    "supply": "PU_486187",
+    "supply": "PU_679461",
     "kind": "PUMP",
-    "head": 135.45,
-    "inlet_zone": 8,
+    "head": 143.98,
+    "inlet_zone": 0,
     "nodes": 0
    },
    {
     "zone": 42,
-    "supply": "PU_498986",
+    "supply": "PU_685796",
     "kind": "PUMP",
-    "head": 140.46,
-    "inlet_zone": 4,
-    "nodes": 5
+    "head": 125.5,
+    "inlet_zone": 12,
+    "nodes": 0
    },
    {
     "zone": 43,
-    "supply": "PU_593714",
-    "kind": "PUMP",
-    "head": 140.46,
-    "inlet_zone": 4,
-    "nodes": 14
-   },
-   {
-    "zone": 44,
-    "supply": "PU_679461",
-    "kind": "PUMP",
-    "head": 133.48,
-    "inlet_zone": 0,
-    "nodes": 0
-   },
-   {
-    "zone": 45,
-    "supply": "PU_685796",
-    "kind": "PUMP",
-    "head": 140.46,
-    "inlet_zone": 4,
-    "nodes": 0
-   },
-   {
-    "zone": 46,
     "supply": "PU_169560",
     "kind": "PUMP",
-    "head": 136.67,
+    "head": 139.68,
     "inlet_zone": 11,
     "nodes": 0
    },
    {
-    "zone": 47,
+    "zone": 44,
     "supply": "PU_741682",
     "kind": "PUMP",
-    "head": 142.5,
+    "head": 135.94,
     "inlet_zone": 15,
     "nodes": 0
    },
    {
-    "zone": 48,
+    "zone": 45,
     "supply": "PRV_246920",
     "kind": "PRV",
     "head": 46.47,
-    "inlet_zone": 12,
-    "nodes": 232
+    "inlet_zone": 7,
+    "nodes": 179
    },
    {
-    "zone": 49,
+    "zone": 46,
     "supply": "PRV_246921",
     "kind": "PRV",
     "head": 47.91,
-    "inlet_zone": 1,
-    "nodes": 5
+    "inlet_zone": 7,
+    "nodes": 73
    },
    {
-    "zone": 50,
+    "zone": 47,
     "supply": "PRV_246982",
     "kind": "PRV",
     "head": 71.02,
-    "inlet_zone": 8,
-    "nodes": 0
+    "inlet_zone": 7,
+    "nodes": 264
    },
    {
-    "zone": 51,
+    "zone": 48,
     "supply": "PRV_246985",
     "kind": "PRV",
     "head": 57.26,
-    "inlet_zone": 12,
-    "nodes": 0
+    "inlet_zone": 7,
+    "nodes": 2
    },
    {
-    "zone": 52,
+    "zone": 49,
     "supply": "PRV_247589",
     "kind": "PRV",
-    "head": 135.66,
+    "head": 140.91,
     "inlet_zone": 1,
     "nodes": 1
    },
    {
-    "zone": 53,
+    "zone": 50,
     "supply": "PRV_247602",
     "kind": "PRV",
-    "head": 135.66,
+    "head": 140.91,
     "inlet_zone": 1,
     "nodes": 1
    },
    {
-    "zone": 54,
+    "zone": 51,
     "supply": "PRV_247705",
     "kind": "PRV",
     "head": 100.67,
     "inlet_zone": 8,
-    "nodes": 0
+    "nodes": 42
    },
    {
-    "zone": 55,
+    "zone": 52,
     "supply": "PRV_252324",
     "kind": "PRV",
     "head": 74.28,
     "inlet_zone": 0,
-    "nodes": 0
+    "nodes": 96
    },
    {
-    "zone": 56,
+    "zone": 53,
     "supply": "PRV_252619",
     "kind": "PRV",
     "head": 116.13,
-    "inlet_zone": 3,
-    "nodes": 6
+    "inlet_zone": 8,
+    "nodes": 193
    },
    {
-    "zone": 57,
+    "zone": 54,
     "supply": "PRV_252625",
     "kind": "PRV",
     "head": 51.75,
-    "inlet_zone": 12,
-    "nodes": 6
+    "inlet_zone": 7,
+    "nodes": 1
    },
    {
-    "zone": 58,
+    "zone": 55,
     "supply": "PRV_252651",
     "kind": "PRV",
     "head": 48.87,
-    "inlet_zone": 12,
-    "nodes": 0
+    "inlet_zone": 7,
+    "nodes": 46
    },
    {
-    "zone": 59,
+    "zone": 56,
     "supply": "PRV_252675",
     "kind": "PRV",
     "head": 58.76,
-    "inlet_zone": 12,
-    "nodes": 0
+    "inlet_zone": 1,
+    "nodes": 4
    },
    {
-    "zone": 60,
+    "zone": 57,
     "supply": "PRV_253159",
     "kind": "PRV",
     "head": 85.32,
-    "inlet_zone": 8,
+    "inlet_zone": 7,
     "nodes": 0
    },
    {
-    "zone": 61,
+    "zone": 58,
     "supply": "PRV_253194",
     "kind": "PRV",
     "head": 61.62,
-    "inlet_zone": 12,
-    "nodes": 0
+    "inlet_zone": 1,
+    "nodes": 340
    },
    {
-    "zone": 62,
+    "zone": 59,
     "supply": "PRV_253195",
     "kind": "PRV",
     "head": 62.38,
-    "inlet_zone": 12,
-    "nodes": 0
+    "inlet_zone": 1,
+    "nodes": 396
    },
    {
-    "zone": 63,
+    "zone": 60,
     "supply": "PRV_253201",
     "kind": "PRV",
     "head": 53.96,
-    "inlet_zone": 12,
-    "nodes": 0
+    "inlet_zone": 7,
+    "nodes": 44
    },
    {
-    "zone": 64,
+    "zone": 61,
     "supply": "PRV_253208",
     "kind": "PRV",
     "head": 132.13,
     "inlet_zone": 1,
-    "nodes": 0
+    "nodes": 325
    },
    {
-    "zone": 65,
+    "zone": 62,
     "supply": "PRV_253233",
     "kind": "PRV",
     "head": 88.59,
     "inlet_zone": 8,
-    "nodes": 0
+    "nodes": 11
    },
    {
-    "zone": 66,
+    "zone": 63,
     "supply": "PRV_253235",
     "kind": "PRV",
     "head": 55.08,
-    "inlet_zone": 12,
-    "nodes": 0
+    "inlet_zone": 7,
+    "nodes": 4
    },
    {
-    "zone": 67,
+    "zone": 64,
     "supply": "PRV_253270",
     "kind": "PRV",
     "head": 85.71,
+    "inlet_zone": 7,
+    "nodes": 0
+   },
+   {
+    "zone": 65,
+    "supply": "PRV_253358",
+    "kind": "PRV",
+    "head": 52.68,
+    "inlet_zone": 7,
+    "nodes": 7
+   },
+   {
+    "zone": 66,
+    "supply": "PRV_253359",
+    "kind": "PRV",
+    "head": 103.53,
+    "inlet_zone": 8,
+    "nodes": 751
+   },
+   {
+    "zone": 67,
+    "supply": "PRV_253377",
+    "kind": "PRV",
+    "head": 109.08,
     "inlet_zone": 8,
     "nodes": 0
    },
    {
     "zone": 68,
-    "supply": "PRV_253358",
-    "kind": "PRV",
-    "head": 52.68,
-    "inlet_zone": 8,
-    "nodes": 7
-   },
-   {
-    "zone": 69,
-    "supply": "PRV_253359",
-    "kind": "PRV",
-    "head": 103.53,
-    "inlet_zone": 3,
-    "nodes": 2229
-   },
-   {
-    "zone": 70,
-    "supply": "PRV_253377",
-    "kind": "PRV",
-    "head": 109.08,
-    "inlet_zone": 3,
-    "nodes": 0
-   },
-   {
-    "zone": 71,
     "supply": "PRV_253579",
     "kind": "PRV",
     "head": 47.69,
-    "inlet_zone": 1,
-    "nodes": 14
+    "inlet_zone": 7,
+    "nodes": 308
    },
    {
-    "zone": 72,
+    "zone": 69,
     "supply": "PRV_253587",
     "kind": "PRV",
     "head": 49.69,
-    "inlet_zone": 12,
-    "nodes": 765
+    "inlet_zone": 1,
+    "nodes": 4
    },
    {
-    "zone": 73,
+    "zone": 70,
     "supply": "PRV_253617",
     "kind": "PRV",
     "head": 54.31,
-    "inlet_zone": 12,
+    "inlet_zone": 1,
+    "nodes": 1092
+   },
+   {
+    "zone": 71,
+    "supply": "PRV_253618",
+    "kind": "PRV",
+    "head": 74.14,
+    "inlet_zone": 1,
+    "nodes": 4
+   },
+   {
+    "zone": 72,
+    "supply": "PRV_253652",
+    "kind": "PRV",
+    "head": 51.01,
+    "inlet_zone": 7,
+    "nodes": 9
+   },
+   {
+    "zone": 73,
+    "supply": "PRV_253695",
+    "kind": "PRV",
+    "head": 82.52,
+    "inlet_zone": 7,
     "nodes": 0
    },
    {
     "zone": 74,
-    "supply": "PRV_253618",
+    "supply": "PRV_253698",
     "kind": "PRV",
-    "head": 74.14,
-    "inlet_zone": 8,
-    "nodes": 16
+    "head": 57.23,
+    "inlet_zone": 7,
+    "nodes": 3
    },
    {
     "zone": 75,
-    "supply": "PRV_253652",
+    "supply": "PRV_253705",
     "kind": "PRV",
-    "head": 51.01,
-    "inlet_zone": 12,
+    "head": 74.47,
+    "inlet_zone": 7,
     "nodes": 0
    },
    {
     "zone": 76,
-    "supply": "PRV_253695",
+    "supply": "PRV_253761",
     "kind": "PRV",
-    "head": 82.52,
-    "inlet_zone": 8,
+    "head": 90.49,
+    "inlet_zone": 7,
     "nodes": 0
    },
    {
     "zone": 77,
-    "supply": "PRV_253698",
+    "supply": "PRV_253768",
     "kind": "PRV",
-    "head": 57.23,
-    "inlet_zone": 12,
+    "head": 80.25,
+    "inlet_zone": 7,
     "nodes": 0
    },
    {
     "zone": 78,
-    "supply": "PRV_253705",
-    "kind": "PRV",
-    "head": 74.47,
-    "inlet_zone": 8,
-    "nodes": 0
-   },
-   {
-    "zone": 79,
-    "supply": "PRV_253761",
-    "kind": "PRV",
-    "head": 90.49,
-    "inlet_zone": 2,
-    "nodes": 0
-   },
-   {
-    "zone": 80,
-    "supply": "PRV_253768",
-    "kind": "PRV",
-    "head": 80.25,
-    "inlet_zone": 2,
-    "nodes": 0
-   },
-   {
-    "zone": 81,
     "supply": "PRV_253797",
     "kind": "PRV",
     "head": 60.39,
-    "inlet_zone": 8,
+    "inlet_zone": 7,
     "nodes": 3
    },
    {
-    "zone": 82,
+    "zone": 79,
     "supply": "PRV_253809",
     "kind": "PRV",
     "head": 55.42,
-    "inlet_zone": 8,
-    "nodes": 123
+    "inlet_zone": 7,
+    "nodes": 202
    },
    {
-    "zone": 83,
+    "zone": 80,
     "supply": "PRV_253837",
     "kind": "PRV",
     "head": 68.42,
+    "inlet_zone": 8,
+    "nodes": 145
+   },
+   {
+    "zone": 81,
+    "supply": "PRV_253843",
+    "kind": "PRV",
+    "head": 109.83,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 82,
+    "supply": "PRV_253871",
+    "kind": "PRV",
+    "head": 102.63,
+    "inlet_zone": 8,
+    "nodes": 0
+   },
+   {
+    "zone": 83,
+    "supply": "PRV_253884",
+    "kind": "PRV",
+    "head": 92.07,
     "inlet_zone": 8,
     "nodes": 0
    },
    {
     "zone": 84,
-    "supply": "PRV_253843",
-    "kind": "PRV",
-    "head": 109.83,
-    "inlet_zone": 3,
-    "nodes": 133
-   },
-   {
-    "zone": 85,
-    "supply": "PRV_253871",
-    "kind": "PRV",
-    "head": 102.63,
-    "inlet_zone": 3,
-    "nodes": 7
-   },
-   {
-    "zone": 86,
-    "supply": "PRV_253884",
-    "kind": "PRV",
-    "head": 92.07,
-    "inlet_zone": 3,
-    "nodes": 7
-   },
-   {
-    "zone": 87,
     "supply": "PRV_253888",
     "kind": "PRV",
     "head": 102.62,
-    "inlet_zone": 3,
-    "nodes": 9
+    "inlet_zone": 8,
+    "nodes": 0
    },
    {
-    "zone": 88,
+    "zone": 85,
     "supply": "PRV_253911",
     "kind": "PRV",
     "head": 94.33,
@@ -1004,151 +1066,151 @@
     "nodes": 0
    },
    {
-    "zone": 89,
+    "zone": 86,
     "supply": "PRV_253918",
     "kind": "PRV",
     "head": 60.79,
-    "inlet_zone": 8,
-    "nodes": 82
+    "inlet_zone": 7,
+    "nodes": 7
    },
    {
-    "zone": 90,
+    "zone": 87,
     "supply": "PRV_253924",
     "kind": "PRV",
     "head": 79.98,
     "inlet_zone": 8,
+    "nodes": 31
+   },
+   {
+    "zone": 88,
+    "supply": "PRV_253947",
+    "kind": "PRV",
+    "head": 48.72,
+    "inlet_zone": 6,
+    "nodes": 4
+   },
+   {
+    "zone": 89,
+    "supply": "PRV_253952",
+    "kind": "PRV",
+    "head": 54.76,
+    "inlet_zone": 6,
+    "nodes": 0
+   },
+   {
+    "zone": 90,
+    "supply": "PRV_253986",
+    "kind": "PRV",
+    "head": 53.18,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
     "zone": 91,
-    "supply": "PRV_253947",
+    "supply": "PRV_254001",
     "kind": "PRV",
-    "head": 48.72,
-    "inlet_zone": 12,
-    "nodes": 0
+    "head": 45.18,
+    "inlet_zone": 6,
+    "nodes": 4
    },
    {
     "zone": 92,
-    "supply": "PRV_253952",
+    "supply": "PRV_254056",
     "kind": "PRV",
-    "head": 54.76,
-    "inlet_zone": 12,
-    "nodes": 39
+    "head": 63.02,
+    "inlet_zone": 6,
+    "nodes": 0
    },
    {
     "zone": 93,
-    "supply": "PRV_253986",
+    "supply": "PRV_254061",
     "kind": "PRV",
-    "head": 53.18,
-    "inlet_zone": 12,
+    "head": 61.08,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
     "zone": 94,
-    "supply": "PRV_254001",
+    "supply": "PRV_254073",
     "kind": "PRV",
-    "head": 45.18,
-    "inlet_zone": 8,
-    "nodes": 8
+    "head": 49.36,
+    "inlet_zone": 6,
+    "nodes": 133
    },
    {
     "zone": 95,
-    "supply": "PRV_254056",
+    "supply": "PRV_254080",
     "kind": "PRV",
-    "head": 63.02,
-    "inlet_zone": 12,
+    "head": 61.56,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
     "zone": 96,
-    "supply": "PRV_254061",
+    "supply": "PRV_254088",
     "kind": "PRV",
-    "head": 61.08,
-    "inlet_zone": 12,
+    "head": 64.58,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
     "zone": 97,
-    "supply": "PRV_254073",
+    "supply": "PRV_254094",
     "kind": "PRV",
-    "head": 49.36,
-    "inlet_zone": 12,
+    "head": 61.75,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
     "zone": 98,
-    "supply": "PRV_254080",
+    "supply": "PRV_254114",
     "kind": "PRV",
-    "head": 61.56,
-    "inlet_zone": 12,
+    "head": 59.5,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
     "zone": 99,
-    "supply": "PRV_254088",
+    "supply": "PRV_254124",
     "kind": "PRV",
-    "head": 64.58,
-    "inlet_zone": 0,
+    "head": 66.48,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
     "zone": 100,
-    "supply": "PRV_254094",
+    "supply": "PRV_254150",
     "kind": "PRV",
-    "head": 61.75,
-    "inlet_zone": 12,
+    "head": 70.07,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
     "zone": 101,
-    "supply": "PRV_254114",
+    "supply": "PRV_254155",
     "kind": "PRV",
-    "head": 59.5,
-    "inlet_zone": 12,
+    "head": 67.53,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
     "zone": 102,
-    "supply": "PRV_254124",
+    "supply": "PRV_254158",
     "kind": "PRV",
-    "head": 66.48,
-    "inlet_zone": 0,
+    "head": 71.44,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
     "zone": 103,
-    "supply": "PRV_254150",
+    "supply": "PRV_254162",
     "kind": "PRV",
-    "head": 70.07,
-    "inlet_zone": 0,
+    "head": 57.33,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
     "zone": 104,
-    "supply": "PRV_254155",
-    "kind": "PRV",
-    "head": 67.53,
-    "inlet_zone": 0,
-    "nodes": 0
-   },
-   {
-    "zone": 105,
-    "supply": "PRV_254158",
-    "kind": "PRV",
-    "head": 71.44,
-    "inlet_zone": 0,
-    "nodes": 0
-   },
-   {
-    "zone": 106,
-    "supply": "PRV_254162",
-    "kind": "PRV",
-    "head": 57.33,
-    "inlet_zone": 0,
-    "nodes": 251
-   },
-   {
-    "zone": 107,
     "supply": "PRV_254172",
     "kind": "PRV",
     "head": 76.06,
@@ -1156,7 +1218,7 @@
     "nodes": 0
    },
    {
-    "zone": 108,
+    "zone": 105,
     "supply": "PRV_254194",
     "kind": "PRV",
     "head": 78.05,
@@ -1164,7 +1226,7 @@
     "nodes": 0
    },
    {
-    "zone": 109,
+    "zone": 106,
     "supply": "PRV_254226",
     "kind": "PRV",
     "head": 95.4,
@@ -1172,7 +1234,7 @@
     "nodes": 0
    },
    {
-    "zone": 110,
+    "zone": 107,
     "supply": "PRV_254229",
     "kind": "PRV",
     "head": 99.87,
@@ -1180,31 +1242,23 @@
     "nodes": 0
    },
    {
-    "zone": 111,
-    "supply": "PRV_254235",
-    "kind": "PRV",
-    "head": 71.97,
-    "inlet_zone": 0,
-    "nodes": 0
-   },
-   {
-    "zone": 112,
+    "zone": 108,
     "supply": "PRV_254257",
     "kind": "PRV",
     "head": 71.49,
     "inlet_zone": 0,
-    "nodes": 0
+    "nodes": 17
    },
    {
-    "zone": 113,
+    "zone": 109,
     "supply": "PRV_254261",
     "kind": "PRV",
     "head": 77.17,
     "inlet_zone": 0,
-    "nodes": 0
+    "nodes": 11
    },
    {
-    "zone": 114,
+    "zone": 110,
     "supply": "PRV_254278",
     "kind": "PRV",
     "head": 95.32,
@@ -1212,7 +1266,7 @@
     "nodes": 0
    },
    {
-    "zone": 115,
+    "zone": 111,
     "supply": "PRV_254290",
     "kind": "PRV",
     "head": 82.83,
@@ -1220,7 +1274,7 @@
     "nodes": 0
    },
    {
-    "zone": 116,
+    "zone": 112,
     "supply": "PRV_254295",
     "kind": "PRV",
     "head": 85.27,
@@ -1228,7 +1282,7 @@
     "nodes": 0
    },
    {
-    "zone": 117,
+    "zone": 113,
     "supply": "PRV_254299",
     "kind": "PRV",
     "head": 100.57,
@@ -1236,7 +1290,7 @@
     "nodes": 0
    },
    {
-    "zone": 118,
+    "zone": 114,
     "supply": "PRV_254302",
     "kind": "PRV",
     "head": 94.36,
@@ -1244,7 +1298,7 @@
     "nodes": 0
    },
    {
-    "zone": 119,
+    "zone": 115,
     "supply": "PRV_254314",
     "kind": "PRV",
     "head": 69.3,
@@ -1252,15 +1306,15 @@
     "nodes": 0
    },
    {
-    "zone": 120,
+    "zone": 116,
     "supply": "PRV_254318",
     "kind": "PRV",
     "head": 63.88,
     "inlet_zone": 0,
-    "nodes": 0
+    "nodes": 2
    },
    {
-    "zone": 121,
+    "zone": 117,
     "supply": "PRV_254325",
     "kind": "PRV",
     "head": 78.49,
@@ -1268,7 +1322,7 @@
     "nodes": 0
    },
    {
-    "zone": 122,
+    "zone": 118,
     "supply": "PRV_254329",
     "kind": "PRV",
     "head": 77.74,
@@ -1276,31 +1330,31 @@
     "nodes": 0
    },
    {
-    "zone": 123,
+    "zone": 119,
     "supply": "PRV_254336",
     "kind": "PRV",
     "head": 76.13,
     "inlet_zone": 0,
-    "nodes": 0
+    "nodes": 52
    },
    {
-    "zone": 124,
+    "zone": 120,
     "supply": "PRV_254344",
     "kind": "PRV",
     "head": 80.12,
     "inlet_zone": 0,
-    "nodes": 0
+    "nodes": 35
    },
    {
-    "zone": 125,
+    "zone": 121,
     "supply": "PRV_254375",
     "kind": "PRV",
     "head": 54.14,
-    "inlet_zone": 12,
-    "nodes": 8
+    "inlet_zone": 7,
+    "nodes": 14
    },
    {
-    "zone": 126,
+    "zone": 122,
     "supply": "PRV_255108",
     "kind": "PRV",
     "head": 82.58,
@@ -1308,23 +1362,23 @@
     "nodes": 0
    },
    {
-    "zone": 127,
+    "zone": 123,
     "supply": "PRV_255168",
     "kind": "PRV",
     "head": 74.12,
-    "inlet_zone": 0,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
-    "zone": 128,
+    "zone": 124,
     "supply": "PRV_255203",
     "kind": "PRV",
     "head": 135.58,
     "inlet_zone": 16,
-    "nodes": 16
+    "nodes": 30
    },
    {
-    "zone": 129,
+    "zone": 125,
     "supply": "PRV_255204",
     "kind": "PRV",
     "head": 131.13,
@@ -1332,39 +1386,39 @@
     "nodes": 4
    },
    {
-    "zone": 130,
+    "zone": 126,
     "supply": "PRV_255390",
     "kind": "PRV",
     "head": 56.83,
+    "inlet_zone": 6,
+    "nodes": 0
+   },
+   {
+    "zone": 127,
+    "supply": "PRV_256124",
+    "kind": "PRV",
+    "head": 94.53,
     "inlet_zone": 12,
     "nodes": 0
    },
    {
-    "zone": 131,
-    "supply": "PRV_256124",
-    "kind": "PRV",
-    "head": 94.53,
-    "inlet_zone": 4,
-    "nodes": 0
-   },
-   {
-    "zone": 132,
+    "zone": 128,
     "supply": "PRV_256186",
     "kind": "PRV",
     "head": 74.15,
-    "inlet_zone": 8,
-    "nodes": 0
+    "inlet_zone": 1,
+    "nodes": 7
    },
    {
-    "zone": 133,
+    "zone": 129,
     "supply": "PRV_256212",
     "kind": "PRV",
     "head": 78.8,
     "inlet_zone": 8,
-    "nodes": 0
+    "nodes": 11
    },
    {
-    "zone": 134,
+    "zone": 130,
     "supply": "PRV_256294",
     "kind": "PRV",
     "head": 151.25,
@@ -1372,31 +1426,15 @@
     "nodes": 0
    },
    {
-    "zone": 135,
+    "zone": 131,
     "supply": "PRV_256654",
     "kind": "PRV",
     "head": 111.62,
     "inlet_zone": 9,
-    "nodes": 0
+    "nodes": 90
    },
    {
-    "zone": 136,
-    "supply": "PRV_257304",
-    "kind": "PRV",
-    "head": 101.89,
-    "inlet_zone": 5,
-    "nodes": 6
-   },
-   {
-    "zone": 137,
-    "supply": "PRV_257305",
-    "kind": "PRV",
-    "head": 101.85,
-    "inlet_zone": 5,
-    "nodes": 3
-   },
-   {
-    "zone": 138,
+    "zone": 132,
     "supply": "PRV_257776",
     "kind": "PRV",
     "head": 111.35,
@@ -1404,15 +1442,15 @@
     "nodes": 0
    },
    {
-    "zone": 139,
+    "zone": 133,
     "supply": "PRV_257895",
     "kind": "PRV",
     "head": 51.32,
     "inlet_zone": 12,
-    "nodes": 0
+    "nodes": 3
    },
    {
-    "zone": 140,
+    "zone": 134,
     "supply": "PRV_257958",
     "kind": "PRV",
     "head": 46.86,
@@ -1420,31 +1458,31 @@
     "nodes": 6
    },
    {
-    "zone": 141,
+    "zone": 135,
     "supply": "PRV_257960",
     "kind": "PRV",
     "head": 54.78,
     "inlet_zone": 12,
-    "nodes": 0
+    "nodes": 2514
    },
    {
-    "zone": 142,
+    "zone": 136,
     "supply": "PRV_257970",
     "kind": "PRV",
     "head": 47.76,
-    "inlet_zone": 4,
-    "nodes": 4
+    "inlet_zone": 12,
+    "nodes": 6
    },
    {
-    "zone": 143,
+    "zone": 137,
     "supply": "PRV_257971",
     "kind": "PRV",
     "head": 50.41,
     "inlet_zone": 12,
-    "nodes": 0
+    "nodes": 5
    },
    {
-    "zone": 144,
+    "zone": 138,
     "supply": "PRV_257972",
     "kind": "PRV",
     "head": 69.37,
@@ -1452,31 +1490,7 @@
     "nodes": 0
    },
    {
-    "zone": 145,
-    "supply": "PRV_258005",
-    "kind": "PRV",
-    "head": 57.3,
-    "inlet_zone": 4,
-    "nodes": 7
-   },
-   {
-    "zone": 146,
-    "supply": "PRV_258020",
-    "kind": "PRV",
-    "head": 54.21,
-    "inlet_zone": 4,
-    "nodes": 81
-   },
-   {
-    "zone": 147,
-    "supply": "PRV_258033",
-    "kind": "PRV",
-    "head": 57.37,
-    "inlet_zone": 4,
-    "nodes": 50
-   },
-   {
-    "zone": 148,
+    "zone": 139,
     "supply": "PRV_258044",
     "kind": "PRV",
     "head": 62.58,
@@ -1484,15 +1498,7 @@
     "nodes": 0
    },
    {
-    "zone": 149,
-    "supply": "PRV_258052",
-    "kind": "PRV",
-    "head": 77.98,
-    "inlet_zone": 4,
-    "nodes": 549
-   },
-   {
-    "zone": 150,
+    "zone": 140,
     "supply": "PRV_258277",
     "kind": "PRV",
     "head": 93.58,
@@ -1500,31 +1506,31 @@
     "nodes": 0
    },
    {
-    "zone": 151,
+    "zone": 141,
     "supply": "PRV_258652",
     "kind": "PRV",
-    "head": 132.53,
+    "head": 142.94,
     "inlet_zone": 17,
     "nodes": 1
    },
    {
-    "zone": 152,
+    "zone": 142,
     "supply": "PRV_258658",
     "kind": "PRV",
     "head": 108.78,
     "inlet_zone": 17,
-    "nodes": 0
+    "nodes": 394
    },
    {
-    "zone": 153,
+    "zone": 143,
     "supply": "PRV_259003",
     "kind": "PRV",
     "head": 51.85,
     "inlet_zone": 12,
-    "nodes": 0
+    "nodes": 5
    },
    {
-    "zone": 154,
+    "zone": 144,
     "supply": "PRV_259198",
     "kind": "PRV",
     "head": 73.89,
@@ -1532,23 +1538,15 @@
     "nodes": 0
    },
    {
-    "zone": 155,
+    "zone": 145,
     "supply": "PRV_259222",
     "kind": "PRV",
     "head": 102.38,
     "inlet_zone": 9,
-    "nodes": 59
+    "nodes": 60
    },
    {
-    "zone": 156,
-    "supply": "PRV_259297",
-    "kind": "PRV",
-    "head": 68.16,
-    "inlet_zone": 10,
-    "nodes": 0
-   },
-   {
-    "zone": 157,
+    "zone": 146,
     "supply": "PRV_259303",
     "kind": "PRV",
     "head": 87.08,
@@ -1556,15 +1554,15 @@
     "nodes": 0
    },
    {
-    "zone": 158,
+    "zone": 147,
     "supply": "PRV_259335",
     "kind": "PRV",
     "head": 92.84,
-    "inlet_zone": 15,
-    "nodes": 0
+    "inlet_zone": 9,
+    "nodes": 15
    },
    {
-    "zone": 159,
+    "zone": 148,
     "supply": "PRV_259344",
     "kind": "PRV",
     "head": 112.39,
@@ -1572,7 +1570,7 @@
     "nodes": 0
    },
    {
-    "zone": 160,
+    "zone": 149,
     "supply": "PRV_259351",
     "kind": "PRV",
     "head": 98.79,
@@ -1580,23 +1578,7 @@
     "nodes": 5
    },
    {
-    "zone": 161,
-    "supply": "PRV_259372",
-    "kind": "PRV",
-    "head": 75.06,
-    "inlet_zone": 11,
-    "nodes": 0
-   },
-   {
-    "zone": 162,
-    "supply": "PRV_259376",
-    "kind": "PRV",
-    "head": 70.86,
-    "inlet_zone": 10,
-    "nodes": 0
-   },
-   {
-    "zone": 163,
+    "zone": 150,
     "supply": "PRV_259384",
     "kind": "PRV",
     "head": 118.01,
@@ -1604,15 +1586,7 @@
     "nodes": 0
    },
    {
-    "zone": 164,
-    "supply": "PRV_259389",
-    "kind": "PRV",
-    "head": 72.3,
-    "inlet_zone": 10,
-    "nodes": 0
-   },
-   {
-    "zone": 165,
+    "zone": 151,
     "supply": "PRV_259932",
     "kind": "PRV",
     "head": 60.31,
@@ -1620,55 +1594,55 @@
     "nodes": 0
    },
    {
-    "zone": 166,
+    "zone": 152,
     "supply": "PRV_267859",
     "kind": "PRV",
     "head": 83.75,
-    "inlet_zone": 8,
-    "nodes": 62
+    "inlet_zone": 7,
+    "nodes": 0
    },
    {
-    "zone": 167,
+    "zone": 153,
     "supply": "PRV_272820",
     "kind": "PRV",
     "head": 103.55,
     "inlet_zone": 9,
-    "nodes": 108
+    "nodes": 107
    },
    {
-    "zone": 168,
+    "zone": 154,
     "supply": "PRV_283842",
     "kind": "PRV",
     "head": 111.62,
     "inlet_zone": 9,
-    "nodes": 0
+    "nodes": 4
    },
    {
-    "zone": 169,
+    "zone": 155,
     "supply": "PRV_475463",
     "kind": "PRV",
     "head": 110.42,
     "inlet_zone": 9,
-    "nodes": 857
+    "nodes": 0
    },
    {
-    "zone": 170,
+    "zone": 156,
     "supply": "PRV_476769",
     "kind": "PRV",
     "head": 54.54,
-    "inlet_zone": 12,
-    "nodes": 0
+    "inlet_zone": 7,
+    "nodes": 42
    },
    {
-    "zone": 171,
+    "zone": 157,
     "supply": "PRV_476770",
     "kind": "PRV",
     "head": 55.48,
-    "inlet_zone": 12,
-    "nodes": 0
+    "inlet_zone": 7,
+    "nodes": 116
    },
    {
-    "zone": 172,
+    "zone": 158,
     "supply": "PRV_497964",
     "kind": "PRV",
     "head": 45.15,
@@ -1676,7 +1650,7 @@
     "nodes": 2
    },
    {
-    "zone": 173,
+    "zone": 159,
     "supply": "PRV_633214",
     "kind": "PRV",
     "head": 103.39,
@@ -1684,7 +1658,7 @@
     "nodes": 17
    },
    {
-    "zone": 174,
+    "zone": 160,
     "supply": "PRV_633903",
     "kind": "PRV",
     "head": 104.51,
@@ -1692,71 +1666,55 @@
     "nodes": 26
    },
    {
-    "zone": 175,
+    "zone": 161,
     "supply": "PRV_643769",
     "kind": "PRV",
     "head": 112.11,
     "inlet_zone": 9,
-    "nodes": 0
+    "nodes": 3
    },
    {
-    "zone": 176,
-    "supply": "PRV_643773",
-    "kind": "PRV",
-    "head": 103.66,
-    "inlet_zone": 5,
-    "nodes": 0
-   },
-   {
-    "zone": 177,
+    "zone": 162,
     "supply": "PRV_674211",
     "kind": "PRV",
-    "head": 106.67,
+    "head": 109.68,
     "inlet_zone": 11,
     "nodes": 1
    },
    {
-    "zone": 178,
+    "zone": 163,
     "supply": "PRV_705044",
     "kind": "PRV",
-    "head": 106.67,
+    "head": 109.68,
     "inlet_zone": 11,
-    "nodes": 3
+    "nodes": 1
    },
    {
-    "zone": 179,
-    "supply": "PRV_705063",
-    "kind": "PRV",
-    "head": 84.67,
-    "inlet_zone": 4,
-    "nodes": 0
-   },
-   {
-    "zone": 180,
+    "zone": 164,
     "supply": "PRV_735043",
     "kind": "PRV",
     "head": 56.37,
-    "inlet_zone": 12,
-    "nodes": 0
+    "inlet_zone": 7,
+    "nodes": 10
    },
    {
-    "zone": 181,
+    "zone": 165,
     "supply": "PRV_735053",
     "kind": "PRV",
     "head": 61.17,
     "inlet_zone": 0,
-    "nodes": 7
-   },
-   {
-    "zone": 182,
-    "supply": "PRV_735179",
-    "kind": "PRV",
-    "head": 66.46,
-    "inlet_zone": 0,
     "nodes": 0
    },
    {
-    "zone": 183,
+    "zone": 166,
+    "supply": "PRV_735179",
+    "kind": "PRV",
+    "head": 66.46,
+    "inlet_zone": 6,
+    "nodes": 0
+   },
+   {
+    "zone": 167,
     "supply": "PRV_735171",
     "kind": "PRV",
     "head": 66.28,
@@ -1764,7 +1722,7 @@
     "nodes": 0
    },
    {
-    "zone": 184,
+    "zone": 168,
     "supply": "PRV_735168",
     "kind": "PRV",
     "head": 89.66,
@@ -1772,15 +1730,7 @@
     "nodes": 0
    },
    {
-    "zone": 185,
-    "supply": "PRV_735165",
-    "kind": "PRV",
-    "head": 59.43,
-    "inlet_zone": 4,
-    "nodes": 4
-   },
-   {
-    "zone": 186,
+    "zone": 169,
     "supply": "PRV_735159",
     "kind": "PRV",
     "head": 68.74,
@@ -1788,15 +1738,15 @@
     "nodes": 0
    },
    {
-    "zone": 187,
+    "zone": 170,
     "supply": "PRV_735690",
     "kind": "PRV",
     "head": 72.5,
-    "inlet_zone": 0,
+    "inlet_zone": 6,
     "nodes": 0
    },
    {
-    "zone": 188,
+    "zone": 171,
     "supply": "PRV_740952",
     "kind": "PRV",
     "head": 79.93,
@@ -1804,15 +1754,15 @@
     "nodes": 0
    },
    {
-    "zone": 189,
+    "zone": 172,
     "supply": "PRV_740945",
     "kind": "PRV",
     "head": 67.52,
-    "inlet_zone": 11,
-    "nodes": 17
+    "inlet_zone": 15,
+    "nodes": 0
    },
    {
-    "zone": 190,
+    "zone": 173,
     "supply": "PRV_741097",
     "kind": "PRV",
     "head": 90.48,
@@ -1820,15 +1770,15 @@
     "nodes": 0
    },
    {
-    "zone": 191,
+    "zone": 174,
     "supply": "PRV_741111",
     "kind": "PRV",
     "head": 73.2,
     "inlet_zone": 15,
-    "nodes": 34
+    "nodes": 0
    },
    {
-    "zone": 192,
+    "zone": 175,
     "supply": "PRV_741112",
     "kind": "PRV",
     "head": 73.3,
@@ -1836,7 +1786,7 @@
     "nodes": 0
    },
    {
-    "zone": 193,
+    "zone": 176,
     "supply": "PRV_741107",
     "kind": "PRV",
     "head": 87.38,
@@ -1844,80 +1794,195 @@
     "nodes": 0
    },
    {
-    "zone": 194,
+    "zone": 177,
     "supply": "PRV_758564",
     "kind": "PRV",
     "head": 65.96,
     "inlet_zone": 0,
-    "nodes": 37
+    "nodes": 0
    },
    {
-    "zone": 195,
+    "zone": 178,
     "supply": "PRV_771051",
     "kind": "PRV",
     "head": 62.6,
     "inlet_zone": 0,
-    "nodes": 3
+    "nodes": 0
    },
    {
-    "zone": 196,
+    "zone": 179,
     "supply": "PRV_771052",
     "kind": "PRV",
     "head": 62.63,
     "inlet_zone": 0,
-    "nodes": 3
+    "nodes": 0
    },
    {
-    "zone": 197,
+    "zone": 180,
+    "supply": "PRV_861694",
+    "kind": "PRV",
+    "head": 73.7,
+    "inlet_zone": 11,
+    "nodes": 0
+   },
+   {
+    "zone": 181,
+    "supply": "PRV_861695",
+    "kind": "PRV",
+    "head": 73.86,
+    "inlet_zone": 11,
+    "nodes": 0
+   },
+   {
+    "zone": 182,
     "supply": "PRV_862938",
     "kind": "PRV",
     "head": 85.9,
-    "inlet_zone": 4,
+    "inlet_zone": 12,
     "nodes": 0
    }
   ],
-  "boundary_pipes_closed": 385,
-  "nodes_outside_band": 23462,
+  "boundary_pipes_closed": 314,
+  "nodes_outside_band": 32820,
   "nodes_restored_for_connectivity": 0,
-  "nodes_released_to_neighbour_zone": 8812,
-  "nodes_taken_by_reservoir_relaxed_pass": 5676,
+  "nodes_released_to_neighbour_zone": 7497,
+  "nodes_taken_by_reservoir_relaxed_pass": 837,
   "pumps_closed_without_zone": [
    "PU_169475",
-   "PU_169523",
+   "PU_169532",
+   "PU_169542",
+   "PU_169543",
    "PU_169549",
    "PU_169551",
    "PU_169561",
    "PU_169563",
    "PU_169565",
-   "PU_286098",
    "PU_486187",
    "PU_679461",
    "PU_685796",
    "PU_169560",
    "PU_741682"
   ],
+  "device_inlet_zone_changed": [
+   "PRV_253201",
+   "PRV_253579",
+   "PRV_253911",
+   "PRV_735053",
+   "PRV_735171",
+   "PRV_758564",
+   "PRV_771051",
+   "PRV_771052",
+   "PRV_862938"
+  ],
+  "sources_and_prvs_closed_without_zone": [
+   "RES_259551",
+   "PRV_253159",
+   "PRV_253270",
+   "PRV_253377",
+   "PRV_253695",
+   "PRV_253705",
+   "PRV_253761",
+   "PRV_253768",
+   "PRV_253843",
+   "PRV_253871",
+   "PRV_253884",
+   "PRV_253888",
+   "PRV_253911",
+   "PRV_253952",
+   "PRV_253986",
+   "PRV_254056",
+   "PRV_254061",
+   "PRV_254080",
+   "PRV_254088",
+   "PRV_254094",
+   "PRV_254114",
+   "PRV_254124",
+   "PRV_254150",
+   "PRV_254155",
+   "PRV_254158",
+   "PRV_254162",
+   "PRV_254172",
+   "PRV_254194",
+   "PRV_254226",
+   "PRV_254229",
+   "PRV_254278",
+   "PRV_254290",
+   "PRV_254295",
+   "PRV_254299",
+   "PRV_254302",
+   "PRV_254314",
+   "PRV_254325",
+   "PRV_254329",
+   "PRV_255108",
+   "PRV_255168",
+   "PRV_255390",
+   "PRV_256124",
+   "PRV_256294",
+   "PRV_257776",
+   "PRV_257972",
+   "PRV_258044",
+   "PRV_258277",
+   "PRV_259198",
+   "PRV_259303",
+   "PRV_259344",
+   "PRV_259384",
+   "PRV_259932",
+   "PRV_267859",
+   "PRV_475463",
+   "PRV_735053",
+   "PRV_735179",
+   "PRV_735171",
+   "PRV_735168",
+   "PRV_735159",
+   "PRV_735690",
+   "PRV_740952",
+   "PRV_740945",
+   "PRV_741097",
+   "PRV_741111",
+   "PRV_741112",
+   "PRV_741107",
+   "PRV_758564",
+   "PRV_771051",
+   "PRV_771052",
+   "PRV_861694",
+   "PRV_861695",
+   "PRV_862938",
+   "PRV_254235",
+   "PRV_257304",
+   "PRV_257305",
+   "PRV_258005",
+   "PRV_258020",
+   "PRV_258033",
+   "PRV_258052",
+   "PRV_259297",
+   "PRV_259372",
+   "PRV_259376",
+   "PRV_259389",
+   "PRV_643773",
+   "PRV_705063",
+   "PRV_735165"
+  ],
+  "hinted_nodes": 102591,
+  "hinted_nodes_in_other_zone_after_growth": 1553,
   "valve_anchoring": {
    "valves_on_pipes": 819,
    "meters_on_pipes": 0,
    "before": {
-    "boundary_pipes": 387,
-    "on_valve": 13,
+    "boundary_pipes": 315,
+    "on_valve": 23,
     "on_meter": 0
    },
-   "nodes_moved": 13,
+   "nodes_moved": 21,
    "after": {
-    "boundary_pipes": 385,
-    "on_valve": 25,
+    "boundary_pipes": 314,
+    "on_valve": 43,
     "on_meter": 0
    }
   }
  },
  "zone_separation_closures": [],
- "closed_pipes_reopened_to_avoid_orphans": [
-  "P8494",
-  "P8985"
- ],
- "components_total": 1144,
+ "closed_pipes_reopened_to_avoid_orphans": [],
+ "components_total": 1141,
  "components_kept": 2,
  "dropped_components_km_top10": [
   6.55,
@@ -1926,27 +1991,27 @@
   2.51,
   1.92,
   1.42,
-  1.42,
   1.25,
   1.22,
-  1.21
+  1.21,
+  1.17
  ],
- "dropped_km_total": 65.2,
+ "dropped_km_total": 63.3,
  "meters": {
-  "allocated RES": 130684,
+  "allocated RES": 130848,
   "allocated NR": 6136,
-  "no kept main within snap distance": 11549,
+  "no kept main within snap distance": 11385,
   "mesh block category Parkland": 1261,
   "outside mesh blocks": 5,
   "mesh block category Transport": 13,
   "mesh block category Water": 1
  },
  "demand_Lps": {
-  "residential_per_meter": 0.00491,
+  "residential_per_meter": 0.0049,
   "nonres_per_meter": 0.0269,
   "unbilled_authorised_scale": 1.0,
   "losses_total": 124.5,
-  "losses_L_per_km_per_s": 0.0467
+  "losses_L_per_km_per_s": 0.0466
  },
  "total_base_demand_Lps": 866.9,
  "pumps_sized_by_zone": {
@@ -1964,8 +2029,15 @@
     30.0
    ]
   },
+  "PU_169523": {
+   "zone_base_demand_Lps": 0.0,
+   "design_point": [
+    20.0,
+    30.0
+   ]
+  },
   "PU_169524": {
-   "zone_base_demand_Lps": 0.12,
+   "zone_base_demand_Lps": 0.04,
    "design_point": [
     20.0,
     30.0
@@ -1978,29 +2050,8 @@
     30.0
    ]
   },
-  "PU_169532": {
-   "zone_base_demand_Lps": 0.0,
-   "design_point": [
-    20.0,
-    30.0
-   ]
-  },
   "PU_169541": {
    "zone_base_demand_Lps": 0.0,
-   "design_point": [
-    20.0,
-    30.0
-   ]
-  },
-  "PU_169542": {
-   "zone_base_demand_Lps": 0.07,
-   "design_point": [
-    20.0,
-    30.0
-   ]
-  },
-  "PU_169543": {
-   "zone_base_demand_Lps": 0.01,
    "design_point": [
     20.0,
     30.0
@@ -2041,29 +2092,8 @@
     30.0
    ]
   },
-  "PU_283456": {
-   "zone_base_demand_Lps": 0.23,
-   "design_point": [
-    20.0,
-    30.0
-   ]
-  },
-  "PU_283457": {
-   "zone_base_demand_Lps": 0.04,
-   "design_point": [
-    20.0,
-    30.0
-   ]
-  },
-  "PU_498986": {
-   "zone_base_demand_Lps": 0.06,
-   "design_point": [
-    20.0,
-    30.0
-   ]
-  },
-  "PU_593714": {
-   "zone_base_demand_Lps": 0.1,
+  "PU_286098": {
+   "zone_base_demand_Lps": 0.33,
    "design_point": [
     20.0,
     30.0
@@ -2087,7 +2117,7 @@
    "target_hgl": 111.5,
    "design_point": [
     20.0,
-    11.1
+    10.0
    ],
    "zone_ground": [
     63.56,
@@ -2095,17 +2125,29 @@
    ],
    "outlet_control_setting_m": 45.77
   },
-  "PU_169524": {
-   "target_hgl": 148.6,
+  "PU_169523": {
+   "target_hgl": 121.7,
    "design_point": [
     20.0,
-    10.0
+    22.0
    ],
    "zone_ground": [
-    94.36,
-    121.65
+    94.66,
+    94.66
    ],
-   "outlet_control_setting_m": 28.26
+   "outlet_control_setting_m": 27.0
+  },
+  "PU_169524": {
+   "target_hgl": 148.8,
+   "design_point": [
+    20.0,
+    23.4
+   ],
+   "zone_ground": [
+    114.5,
+    121.83
+   ],
+   "outlet_control_setting_m": 28.44
   },
   "PU_169527": {
    "target_hgl": 50.5,
@@ -2119,53 +2161,17 @@
    ],
    "outlet_control_setting_m": 27.0
   },
-  "PU_169532": {
-   "target_hgl": 97.4,
-   "design_point": [
-    20.0,
-    10.0
-   ],
-   "zone_ground": [
-    69.7,
-    70.38
-   ],
-   "outlet_control_setting_m": 27.68
-  },
   "PU_169541": {
    "target_hgl": 155.8,
    "design_point": [
     20.0,
-    25.1
+    19.9
    ],
    "zone_ground": [
     127.45,
     128.79
    ],
    "outlet_control_setting_m": 27.0
-  },
-  "PU_169542": {
-   "target_hgl": 98.9,
-   "design_point": [
-    20.0,
-    10.0
-   ],
-   "zone_ground": [
-    68.1,
-    71.88
-   ],
-   "outlet_control_setting_m": 28.66
-  },
-  "PU_169543": {
-   "target_hgl": 121.0,
-   "design_point": [
-    20.0,
-    26.1
-   ],
-   "zone_ground": [
-    93.41,
-    93.98
-   ],
-   "outlet_control_setting_m": 27.39
   },
   "PU_169544": {
    "target_hgl": 110.8,
@@ -2195,7 +2201,7 @@
    "target_hgl": 197.9,
    "design_point": [
     20.0,
-    28.3
+    29.5
    ],
    "zone_ground": [
     132.19,
@@ -2227,100 +2233,160 @@
    ],
    "outlet_control_setting_m": 45.96
   },
-  "PU_283456": {
-   "target_hgl": 116.8,
-   "design_point": [
-    20.0,
-    16.4
-   ],
-   "zone_ground": [
-    36.82,
-    103.96
-   ],
-   "outlet_control_setting_m": 80.0
-  },
-  "PU_283457": {
-   "target_hgl": 115.4,
+  "PU_286098": {
+   "target_hgl": 100.9,
    "design_point": [
     20.0,
     10.0
    ],
    "zone_ground": [
-    35.41,
-    92.04
+    59.13,
+    73.91
    ],
-   "outlet_control_setting_m": 80.0
-  },
-  "PU_498986": {
-   "target_hgl": 99.6,
-   "design_point": [
-    20.0,
-    10.0
-   ],
-   "zone_ground": [
-    41.56,
-    72.55
-   ],
-   "outlet_control_setting_m": 57.99
-  },
-  "PU_593714": {
-   "target_hgl": 130.0,
-   "design_point": [
-    20.0,
-    24.5
-   ],
-   "zone_ground": [
-    49.97,
-    117.45
-   ],
-   "outlet_control_setting_m": 80.0
+   "outlet_control_setting_m": 41.78
   },
   "PRV_246920": {
-   "target_hgl": 38.1,
-   "setting_m": 31.65,
+   "target_hgl": 36.3,
+   "setting_m": 29.84,
    "zone_ground": [
     3.91,
-    11.12
+    9.31
    ]
   },
   "PRV_246921": {
-   "target_hgl": 36.5,
-   "setting_m": 28.55,
+   "target_hgl": 39.2,
+   "setting_m": 31.32,
    "zone_ground": [
-    7.65,
-    9.46
+    5.17,
+    12.23
+   ]
+  },
+  "PRV_246982": {
+   "target_hgl": 58.5,
+   "setting_m": 27.48,
+   "zone_ground": [
+    9.07,
+    31.5
+   ]
+  },
+  "PRV_246985": {
+   "target_hgl": 44.3,
+   "setting_m": 27.01,
+   "zone_ground": [
+    17.26,
+    17.27
    ]
   },
   "PRV_247589": {
-   "target_hgl": 134.7,
-   "setting_m": 15.0,
+   "target_hgl": 139.9,
+   "setting_m": 16.04,
    "zone_ground": [
     123.87,
     123.87
    ]
   },
   "PRV_247602": {
-   "target_hgl": 134.7,
+   "target_hgl": 139.9,
    "setting_m": 15.0,
    "zone_ground": [
     127.44,
     127.44
    ]
   },
-  "PRV_252619": {
-   "target_hgl": 103.1,
+  "PRV_247705": {
+   "target_hgl": 87.7,
    "setting_m": 27.0,
    "zone_ground": [
-    75.53,
-    76.13
+    37.46,
+    60.67
+   ]
+  },
+  "PRV_252324": {
+   "target_hgl": 75.4,
+   "setting_m": 41.11,
+   "zone_ground": [
+    22.4,
+    48.39
+   ]
+  },
+  "PRV_252619": {
+   "target_hgl": 107.5,
+   "setting_m": 31.37,
+   "zone_ground": [
+    27.5,
+    84.04
    ]
   },
   "PRV_252625": {
    "target_hgl": 38.8,
    "setting_m": 27.0,
    "zone_ground": [
-    8.13,
+    11.75,
     11.75
+   ]
+  },
+  "PRV_252651": {
+   "target_hgl": 36.3,
+   "setting_m": 27.41,
+   "zone_ground": [
+    2.85,
+    9.28
+   ]
+  },
+  "PRV_252675": {
+   "target_hgl": 45.8,
+   "setting_m": 27.0,
+   "zone_ground": [
+    18.46,
+    18.76
+   ]
+  },
+  "PRV_253194": {
+   "target_hgl": 84.4,
+   "setting_m": 62.81,
+   "zone_ground": [
+    4.43,
+    73.91
+   ]
+  },
+  "PRV_253195": {
+   "target_hgl": 52.3,
+   "setting_m": 29.94,
+   "zone_ground": [
+    3.74,
+    25.32
+   ]
+  },
+  "PRV_253201": {
+   "target_hgl": 51.3,
+   "setting_m": 37.38,
+   "zone_ground": [
+    13.36,
+    24.34
+   ]
+  },
+  "PRV_253208": {
+   "target_hgl": 101.6,
+   "setting_m": 15.0,
+   "zone_ground": [
+    21.63,
+    84.45
+   ]
+  },
+  "PRV_253233": {
+   "target_hgl": 75.9,
+   "setting_m": 27.32,
+   "zone_ground": [
+    48.09,
+    48.91
+   ]
+  },
+  "PRV_253235": {
+   "target_hgl": 42.1,
+   "setting_m": 27.0,
+   "zone_ground": [
+    15.03,
+    15.08
    ]
   },
   "PRV_253358": {
@@ -2332,35 +2398,59 @@
    ]
   },
   "PRV_253359": {
-   "target_hgl": 104.0,
-   "setting_m": 40.5,
+   "target_hgl": 87.6,
+   "setting_m": 24.04,
    "zone_ground": [
     35.89,
-    77.03
+    60.57
    ]
   },
   "PRV_253579": {
-   "target_hgl": 34.7,
-   "setting_m": 27.0,
+   "target_hgl": 44.4,
+   "setting_m": 36.76,
    "zone_ground": [
-    6.4,
-    7.69
+    4.48,
+    17.45
    ]
   },
   "PRV_253587": {
-   "target_hgl": 64.3,
-   "setting_m": 54.61,
+   "target_hgl": 36.8,
+   "setting_m": 27.09,
    "zone_ground": [
-    0.23,
-    37.3
+    9.69,
+    9.78
+   ]
+  },
+  "PRV_253617": {
+   "target_hgl": 83.0,
+   "setting_m": 68.72,
+   "zone_ground": [
+    3.03,
+    75.11
    ]
   },
   "PRV_253618": {
-   "target_hgl": 66.3,
-   "setting_m": 32.19,
+   "target_hgl": 61.3,
+   "setting_m": 27.16,
    "zone_ground": [
-    23.69,
-    39.33
+    34.14,
+    34.3
+   ]
+  },
+  "PRV_253652": {
+   "target_hgl": 38.2,
+   "setting_m": 27.18,
+   "zone_ground": [
+    10.87,
+    11.19
+   ]
+  },
+  "PRV_253698": {
+   "target_hgl": 44.2,
+   "setting_m": 27.0,
+   "zone_ground": [
+    17.23,
+    17.23
    ]
   },
   "PRV_253797": {
@@ -2372,75 +2462,99 @@
    ]
   },
   "PRV_253809": {
-   "target_hgl": 53.0,
-   "setting_m": 37.57,
+   "target_hgl": 53.8,
+   "setting_m": 38.41,
    "zone_ground": [
-    11.97,
-    25.99
+    9.38,
+    26.83
    ]
   },
-  "PRV_253843": {
-   "target_hgl": 99.5,
-   "setting_m": 29.71,
+  "PRV_253837": {
+   "target_hgl": 68.7,
+   "setting_m": 40.29,
    "zone_ground": [
-    60.59,
-    72.54
-   ]
-  },
-  "PRV_253871": {
-   "target_hgl": 89.6,
-   "setting_m": 27.01,
-   "zone_ground": [
-    62.51,
-    62.64
-   ]
-  },
-  "PRV_253884": {
-   "target_hgl": 79.1,
-   "setting_m": 27.0,
-   "zone_ground": [
-    51.91,
-    52.07
-   ]
-  },
-  "PRV_253888": {
-   "target_hgl": 89.6,
-   "setting_m": 27.02,
-   "zone_ground": [
-    62.51,
-    62.64
+    15.95,
+    41.71
    ]
   },
   "PRV_253918": {
-   "target_hgl": 51.4,
-   "setting_m": 30.56,
+   "target_hgl": 47.8,
+   "setting_m": 27.01,
    "zone_ground": [
-    9.9,
-    24.35
+    20.56,
+    20.8
    ]
   },
-  "PRV_253952": {
-   "target_hgl": 41.6,
-   "setting_m": 26.88,
+  "PRV_253924": {
+   "target_hgl": 67.4,
+   "setting_m": 27.47,
    "zone_ground": [
-    5.01,
-    14.64
+    34.75,
+    40.45
+   ]
+  },
+  "PRV_253947": {
+   "target_hgl": 35.7,
+   "setting_m": 27.0,
+   "zone_ground": [
+    8.31,
+    8.72
    ]
   },
   "PRV_254001": {
    "target_hgl": 32.2,
    "setting_m": 27.04,
    "zone_ground": [
-    4.93,
+    5.01,
     5.22
    ]
   },
-  "PRV_254162": {
-   "target_hgl": 55.1,
-   "setting_m": 37.73,
+  "PRV_254073": {
+   "target_hgl": 38.9,
+   "setting_m": 29.53,
    "zone_ground": [
-    13.18,
-    28.06
+    6.26,
+    11.89
+   ]
+  },
+  "PRV_254257": {
+   "target_hgl": 58.5,
+   "setting_m": 27.0,
+   "zone_ground": [
+    26.23,
+    31.49
+   ]
+  },
+  "PRV_254261": {
+   "target_hgl": 65.3,
+   "setting_m": 28.17,
+   "zone_ground": [
+    33.5,
+    38.34
+   ]
+  },
+  "PRV_254318": {
+   "target_hgl": 50.9,
+   "setting_m": 27.02,
+   "zone_ground": [
+    23.88,
+    23.9
+   ]
+  },
+  "PRV_254336": {
+   "target_hgl": 72.4,
+   "setting_m": 36.29,
+   "zone_ground": [
+    33.17,
+    45.42
+   ]
+  },
+  "PRV_254344": {
+   "target_hgl": 73.6,
+   "setting_m": 33.5,
+   "zone_ground": [
+    27.96,
+    46.62
    ]
   },
   "PRV_254375": {
@@ -2452,11 +2566,11 @@
    ]
   },
   "PRV_255203": {
-   "target_hgl": 133.7,
-   "setting_m": 38.16,
+   "target_hgl": 133.0,
+   "setting_m": 37.46,
    "zone_ground": [
-    86.76,
-    106.74
+    68.18,
+    106.04
    ]
   },
   "PRV_255204": {
@@ -2467,20 +2581,36 @@
     91.52
    ]
   },
-  "PRV_257304": {
-   "target_hgl": 88.9,
-   "setting_m": 27.0,
+  "PRV_256186": {
+   "target_hgl": 61.3,
+   "setting_m": 27.14,
    "zone_ground": [
-    61.71,
-    61.89
+    34.15,
+    34.29
    ]
   },
-  "PRV_257305": {
-   "target_hgl": 88.8,
+  "PRV_256212": {
+   "target_hgl": 66.3,
+   "setting_m": 27.49,
+   "zone_ground": [
+    38.55,
+    39.29
+   ]
+  },
+  "PRV_256654": {
+   "target_hgl": 98.5,
+   "setting_m": 26.9,
+   "zone_ground": [
+    46.75,
+    71.52
+   ]
+  },
+  "PRV_257895": {
+   "target_hgl": 38.3,
    "setting_m": 27.0,
    "zone_ground": [
-    61.7,
-    61.85
+    11.32,
+    11.32
    ]
   },
   "PRV_257958": {
@@ -2491,52 +2621,52 @@
     6.86
    ]
   },
+  "PRV_257960": {
+   "target_hgl": 49.6,
+   "setting_m": 34.78,
+   "zone_ground": [
+    1.63,
+    22.56
+   ]
+  },
   "PRV_257970": {
-   "target_hgl": 35.1,
-   "setting_m": 27.32,
+   "target_hgl": 35.6,
+   "setting_m": 27.83,
    "zone_ground": [
     7.76,
-    8.08
+    8.59
    ]
   },
-  "PRV_258005": {
-   "target_hgl": 44.5,
-   "setting_m": 27.23,
+  "PRV_257971": {
+   "target_hgl": 37.4,
+   "setting_m": 27.01,
    "zone_ground": [
-    17.3,
-    17.53
-   ]
-  },
-  "PRV_258020": {
-   "target_hgl": 93.6,
-   "setting_m": 79.34,
-   "zone_ground": [
-    13.55,
-    72.34
-   ]
-  },
-  "PRV_258033": {
-   "target_hgl": 52.1,
-   "setting_m": 34.73,
-   "zone_ground": [
-    8.89,
-    25.1
-   ]
-  },
-  "PRV_258052": {
-   "target_hgl": 61.4,
-   "setting_m": 23.47,
-   "zone_ground": [
-    12.36,
-    34.45
+    10.36,
+    10.42
    ]
   },
   "PRV_258652": {
-   "target_hgl": 131.5,
-   "setting_m": 15.0,
+   "target_hgl": 141.9,
+   "setting_m": 15.01,
    "zone_ground": [
     126.93,
     126.93
+   ]
+  },
+  "PRV_258658": {
+   "target_hgl": 100.2,
+   "setting_m": 31.4,
+   "zone_ground": [
+    52.42,
+    73.18
+   ]
+  },
+  "PRV_259003": {
+   "target_hgl": 38.9,
+   "setting_m": 27.06,
+   "zone_ground": [
+    11.85,
+    11.91
    ]
   },
   "PRV_259222": {
@@ -2547,20 +2677,20 @@
     71.99
    ]
   },
+  "PRV_259335": {
+   "target_hgl": 81.7,
+   "setting_m": 28.9,
+   "zone_ground": [
+    52.84,
+    54.74
+   ]
+  },
   "PRV_259351": {
    "target_hgl": 85.8,
    "setting_m": 27.06,
    "zone_ground": [
     58.74,
     58.85
-   ]
-  },
-  "PRV_267859": {
-   "target_hgl": 65.1,
-   "setting_m": 21.34,
-   "zone_ground": [
-    21.38,
-    38.09
    ]
   },
   "PRV_272820": {
@@ -2571,12 +2701,28 @@
     75.0
    ]
   },
-  "PRV_475463": {
-   "target_hgl": 96.6,
-   "setting_m": 26.19,
+  "PRV_283842": {
+   "target_hgl": 98.6,
+   "setting_m": 27.0,
    "zone_ground": [
-    41.01,
-    69.61
+    71.5,
+    71.62
+   ]
+  },
+  "PRV_476769": {
+   "target_hgl": 43.2,
+   "setting_m": 28.61,
+   "zone_ground": [
+    12.23,
+    16.15
+   ]
+  },
+  "PRV_476770": {
+   "target_hgl": 52.9,
+   "setting_m": 37.41,
+   "zone_ground": [
+    13.21,
+    25.89
    ]
   },
   "PRV_497964": {
@@ -2603,8 +2749,16 @@
     64.84
    ]
   },
+  "PRV_643769": {
+   "target_hgl": 99.1,
+   "setting_m": 27.0,
+   "zone_ground": [
+    71.9,
+    72.11
+   ]
+  },
   "PRV_674211": {
-   "target_hgl": 105.7,
+   "target_hgl": 108.7,
    "setting_m": 15.0,
    "zone_ground": [
     98.9,
@@ -2612,67 +2766,19 @@
    ]
   },
   "PRV_705044": {
-   "target_hgl": 105.7,
+   "target_hgl": 108.7,
    "setting_m": 15.0,
    "zone_ground": [
     98.84,
-    98.94
+    98.84
    ]
   },
-  "PRV_735053": {
-   "target_hgl": 48.2,
-   "setting_m": 27.0,
+  "PRV_735043": {
+   "target_hgl": 43.5,
+   "setting_m": 27.12,
    "zone_ground": [
-    21.01,
-    21.17
-   ]
-  },
-  "PRV_735165": {
-   "target_hgl": 46.4,
-   "setting_m": 27.0,
-   "zone_ground": [
-    19.37,
-    19.43
-   ]
-  },
-  "PRV_740945": {
-   "target_hgl": 55.4,
-   "setting_m": 27.91,
-   "zone_ground": [
-    25.86,
-    28.43
-   ]
-  },
-  "PRV_741111": {
-   "target_hgl": 62.4,
-   "setting_m": 29.21,
-   "zone_ground": [
-    29.77,
-    35.41
-   ]
-  },
-  "PRV_758564": {
-   "target_hgl": 52.9,
-   "setting_m": 26.98,
-   "zone_ground": [
-    17.26,
-    25.94
-   ]
-  },
-  "PRV_771051": {
-   "target_hgl": 49.7,
-   "setting_m": 27.06,
-   "zone_ground": [
-    22.6,
-    22.66
-   ]
-  },
-  "PRV_771052": {
-   "target_hgl": 49.7,
-   "setting_m": 27.05,
-   "zone_ground": [
-    22.63,
-    22.68
+    16.27,
+    16.49
    ]
   }
  },
@@ -2689,42 +2795,50 @@
   "PRV_735321"
  ],
  "prvs_replaced_as_stub": [
-  "PRV_246921",
+  "PRV_246985",
   "PRV_247589",
   "PRV_247602",
+  "PRV_252625",
+  "PRV_252675",
+  "PRV_253235",
+  "PRV_253587",
+  "PRV_253618",
+  "PRV_253698",
   "PRV_253797",
+  "PRV_253947",
+  "PRV_254001",
+  "PRV_254318",
   "PRV_255204",
-  "PRV_257305",
-  "PRV_257970",
+  "PRV_257895",
+  "PRV_257971",
   "PRV_258652",
+  "PRV_259003",
   "PRV_259351",
+  "PRV_283842",
   "PRV_497964",
   "PRV_497967",
+  "PRV_643769",
   "PRV_658499",
   "PRV_674211",
   "PRV_705044",
-  "PRV_735165",
   "PRV_735321",
-  "PRV_771051",
-  "PRV_771052",
   "PC_169514",
   "PC_169522",
+  "PC_169523",
   "PC_169527",
-  "PC_169532",
   "PC_169541",
   "PC_169550",
   "PC_169558",
-  "PC_169564",
-  "PC_498986"
+  "PC_169564"
  ],
  "model": {
-  "junctions": 102211,
-  "reservoirs": 18,
-  "pipes": 105624,
-  "closed_pipes": 390,
+  "junctions": 102321,
+  "reservoirs": 19,
+  "pipes": 105759,
+  "closed_pipes": 322,
   "pumps": 35,
-  "prvs": 145,
-  "pipe_km": 2666.7,
+  "prvs": 134,
+  "pipe_km": 2668.7,
   "base_demand_Lps": 866.9
  },
  "config": {
@@ -2735,6 +2849,9 @@
   "node_snap": 0.5,
   "structure_link_max": 100.0,
   "structure_cluster": 150.0,
+  "structure_cluster_separate": [
+   "259551"
+  ],
   "sources_outflow_only": true,
   "orient_prvs_by_flow": false,
   "prv_stub_max_nodes": 5,
@@ -2750,7 +2867,7 @@
   "clearwater_dz": 15.0,
   "reservoir_level": 5.0,
   "elevated_level": 25.0,
-  "use_lidar_levels": false,
+  "use_lidar_levels": true,
   "lidar_min_radius": 4.0,
   "lidar_min_depth": 2.0,
   "lidar_elevated_min_height": 10.0,
@@ -2777,6 +2894,10 @@
   "min_length": 0.1,
   "keep_only_sourced_components": true,
   "gap_bridge_tol": 2.0,
+  "gap_bridge_trunk": [
+   10.0,
+   300
+  ],
   "valve_junction_rule": "zone_minority",
   "zone_design_sources": false,
   "zone_source_min_km": 2.0,
@@ -2808,7 +2929,12 @@
   "pump_zone_peak_factor": 4.0,
   "band_relax_reservoirs": true,
   "band_relax_reach": 2000.0,
-  "band_supply_hints": false,
+  "band_supply_hints": true,
+  "band_lock_supply_paths": true,
+  "band_close_station_hubs": true,
+  "band_prv_trunk_flag": true,
+  "band_close_idle": true,
+  "reconnect_directional": true,
   "pipe_uses": [
    "Reticulation",
    "Trunk"
@@ -2853,18 +2979,14 @@
    ],
    "Springwood HL": [
     "259570",
-    "259571",
-    "259551"
+    "259571"
    ],
    "Elevated": [
-    "259551",
-    "259570",
-    "259571"
+    "259551"
    ],
    "HL": [
     "259570",
-    "259571",
-    "259551"
+    "259571"
    ],
    "Kimberley Park": [
     "259548",
@@ -2875,8 +2997,7 @@
     "259567"
    ],
    "Illaweena": [
-    "259566",
-    "259550"
+    "259566"
    ],
    "Mt Warren": [
     "259580"

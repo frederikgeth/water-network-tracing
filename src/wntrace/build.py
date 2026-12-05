@@ -530,7 +530,7 @@ class Builder:
                 up, dn = (n, n2) if z_this >= z_other else (n2, n)  # PRV: high terrain -> low terrain
                 vid = f"PRV_{re.sub(r'[^A-Za-z0-9]', '', str(dv['src'][0][1] or '')) or len(links)}"[:31]
                 links.append(dict(id=vid, kind="PRV", n1=up, n2=dn, diam=l["diam"], setting=C["prv_setting"],
-                                  coords=[nodes[up]["xy"], nodes[dn]["xy"]], src=dv["src"]))
+                                  coords=[nodes[up]["xy"], nodes[dn]["xy"]], src=dv["src"], trunk=l.get("trunk", False)))
                 dev_report["PRV placed"] += 1
         self.report["devices"] = dict(dev_report)
 
@@ -709,12 +709,13 @@ class Builder:
             pr = H - nodes[n]["elev"]
             return max(0.0, pcomf - pr, pr - pmax)
 
-        tdn = C.get("band_prv_trunk_dn")  # a PRV zone never takes a trunk-main node (all pipes >= tdn) whose mains are
-        trunk = {}                        # larger than the PRV's own: the trunk carries its inlet zone's supply past it
-        for n in range(len(nodes)):
-            ds = [links[lj]["diam"] for lj in adj[n] if links[lj]["kind"] == "PIPE"]
-            if tdn and ds and min(ds) >= tdn:
-                trunk[n] = min(ds)
+        # a PRV zone never takes a node on a trunk main (a pipe >= band_prv_trunk_dn, or flagged `trunk` by the adapter
+        # with band_prv_trunk_flag): the trunk carries its inlet zone's supply past the PRV, which sits on a branch.
+        # A PRV placed on a trunk main itself regulates along it, so its zone may take trunk nodes.
+        tdn, tflag = C.get("band_prv_trunk_dn"), C.get("band_prv_trunk_flag", False)
+        trunk = {n for n in range(len(nodes)) if (tdn or tflag) and any(
+            links[lj]["kind"] == "PIPE" and ((tdn and links[lj]["diam"] >= tdn) or (tflag and links[lj].get("trunk")))
+            for lj in adj[n])}
 
         def grow(seeds, devices=False, relaxed=False):
             """Multi-source Dijkstra over open pipes; seeds = [(zone, node)].
@@ -732,7 +733,7 @@ class Builder:
                 inlet = zinfo[z].get("inlet_zone")
                 if (z, n) in seen or n in got or n in zinfo[z].get("forbid", ()) or (n in locked and firm.get(n) != z):
                     continue
-                if p is not None and trunk.get(n, 0) > zinfo[z].get("_diam", 1e9):
+                if p is not None and n in trunk and zinfo[z]["kind"] == "PRV" and not zinfo[z].get("_trunk"):
                     continue
                 if n in firm and firm[n] != z and not (relaxed and (firm[n] == inlet or zinfo[z]["kind"] == "RES")):
                     continue
@@ -832,7 +833,7 @@ class Builder:
                 z = len(zinfo)
                 zinfo.append(dict(zone=z, supply=l["id"], kind=l["kind"], head=round(H, 2), inlet_zone=zi,
                                   forbid={l["n1"]}, _refs=zinfo[zi]["_refs"], _path=path if lock_paths else set(),
-                                  _inlet=l["n1"], **({"_diam": l["diam"]} if l["kind"] == "PRV" else {})))
+                                  _inlet=l["n1"], _trunk=bool(l.get("trunk") or (tdn and l.get("diam", 0) >= tdn))))
                 zhead[z] = H
                 zinfo[-1]["seed"] = l["n2"]
                 new.append((z, l["n2"]))
@@ -955,7 +956,7 @@ class Builder:
             zi.pop("_refs", None)
             zi.pop("_path", None)
             zi.pop("_inlet", None)
-            zi.pop("_diam", None)
+            zi.pop("_trunk", None)
             if zi["kind"] == "PUMP" and zi["nodes"] == 0:  # a booster without a zone of its own would only circulate
                 for l in links:
                     if l["id"] == zi["supply"]:
