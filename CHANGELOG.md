@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `band_close_idle` no longer clears `cv` on the reservoirs it closes: that worked around the writer bug fixed
+  below. Logan, Gold Coast and Townsville rebuild byte-identical.
 - Fix: the `[PIPES]` writer wrote a closed pipe that carries a check valve as `CV`, i.e. open. The links of
   inactive sources (closed, outflow-only) are now written `Closed`. Townsville: `L_WTP_DWTP` and `L_RES_RES28`
   become `Closed`; hydraulics unchanged, since both reservoirs sit ~50 m below the network head and the check
