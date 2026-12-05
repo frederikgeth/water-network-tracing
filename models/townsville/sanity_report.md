@@ -18,7 +18,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
 | Avg-day peak hour: trunk length with > 5 m/km | 0.2% | PASS |
 | Avg-day peak hour: reservoir gross inflow (circulation artefact) | 0.0 L/s vs net 2409.1 | PASS |
 | Design peak day x peak hour: demand below 22 m | 7.6% | WARN |
-| EPANET 2.2 runs 24 h extended period | 25 steps, warnings 246 | PASS |
+| EPANET 2.2 runs 24 h extended period | 25 steps, warnings 247 | PASS |
 | EPANET: hydraulically balanced at every step | 0 unbalanced steps | PASS |
 | EPANET: peak-hour demand below 22 m | 5.3% | FAIL |
 | EPANET vs WNTR: peak-hour demand below 22 m | 5.3% vs 5.3% | PASS |
@@ -94,7 +94,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
   "share_customer_demand_above_80m": 0.0103,
   "share_pipe_length_v_above_2.0": 0.001,
   "share_pipe_length_v_above_2.5": 0.0002,
-  "share_trunk_length_headloss_above_5m_per_km": 0.0019,
+  "share_trunk_length_headloss_above_5m_per_km": 0.0018,
   "reservoir_net_supply_Lps": 2409.1,
   "reservoir_gross_inflow_Lps": 0.0,
   "prv_closed": 18,
@@ -177,7 +177,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
   "warnings": {
    "WARNING: Negative pressures": 25,
    "WARNING: PRV X open but cannot deliver pressure": 25,
-   "WARNING: Pump X closed because cannot deliver head": 121,
+   "WARNING: Pump X closed because cannot deliver head": 122,
    "WARNING: Node X disconnected": 50,
    "WARNING: System disconnected because of Link X": 25
   }

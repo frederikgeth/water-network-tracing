@@ -35,6 +35,196 @@
    ]
   ]
  ],
+ "reservoirs": {
+  "WTP_DWTP": {
+   "head": 27.15,
+   "ground": 24.15
+  },
+  "WTP_GWTP": {
+   "head": 9.27,
+   "ground": 6.27
+  },
+  "WTP_NWTP": {
+   "head": 197.87,
+   "ground": 194.87
+  },
+  "WTP_PWTP": {
+   "head": 901.72,
+   "ground": 898.72
+  },
+  "WTP_COT265": {
+   "head": 321.57,
+   "ground": 318.57
+  },
+  "RES_14395": {
+   "head": 107.36,
+   "ground": 102.36
+  },
+  "RES_2": {
+   "head": 94.84,
+   "ground": 89.84
+  },
+  "RES_14396": {
+   "head": 41.58,
+   "ground": 36.58
+  },
+  "RES_0": {
+   "head": 87.24,
+   "ground": 82.24
+  },
+  "RES_37213": {
+   "head": 12.95,
+   "ground": 7.95
+  },
+  "RES_62121": {
+   "head": 15.62,
+   "ground": 10.62
+  },
+  "RES_COT454": {
+   "head": 103.61,
+   "ground": 98.61
+  },
+  "RES_COT539": {
+   "head": 59.28,
+   "ground": 54.28
+  },
+  "RES_COT546": {
+   "head": 73.25,
+   "ground": 68.25
+  },
+  "RES_COT66": {
+   "head": 103.74,
+   "ground": 98.74
+  },
+  "RES_38238": {
+   "head": 82.94,
+   "ground": 77.94
+  },
+  "RES_3963": {
+   "head": 59.63,
+   "ground": 54.63
+  },
+  "RES_4112": {
+   "head": 80.29,
+   "ground": 75.29
+  },
+  "RES_PonRdR": {
+   "head": 73.09,
+   "ground": 68.09
+  },
+  "RES_03275": {
+   "head": 140.47,
+   "ground": 135.47
+  },
+  "RES_17": {
+   "head": 61.84,
+   "ground": 56.84
+  },
+  "RES_TCR": {
+   "head": 107.53,
+   "ground": 102.53
+  },
+  "RES_0349": {
+   "head": 68.88,
+   "ground": 63.88
+  },
+  "RES_03305": {
+   "head": 145.85,
+   "ground": 140.85
+  },
+  "RES_09353": {
+   "head": 56.24,
+   "ground": 51.24
+  },
+  "RES_12106": {
+   "head": 83.28,
+   "ground": 78.28
+  },
+  "RES_COT566": {
+   "head": 69.4,
+   "ground": 64.4
+  },
+  "RES_3711": {
+   "head": 73.76,
+   "ground": 68.76
+  },
+  "RES_6570": {
+   "head": 121.91,
+   "ground": 116.91
+  },
+  "RES_W1382": {
+   "head": 8.85,
+   "ground": 3.85
+  },
+  "RES_W122103": {
+   "head": 70.19,
+   "ground": 65.19
+  },
+  "RES_W108111": {
+   "head": 50.77,
+   "ground": 45.77
+  },
+  "RES_5470": {
+   "head": 126.95,
+   "ground": 121.95
+  },
+  "RES_RES56": {
+   "head": 11.87,
+   "ground": 6.87
+  },
+  "RES_RES28": {
+   "head": 28.16,
+   "ground": 23.16
+  },
+  "RES_SVLLR": {
+   "head": 38.06,
+   "ground": 33.06
+  },
+  "RES_RES7": {
+   "head": 44.46,
+   "ground": 39.46
+  },
+  "RES_YonHtR": {
+   "head": 112.59,
+   "ground": 107.59
+  },
+  "RES_WulgR": {
+   "head": 90.46,
+   "ground": 85.46
+  },
+  "RES_DR1A": {
+   "head": 75.05,
+   "ground": 70.05
+  },
+  "RES_RsRdgR": {
+   "head": 123.01,
+   "ground": 118.01
+  },
+  "RES_DR2": {
+   "head": 60.15,
+   "ground": 55.15
+  },
+  "RES_31286": {
+   "head": 42.73,
+   "ground": 37.73
+  },
+  "RES_CastleHillRes": {
+   "head": 269.97,
+   "ground": 264.97
+  },
+  "RES_HsBBT": {
+   "head": 126.52,
+   "ground": 121.52
+  },
+  "RES_PalR": {
+   "head": 905.21,
+   "ground": 900.21
+  },
+  "RES_ElliotSprR": {
+   "head": 87.69,
+   "ground": 82.69
+  }
+ },
  "inactive_sources": [
   "WTP_DWTP",
   "RES_RES28"

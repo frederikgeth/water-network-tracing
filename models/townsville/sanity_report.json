@@ -65,7 +65,7 @@
   "share_customer_demand_above_80m": 0.0103,
   "share_pipe_length_v_above_2.0": 0.001,
   "share_pipe_length_v_above_2.5": 0.0002,
-  "share_trunk_length_headloss_above_5m_per_km": 0.0019,
+  "share_trunk_length_headloss_above_5m_per_km": 0.0018,
   "reservoir_net_supply_Lps": 2409.1,
   "reservoir_gross_inflow_Lps": 0.0,
   "prv_closed": 18,
@@ -148,7 +148,7 @@
   "warnings": {
    "WARNING: Negative pressures": 25,
    "WARNING: PRV X open but cannot deliver pressure": 25,
-   "WARNING: Pump X closed because cannot deliver head": 121,
+   "WARNING: Pump X closed because cannot deliver head": 122,
    "WARNING: Node X disconnected": 50,
    "WARNING: System disconnected because of Link X": 25
   }
