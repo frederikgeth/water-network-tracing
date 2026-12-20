@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Townsville and Gold Coast: `flip_devices_into_dead_pockets = true` (#4). 3 and 11 devices pointed out of pockets
+  that no source reaches; two pockets in each city carried demand, so the hydraulic equations had no solution.
+  EPANET's `Node X disconnected` and `System disconnected` warnings are gone (warnings 246 -> 120 and 309 -> 140);
+  pressure checks are unchanged.
 - `band_supply_hints`: published zone maps can limit which reservoir supplies a pipe in the band-zone inference.
   Tried for Logan (reservoir zone of each DMA mapped to reservoirs) and left off there: pump-fed zones are not yet
   grown from their pumps, so peak-hour pressures got worse.

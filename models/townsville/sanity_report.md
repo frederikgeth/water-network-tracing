@@ -18,7 +18,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
 | Avg-day peak hour: trunk length with > 5 m/km | 0.2% | PASS |
 | Avg-day peak hour: reservoir gross inflow (circulation artefact) | 0.0 L/s vs net 2409.1 | PASS |
 | Design peak day x peak hour: demand below 22 m | 7.6% | WARN |
-| EPANET 2.2 runs 24 h extended period | 25 steps, warnings 246 | PASS |
+| EPANET 2.2 runs 24 h extended period | 25 steps, warnings 120 | PASS |
 | EPANET: hydraulically balanced at every step | 0 unbalanced steps | PASS |
 | EPANET: peak-hour demand below 22 m | 5.3% | FAIL |
 | EPANET vs WNTR: peak-hour demand below 22 m | 5.3% vs 5.3% | PASS |
@@ -66,7 +66,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
   "reservoir_net_supply_Lps": 33.0,
   "reservoir_gross_inflow_Lps": 0.0,
   "prv_closed": 27,
-  "prv_active": 18,
+  "prv_active": 19,
   "pumps_open": 21
  },
  "avg_day_night": {
@@ -82,7 +82,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
   "reservoir_net_supply_Lps": 660.4,
   "reservoir_gross_inflow_Lps": 0.0,
   "prv_closed": 24,
-  "prv_active": 18,
+  "prv_active": 19,
   "pumps_open": 21
  },
  "avg_day_peak_hour": {
@@ -98,7 +98,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
   "reservoir_net_supply_Lps": 2409.1,
   "reservoir_gross_inflow_Lps": 0.0,
   "prv_closed": 18,
-  "prv_active": 20,
+  "prv_active": 21,
   "pumps_open": 21
  },
  "peak_day_peak_hour": {
@@ -114,7 +114,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
   "reservoir_net_supply_Lps": 4517.1,
   "reservoir_gross_inflow_Lps": 0.0,
   "prv_closed": 16,
-  "prv_active": 20,
+  "prv_active": 21,
   "pumps_open": 21
  },
  "fire_flow": {
@@ -176,10 +176,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
   "share_customer_demand_below_22m_peak": 0.0533,
   "warnings": {
    "WARNING: Negative pressures": 25,
-   "WARNING: PRV X open but cannot deliver pressure": 25,
-   "WARNING: Pump X closed because cannot deliver head": 121,
-   "WARNING: Node X disconnected": 50,
-   "WARNING: System disconnected because of Link X": 25
+   "WARNING: Pump X closed because cannot deliver head": 95
   }
  }
 }
