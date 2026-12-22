@@ -6,14 +6,6 @@
   "PU_30701"
  ],
  "bypassed_devices_removed": {
-  "PU_COT423": 28.8,
-  "PU_30689": 28.8,
-  "PU_0398": 15.4,
-  "PU_33540": 7.4,
-  "PU_30695": 9.3,
-  "PU_65278": 15.7,
-  "PU_KulburnBooster": 59.1,
-  "PU_RRDWPS": 30.2,
   "PRV_V18086": 6.6,
   "PRV_V18584": 1.2,
   "PRV_V19047": 13.6,
@@ -22,7 +14,15 @@
   "PRV_30746": 15.9,
   "PRV_30756": 9.1,
   "PRV_V21269": 39.4,
-  "PRV_V21270": 40.5
+  "PRV_V21270": 40.5,
+  "PU_COT423": 28.8,
+  "PU_30689": 28.8,
+  "PU_0398": 15.4,
+  "PU_33540": 7.4,
+  "PU_30695": 9.3,
+  "PU_65278": 15.7,
+  "PU_KulburnBooster": 59.1,
+  "PU_RRDWPS": 30.2
  },
  "bypassed_prvs_made_pipes": {
   "PRV_V1323": 5017.2,
@@ -46,10 +46,10 @@
  },
  "bypassed_devices_left": {
   "PU_14129": 996.8,
-  "PU_33499": 760.2,
+  "PU_33499": 759.0,
   "PU_W118775": 1804.4,
   "PU_30696": 1150.0,
-  "PU_01452": 1012.1
+  "PU_01452": 1012.0
  },
  "duplicate_pipes_removed": [
   {
@@ -258,6 +258,7 @@
    "leakage_Lps": 1.1e-05
   }
  ],
+ "unbalanced_hours_left_out": [],
  "devices_sized": {
   "PU_14129": {
    "design_flow_Lps": 20.0,
@@ -349,11 +350,13 @@
   "rounds": [
    {
     "low_junctions": 553,
-    "low_demand_Lps": 17.4
+    "low_demand_Lps": 17.4,
+    "unbalanced_hours_left_out": []
    },
    {
     "low_junctions": 0,
-    "low_demand_Lps": 0
+    "low_demand_Lps": 0,
+    "unbalanced_hours_left_out": []
    }
   ],
   "distance_m": {
@@ -918,6 +921,7 @@
   }
  },
  "idle_zones_removed": [],
+ "unbalanced_hours_left_out_for_tanks": [],
  "tanks": {
   "RES_14395": {
    "source": "RESERVOIR",

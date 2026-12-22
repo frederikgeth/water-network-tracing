@@ -677,6 +677,7 @@
    "leakage_Lps": 0.0
   }
  ],
+ "unbalanced_hours_left_out": [],
  "devices_sized": {
   "PU_169517": {
    "design_flow_Lps": 1.0,
@@ -836,11 +837,13 @@
   "rounds": [
    {
     "low_junctions": 921,
-    "low_demand_Lps": 3.55
+    "low_demand_Lps": 3.55,
+    "unbalanced_hours_left_out": []
    },
    {
     "low_junctions": 0,
-    "low_demand_Lps": 0
+    "low_demand_Lps": 0,
+    "unbalanced_hours_left_out": []
    }
   ],
   "distance_m": {
@@ -1773,6 +1776,7 @@
   }
  },
  "idle_zones_removed": [],
+ "unbalanced_hours_left_out_for_tanks": [],
  "tanks": {
   "RES_259546": {
    "source": "RESERVOIR (elevated)",

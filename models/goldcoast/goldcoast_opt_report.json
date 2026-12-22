@@ -1,6 +1,9 @@
 {
  "closed_devices_removed": [],
  "bypassed_devices_removed": {
+  "PRV_00127220": 14.1,
+  "PRV_00358898": 9.6,
+  "PRV_00539210": 9.1,
   "PU_N2": 14.5,
   "PU_W1": 15.2,
   "PU_W6": 10.6,
@@ -29,10 +32,7 @@
   "PU_OR1": 14.0,
   "PU_DA4": 2.9,
   "PU_UC7": 3.9,
-  "PU_MA4": 4.8,
-  "PRV_00127220": 14.1,
-  "PRV_00358898": 9.6,
-  "PRV_00539210": 9.1
+  "PU_MA4": 4.8
  },
  "bypassed_prvs_made_pipes": {
   "PRV_00133416": 11296.8,
@@ -1038,6 +1038,9 @@
    "leakage_Lps": 0.003656
   }
  ],
+ "unbalanced_hours_left_out": [
+  4.0
+ ],
  "devices_sized": {
   "PU_MU1": {
    "design_flow_Lps": 7.4,
@@ -1261,7 +1264,7 @@
    "replaced_by": "closed pipe"
   },
   "PRV_00323379": {
-   "setting_m": 19.2
+   "setting_m": 19.0
   },
   "PRV_00324239": {
    "replaced_by": "closed pipe"
@@ -1291,10 +1294,10 @@
    "setting_m": 15.0
   },
   "PRV_00381115": {
-   "setting_m": 15.0
+   "setting_m": 26.8
   },
   "PRV_00381154": {
-   "setting_m": 15.0
+   "setting_m": 26.8
   },
   "PRV_00383953": {
    "replaced_by": "closed pipe"
@@ -1381,25 +1384,25 @@
    "replaced_by": "closed pipe"
   },
   "PRV_00472536": {
-   "setting_m": 40.0
+   "replaced_by": "closed pipe"
   },
   "PRV_00472548": {
    "replaced_by": "closed pipe"
   },
   "PRV_00486552": {
-   "replaced_by": "open pipe"
+   "setting_m": 40.0
   },
   "PRV_00486553": {
-   "replaced_by": "open pipe"
+   "setting_m": 40.0
   },
   "PRV_00486588": {
-   "setting_m": 40.0
+   "replaced_by": "closed pipe"
   },
   "PRV_00486623": {
-   "setting_m": 40.0
+   "replaced_by": "closed pipe"
   },
   "PRV_00486626": {
-   "setting_m": 40.0
+   "replaced_by": "closed pipe"
   },
   "PRV_00511141": {
    "setting_m": 56.5
@@ -1472,23 +1475,26 @@
   }
  },
  "low_demand_moved": {
-  "junctions": 12675,
+  "junctions": 12671,
   "rounds": [
    {
-    "low_junctions": 12293,
-    "low_demand_Lps": 342.75
+    "low_junctions": 12289,
+    "low_demand_Lps": 342.71,
+    "unbalanced_hours_left_out": []
    },
    {
     "low_junctions": 382,
-    "low_demand_Lps": 35.97
+    "low_demand_Lps": 35.97,
+    "unbalanced_hours_left_out": []
    },
    {
     "low_junctions": 0,
-    "low_demand_Lps": 0
+    "low_demand_Lps": 0,
+    "unbalanced_hours_left_out": []
    }
   ],
   "distance_m": {
-   "median": 889,
+   "median": 890,
    "p95": 2881,
    "max": 4365
   },
@@ -4009,7 +4015,6 @@
    "J91496": "J6546",
    "J49441": "J78943",
    "J34076": "J33329",
-   "J5858": "J9707",
    "J62960": "J62688",
    "J56848": "J24331",
    "J53452": "J24267",
@@ -10452,7 +10457,6 @@
    "J27361": "J27346",
    "J34329": "J33571",
    "J39083": "J38555",
-   "J3224": "J9707",
    "J27380": "J27999",
    "J19703": "J22418",
    "J53198": "J8851",
@@ -13008,7 +13012,6 @@
    "J86162": "J84977",
    "J75973": "J60879",
    "J84791": "J64389",
-   "J16234": "J9707",
    "J91440": "J10053",
    "J70485": "J68394",
    "J34700": "J33392",
@@ -13174,7 +13177,6 @@
    "J26760": "J28694",
    "J3124": "J77600",
    "J35225": "J78820",
-   "J7203": "J9707",
    "J90670": "J21120",
    "J93655": "J4023",
    "J51262": "J46875",
@@ -14285,6 +14287,7 @@
    ]
   }
  ],
+ "unbalanced_hours_left_out_for_tanks": [],
  "tanks": {
   "RES_RC02": {
    "source": "RESERVOIR (facility code)",
@@ -14458,12 +14461,12 @@
   },
   "ZS_GAVNHLZ": {
    "source": "DESIGN-HEAD ZONE SOURCE",
-   "mean_outflow_Lps": 62.39,
-   "volume_m3": 5390,
+   "mean_outflow_Lps": 54.5,
+   "volume_m3": 4709,
    "depth_m": 5.0,
-   "diameter_m": 37.05,
+   "diameter_m": 34.63,
    "size": "assumed",
-   "fill_flow_Lps": 93.6,
+   "fill_flow_Lps": 81.8,
    "fill_head_m": 141.8
   },
   "ZS_ORMELLZ_2": {
@@ -14648,12 +14651,12 @@
   },
   "ZS_GAVNLLZ": {
    "source": "DESIGN-HEAD ZONE SOURCE",
-   "mean_outflow_Lps": 15.06,
-   "volume_m3": 1302,
+   "mean_outflow_Lps": 15.69,
+   "volume_m3": 1355,
    "depth_m": 5.0,
-   "diameter_m": 18.21,
+   "diameter_m": 18.58,
    "size": "assumed",
-   "fill_flow_Lps": 22.6,
+   "fill_flow_Lps": 23.5,
    "fill_head_m": 75.1
   },
   "ZS_ORMELLZ_3": {
@@ -14668,12 +14671,12 @@
   },
   "ZS_GAVNHLZ_3": {
    "source": "DESIGN-HEAD ZONE SOURCE",
-   "mean_outflow_Lps": 6.18,
-   "volume_m3": 534,
+   "mean_outflow_Lps": 7.33,
+   "volume_m3": 634,
    "depth_m": 5.0,
-   "diameter_m": 11.66,
+   "diameter_m": 12.7,
    "size": "assumed",
-   "fill_flow_Lps": 9.3,
+   "fill_flow_Lps": 11.0,
    "fill_head_m": 141.8
   },
   "ZS_HELELLZ": {
@@ -15401,17 +15404,17 @@
   "junctions": 71783,
   "reservoirs": 12,
   "tanks": 110,
-  "pipes": 76297,
-  "closed_pipes": 666,
+  "pipes": 76299,
+  "closed_pipes": 670,
   "pumps": 121,
-  "prvs": 49,
+  "prvs": 47,
   "pipe_km": 3414.7,
   "base_demand_Lps": 2090.3
  },
  "structural_checks": {
   "unfeedable_demand_Lps": 0,
   "unfeedable_pockets": [],
-  "zones": 145,
+  "zones": 146,
   "zones_without_reservoir": 32,
   "zones_without_reservoir_junctions": 605,
   "zones_without_reservoir_demand_Lps": 17.5,
@@ -15420,7 +15423,7 @@
   "zones_without_reservoir_or_demand_above_stub": 0,
   "open_pumps": 121,
   "bypassed_pumps": [],
-  "open_valves": 49,
+  "open_valves": 47,
   "bypassed_valves": [],
   "pumps_lift_assessed": 118,
   "pumps_below_static_lift": [
@@ -15430,7 +15433,7 @@
     "shutoff_m": 57.9
    }
   ],
-  "pipes": 76297,
+  "pipes": 76299,
   "pipes_under_1m": 202,
   "parallel_pipe_pairs": 409,
   "floating_zones": [
@@ -15533,7 +15536,7 @@
    },
    {
     "junctions": 27,
-    "demand_Lps": 0.958428,
+    "demand_Lps": 1.006347,
     "fed_by": [
      "PRV_00381115",
      "PRV_00381154"
