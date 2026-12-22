@@ -20,7 +20,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
 | GC design: PH = 4.65x AD, reservoirs -30% of depth, design C: demand below 22 m | 30.3% | FAIL |
 | Near-static pressure > 55 m (target maximum) | 66.2% | WARN |
 | GC design: fire flow 15 L/s from up to 1 hydrants, 2/3 PH background, residual >= 12 m | 6/20 hydrants | FAIL |
-| EPANET 2.2 runs 24 h extended period | 25 steps, warnings 309 | PASS |
+| EPANET 2.2 runs 24 h extended period | 25 steps, warnings 140 | PASS |
 | EPANET: hydraulically balanced at every step | 0 unbalanced steps | PASS |
 | EPANET: peak-hour demand below 22 m | 17.2% | FAIL |
 | EPANET vs WNTR: peak-hour demand below 22 m | 17.2% vs 16.2% | PASS |
@@ -56,10 +56,10 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "avg_day_peak_hour_factor": 1.96
  },
  "static": {
-  "customer_p05_m": 16.4,
+  "customer_p05_m": 16.5,
   "customer_p50_m": 68.6,
   "customer_p95_m": 135.3,
-  "share_customer_demand_below_22m": 0.0665,
+  "share_customer_demand_below_22m": 0.0664,
   "share_customer_demand_below_0m": 0.0191,
   "share_customer_demand_above_80m": 0.323,
   "share_customer_demand_above_target_max": 0.6623,
@@ -76,7 +76,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "customer_p05_m": 9.4,
   "customer_p50_m": 65.5,
   "customer_p95_m": 133.6,
-  "share_customer_demand_below_22m": 0.0792,
+  "share_customer_demand_below_22m": 0.0791,
   "share_customer_demand_below_0m": 0.0293,
   "share_customer_demand_above_80m": 0.2977,
   "share_customer_demand_above_target_max": 0.6221,
@@ -94,7 +94,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "customer_p50_m": 56.6,
   "customer_p95_m": 124.6,
   "share_customer_demand_below_22m": 0.1624,
-  "share_customer_demand_below_0m": 0.1005,
+  "share_customer_demand_below_0m": 0.1004,
   "share_customer_demand_above_80m": 0.1356,
   "share_customer_demand_above_target_max": 0.4983,
   "share_pipe_length_v_above_2.0": 0.0028,
@@ -154,7 +154,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "customer_p50_m": 38.1,
   "customer_p95_m": 107.4,
   "share_customer_demand_below_22m": 0.3033,
-  "share_customer_demand_below_0m": 0.2089,
+  "share_customer_demand_below_0m": 0.2088,
   "share_customer_demand_above_80m": 0.0909,
   "share_customer_demand_above_target_max": 0.2579,
   "share_pipe_length_v_above_2.0": 0.0088,
@@ -228,9 +228,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "share_customer_demand_below_22m_peak": 0.1717,
   "warnings": {
    "WARNING: Negative pressures": 25,
-   "WARNING: Pump X closed because cannot deliver head": 151,
-   "WARNING: Node X disconnected": 114,
-   "WARNING: System disconnected because of Link X": 19
+   "WARNING: Pump X closed because cannot deliver head": 115
   }
  }
 }

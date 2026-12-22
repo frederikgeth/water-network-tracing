@@ -37,7 +37,7 @@
   "reservoir_net_supply_Lps": 33.0,
   "reservoir_gross_inflow_Lps": 0.0,
   "prv_closed": 27,
-  "prv_active": 18,
+  "prv_active": 19,
   "pumps_open": 21
  },
  "avg_day_night": {
@@ -53,7 +53,7 @@
   "reservoir_net_supply_Lps": 660.4,
   "reservoir_gross_inflow_Lps": 0.0,
   "prv_closed": 24,
-  "prv_active": 18,
+  "prv_active": 19,
   "pumps_open": 21
  },
  "avg_day_peak_hour": {
@@ -69,7 +69,7 @@
   "reservoir_net_supply_Lps": 2409.1,
   "reservoir_gross_inflow_Lps": 0.0,
   "prv_closed": 18,
-  "prv_active": 20,
+  "prv_active": 21,
   "pumps_open": 21
  },
  "peak_day_peak_hour": {
@@ -85,7 +85,7 @@
   "reservoir_net_supply_Lps": 4517.1,
   "reservoir_gross_inflow_Lps": 0.0,
   "prv_closed": 16,
-  "prv_active": 20,
+  "prv_active": 21,
   "pumps_open": 21
  },
  "fire_flow": {
@@ -147,10 +147,7 @@
   "share_customer_demand_below_22m_peak": 0.0533,
   "warnings": {
    "WARNING: Negative pressures": 25,
-   "WARNING: PRV X open but cannot deliver pressure": 25,
-   "WARNING: Pump X closed because cannot deliver head": 122,
-   "WARNING: Node X disconnected": 50,
-   "WARNING: System disconnected because of Link X": 25
+   "WARNING: Pump X closed because cannot deliver head": 95
   }
  }
 }

@@ -18,6 +18,7 @@ structure_link_max = 50.0         # m, max distance from reservoir/WTP point to 
 structure_cluster = 150.0         # m, reservoir points closer than this are one site (one head per site)
 sources_outflow_only = true       # connect reservoirs/WTPs through a check valve (no inflow/filling)
 orient_prvs_by_flow = true        # pre-solve with PRVs open; orient each PRV along its open-pipe flow
+flip_devices_into_dead_pockets = true  # PRVs/pumps pointing out of a pocket no source reaches are reversed (issue #4)
 prv_stub_max_nodes = 5            # PRVs bordering a dead pocket (<= 5 nodes, no source, no other device) become pipes;
                                   # EPANET cannot settle their status (all 25 steps unbalanced with the measured pattern)
 wtp_pump_radius = 500.0           # m, a WTP with a pump station this close is "pumped": its clear-water storage is

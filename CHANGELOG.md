@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Townsville and Gold Coast: `flip_devices_into_dead_pockets = true` (#4). 3 and 11 devices pointed out of pockets
+  that no source reaches; two pockets in each city carried demand, so the hydraulic equations had no solution.
+  EPANET's `Node X disconnected` and `System disconnected` warnings are gone (warnings 247 -> 120 and 309 -> 140);
+  pressure checks are unchanged.
 - `band_close_idle` no longer clears `cv` on the reservoirs it closes: that worked around the writer bug fixed
   below. Logan, Gold Coast and Townsville rebuild byte-identical.
 - Fix: the `[PIPES]` writer wrote a closed pipe that carries a check valve as `CV`, i.e. open. The links of

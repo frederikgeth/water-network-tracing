@@ -106,5 +106,4 @@ Current results are in [`models/townsville/sanity_report.md`](../../models/towns
 - **Snapshot model.** Fixed-head reservoirs with check valves are right for steady-state checks. For extended-period
   simulation, convert them to tanks with real volumes and add inlet controls and pump schedules.
 - **Pump curves and PRV settings are generic.**
-- **EPANET warnings to expect:** some booster pumps close because the assumed curves cannot deliver the head, and two
-  zero-demand nodes sit beyond a pump that never runs.
+- **EPANET warnings to expect:** some booster pumps close because the assumed curves cannot deliver the head.

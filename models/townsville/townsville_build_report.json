@@ -480,6 +480,11 @@
  },
  "total_base_demand_Lps": 1558.7,
  "prvs_flipped_by_presolve": 22,
+ "devices_flipped_into_dead_pockets": [
+  "PU_W1321",
+  "PRV_30731",
+  "PRV_30735"
+ ],
  "model": {
   "junctions": 24208,
   "reservoirs": 47,
@@ -500,6 +505,7 @@
   "structure_cluster": 150.0,
   "sources_outflow_only": true,
   "orient_prvs_by_flow": true,
+  "flip_devices_into_dead_pockets": true,
   "wtp_pump_radius": 500.0,
   "infer_zone_boundaries": true,
   "zone_dz": 60.0,

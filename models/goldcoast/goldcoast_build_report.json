@@ -1130,6 +1130,19 @@
  },
  "total_base_demand_Lps": 2090.3,
  "prvs_flipped_by_presolve": 49,
+ "devices_flipped_into_dead_pockets": [
+  "PU_MU7",
+  "PU_MO1",
+  "PU_T4",
+  "PU_MO4",
+  "PRV_00158340",
+  "PRV_00232726",
+  "PRV_00316427",
+  "PRV_00372764",
+  "PRV_00511297",
+  "PRV_00661987",
+  "PRV_00679450"
+ ],
  "prvs_replaced_as_stub": [
   "PRV_00029097",
   "PRV_00034055",
@@ -1177,6 +1190,7 @@
   "structure_cluster": 150.0,
   "sources_outflow_only": true,
   "orient_prvs_by_flow": true,
+  "flip_devices_into_dead_pockets": true,
   "prv_stub_max_nodes": 5,
   "wtp_pump_radius": 500.0,
   "infer_zone_boundaries": true,
