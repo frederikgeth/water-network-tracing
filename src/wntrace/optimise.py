@@ -72,22 +72,29 @@ def drop_bypassed_devices(b, max_bypass, keep=()):
 
     Such a pump only drives water round the bypass, and such a PRV cannot hold its setting. The ends stay joined by
     the bypass, so nothing is cut off. `keep`: ids to leave in, e.g. where the bypass will be closed by hand.
-    A device joined only through a longer loop stays: a pump there does raise the pressure around it.
-    Returns two dicts {id: length of the shortest bypass, m}: removed and left in.
+    With a longer loop, a pump stays, as it does raise the pressure around it. A PRV becomes a short open pipe: it does
+    carry flow, but cannot separate two pressures, and solvers flip its status without settling.
+    Returns three dicts {id: length of the shortest bypass, m}: removed, PRVs made pipes, and left in.
     """
-    adj, removed, left, gone = _open_adjacency(b), {}, {}, []
+    adj, removed, piped, left, gone = _open_adjacency(b), {}, {}, {}, []
     for l in b.KL:
         if l["kind"] in DEVICES:
             d = _path_length(adj, l["n1"], l["n2"])
             if d is None:
                 continue
-            if d <= max_bypass and l["id"] not in keep:
+            if l["id"] in keep:
+                left[l["id"]] = round(d, 1)
+            elif d <= max_bypass:
                 removed[l["id"]] = round(d, 1)
                 gone.append(l)
+            elif l["kind"] == "PRV":
+                piped[l["id"]] = round(d, 1)
+                l.update(kind="PIPE", length=1.0, C=140, closed=False, mat="PRV (bypassed, replaced)",
+                         synthetic=True)
             else:
                 left[l["id"]] = round(d, 1)
     _drop_links(b, gone)
-    return removed, left
+    return removed, piped, left
 
 
 def drop_device_stubs(b, max_nodes):
@@ -140,7 +147,7 @@ def make_variant(b, o):
     """Apply the steps to Builder `b` in place. o: the `[opt]` table. Returns the report."""
     rep = collections.OrderedDict()
     rep["closed_devices_removed"] = drop_closed_devices(b)
-    rep["bypassed_devices_removed"], rep["bypassed_devices_left"] = drop_bypassed_devices(
+    rep["bypassed_devices_removed"], rep["bypassed_prvs_made_pipes"], rep["bypassed_devices_left"] = drop_bypassed_devices(
         b, o.get("bypass_max_m", 100.0), o.get("keep_devices", ()))
     rep["device_stubs_removed"], rep["devices_in_series_joined"] = drop_device_stubs(b, o.get("stub_max_nodes", 5))
     return rep

@@ -43,10 +43,11 @@ def test_closed_devices_go_but_closed_pipes_stay():
 def test_only_short_bypasses_remove_a_device():
     b = net({"A": (1, 0), "B": (1, 0), "C": (1, 0), "D": (1, 0)}, {"R": 50},
             [("L", "PIPE", "R", "A"), ("P1", "PIPE", "A", "B"), ("P2", "PIPE", "B", "C", dict(length=900.0)),
-             ("PU_SHORT", "PUMP", "A", "B"), ("PU_LONG", "PUMP", "B", "C"), ("PRV_ZONE", "PRV", "C", "D")])
-    assert opt.drop_bypassed_devices(b, 100.0) == ({"PU_SHORT": 50.0}, {"PU_LONG": 900.0})
-    assert link_ids(b) == ["L", "P1", "P2", "PU_LONG", "PRV_ZONE"]
-    assert opt.drop_bypassed_devices(b, 1000.0, keep=["PU_LONG"]) == ({}, {"PU_LONG": 900.0})
+             ("PU_SHORT", "PUMP", "A", "B"), ("PU_LONG", "PUMP", "B", "C"), ("PRV_ZONE", "PRV", "C", "D"), ("PRV_LONG", "PRV", "C", "B")])
+    assert opt.drop_bypassed_devices(b, 100.0) == ({"PU_SHORT": 50.0}, {"PRV_LONG": 900.0}, {"PU_LONG": 900.0})
+    assert link_ids(b) == ["L", "P1", "P2", "PU_LONG", "PRV_ZONE", "PRV_LONG"]
+    assert b.KL[-1]["kind"] == "PIPE" and b.KL[-2]["kind"] == "PRV"
+    assert opt.drop_bypassed_devices(b, 1000.0, keep=["PU_LONG"]) == ({}, {}, {"PU_LONG": 1.0})
 
 
 def test_dead_end_stubs_go_unless_they_hold_customers():
