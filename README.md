@@ -51,6 +51,7 @@ src/wntrace/        city-agnostic package
   geom.py, elevation.py, roughness.py
   write.py          .inp and GeoJSON writers (attribution metadata from the city config)
   check.py          sanity checks (structure, snapshots, fire flow, EPANET 24 h)
+  structure.py      solver-free structural checks (feedable demand, zones, bypassed devices)
   cli.py            `wntrace fetch|build|check|all <city>`
 cities/<city>/
   city.toml         sources, CRS, every build assumption, roughness, patterns, attribution, check references
@@ -132,6 +133,16 @@ For GIS that has no valve status or pressure zones (zones must be inferred), als
   links to the network are outbound devices) is reversed, so it feeds the pocket.
 - `[fetch] layers` entries may be tables `{service, layer, base, server, where, order, params, bbox}` to download
   from other ArcGIS servers (e.g. cadastre or ABS MapServers) with a filter and extra query parameters.
+
+The build stops with an error if any demand is left that no source can reach through open pipes and devices in their
+direction: such a model has no hydraulic solution, although EPANET runs it with warnings. Pipe fragments kept on
+purpose with `keep_only_sourced_components = false` do not stop it; those with demand are listed in the build report
+(`unsourced_fragments_with_demand`).
+
+`wntrace check` starts with structural checks that need no solver (`wntrace.structure`): demand no reservoir can feed,
+zones without a reservoir and the devices feeding them, devices bypassed by open pipes, pumps whose static lift exceeds
+their shutoff head (only pumps between two zones with reservoirs can be assessed), and very short or parallel pipes. Rows marked INFO describe the model for optimisation use and are
+not pass/fail criteria. The full lists are in `sanity_report.json` under `structural_checks`.
 
 Optional utility design check, `[check.design]` (off unless the table is present):
 - a peak-hour scenario at `ph_ad` × average day (`ph_ad_nr` for non-residential), with losses not peaked;

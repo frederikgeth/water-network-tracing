@@ -11,6 +11,12 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
 | Demand per capita (KPI 660 L/p/d; design AD 600-660) | 660 L/p/d | PASS |
 | Share of length < DN100 (rider mains) | 17.8% | PASS |
 | Dead-end junction share | 10.3% | PASS |
+| Demand that no reservoir can feed | 0 L/s, 0 unreachable pockets | PASS |
+| Zones without reservoir or demand, over 2 nodes (head undetermined) | 0 | PASS |
+| Zones fed only through pumps or PRVs (head undetermined if these close) | 29 of 51, 412 nodes, 26.4 L/s | INFO |
+| Devices bypassed by open pipes | 13 of 21 pumps, 27 of 55 PRVs | INFO |
+| Pumps whose static lift exceeds their shutoff head (assessed: pumps between two zones with reservoirs) | 0 of 4 assessed, 21 open | INFO |
+| Pipes under 1 m; node pairs joined by parallel pipes | 890 of 30513; 442 | INFO |
 | Near-static pressure > 80 m (share of customer demand) | 21.8% | FAIL |
 | Avg-day peak hour: demand below 22 m | 5.3% | FAIL |
 | Avg-day peak hour: median customer pressure | 62.7 m | PASS |
@@ -52,6 +58,454 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
   "avg_day_demand_L_per_person_day": 660.0,
   "peak_hour_of_avg_day": 7,
   "avg_day_peak_hour_factor": 1.55
+ },
+ "structural_checks": {
+  "unfeedable_demand_Lps": 0,
+  "unfeedable_pockets": [],
+  "zones": 51,
+  "zones_without_reservoir": 29,
+  "zones_without_reservoir_junctions": 412,
+  "zones_without_reservoir_demand_Lps": 26.4,
+  "zones_without_reservoir_stubs": 17,
+  "zones_without_reservoir_or_demand": 3,
+  "zones_without_reservoir_or_demand_above_stub": 0,
+  "open_pumps": 21,
+  "bypassed_pumps": [
+   "PU_01452",
+   "PU_0398",
+   "PU_14129",
+   "PU_30689",
+   "PU_30695",
+   "PU_30696",
+   "PU_33499",
+   "PU_33540",
+   "PU_65278",
+   "PU_COT423",
+   "PU_KulburnBooster",
+   "PU_RRDWPS",
+   "PU_W118775"
+  ],
+  "open_valves": 55,
+  "bypassed_valves": [
+   "PRV_238597V1",
+   "PRV_30733",
+   "PRV_30746",
+   "PRV_30747",
+   "PRV_30750",
+   "PRV_30755",
+   "PRV_30756",
+   "PRV_V10750",
+   "PRV_V1323",
+   "PRV_V16479",
+   "PRV_V16634",
+   "PRV_V16708",
+   "PRV_V18086",
+   "PRV_V18550",
+   "PRV_V18551",
+   "PRV_V18557",
+   "PRV_V18560",
+   "PRV_V18584",
+   "PRV_V19047",
+   "PRV_V19447",
+   "PRV_V19448",
+   "PRV_V19963",
+   "PRV_V21269",
+   "PRV_V21270",
+   "PRV_V21453",
+   "PRV_V21454",
+   "PRV_W117933"
+  ],
+  "pumps_lift_assessed": 4,
+  "pumps_below_static_lift": [],
+  "pipes": 30513,
+  "pipes_under_1m": 890,
+  "parallel_pipe_pairs": 442,
+  "floating_zones": [
+   {
+    "junctions": 131,
+    "demand_Lps": 8.417447,
+    "fed_by": [
+     "PRV_V17353"
+    ],
+    "nodes": [
+     "J13235",
+     "J13236",
+     "J13237",
+     "J13238",
+     "J13265",
+     "J13266",
+     "J13267",
+     "J13268",
+     "J13298",
+     "J13299"
+    ]
+   },
+   {
+    "junctions": 59,
+    "demand_Lps": 7.412332,
+    "fed_by": [
+     "PRV_V8174"
+    ],
+    "nodes": [
+     "J13492",
+     "J13493",
+     "J13496",
+     "J13499",
+     "J13514",
+     "J13520",
+     "J13528",
+     "J13529",
+     "J13541",
+     "J13542"
+    ]
+   },
+   {
+    "junctions": 53,
+    "demand_Lps": 3.185038,
+    "fed_by": [
+     "PRV_V16923"
+    ],
+    "nodes": [
+     "J17511",
+     "J17512",
+     "J17543",
+     "J17544",
+     "J17545",
+     "J17546",
+     "J17547",
+     "J17548",
+     "J17549",
+     "J17550"
+    ]
+   },
+   {
+    "junctions": 42,
+    "demand_Lps": 1.807684,
+    "fed_by": [
+     "PRV_30737"
+    ],
+    "nodes": [
+     "J13855",
+     "J13856",
+     "J13857",
+     "J13870",
+     "J13871",
+     "J13872",
+     "J13873",
+     "J13874",
+     "J13875",
+     "J13876"
+    ]
+   },
+   {
+    "junctions": 36,
+    "demand_Lps": 1.529699,
+    "fed_by": [
+     "PRV_V16105",
+     "PRV_V25058"
+    ],
+    "nodes": [
+     "J21790",
+     "J24417",
+     "J24463",
+     "J4213",
+     "J4214",
+     "J4215",
+     "J4216",
+     "J4219",
+     "J4220",
+     "J4239"
+    ]
+   },
+   {
+    "junctions": 27,
+    "demand_Lps": 1.140981,
+    "fed_by": [
+     "PRV_30734"
+    ],
+    "nodes": [
+     "J18046",
+     "J24435",
+     "J24436",
+     "J8099",
+     "J8101",
+     "J8102",
+     "J8106",
+     "J8107",
+     "J8108",
+     "J8109"
+    ]
+   },
+   {
+    "junctions": 12,
+    "demand_Lps": 0.735072,
+    "fed_by": [
+     "PRV_V5210"
+    ],
+    "nodes": [
+     "J13858",
+     "J13859",
+     "J13860",
+     "J13861",
+     "J13862",
+     "J13863",
+     "J13864",
+     "J13865",
+     "J13866",
+     "J13867"
+    ]
+   },
+   {
+    "junctions": 9,
+    "demand_Lps": 0.000531,
+    "fed_by": [
+     "PRV_V20753"
+    ],
+    "nodes": [
+     "J20306",
+     "J20307",
+     "J20308",
+     "J20309",
+     "J20391",
+     "J21801",
+     "J22029",
+     "J24396",
+     "J5693"
+    ]
+   },
+   {
+    "junctions": 5,
+    "demand_Lps": 0.80338,
+    "fed_by": [
+     "PRV_30748"
+    ],
+    "nodes": [
+     "J13508",
+     "J13512",
+     "J13513",
+     "J13516",
+     "J24449"
+    ]
+   },
+   {
+    "junctions": 4,
+    "demand_Lps": 0.001466,
+    "fed_by": [
+     "PRV_30739"
+    ],
+    "nodes": [
+     "J15893",
+     "J24440",
+     "J8216",
+     "J8217"
+    ]
+   },
+   {
+    "junctions": 4,
+    "demand_Lps": 0.460825,
+    "fed_by": [
+     "PRV_V13494"
+    ],
+    "nodes": [
+     "J24410",
+     "J7766",
+     "J7767",
+     "J7768"
+    ]
+   },
+   {
+    "junctions": 3,
+    "demand_Lps": 0.471411,
+    "fed_by": [
+     "PRV_30738"
+    ],
+    "nodes": [
+     "J10656",
+     "J24439",
+     "J8248"
+    ]
+   },
+   {
+    "junctions": 2,
+    "demand_Lps": 0.000264,
+    "fed_by": [
+     "PU_W1321"
+    ],
+    "nodes": [
+     "J14020",
+     "J22017"
+    ]
+   },
+   {
+    "junctions": 2,
+    "demand_Lps": 0.195499,
+    "fed_by": [
+     "PRV_V15196"
+    ],
+    "nodes": [
+     "J16419",
+     "J16420"
+    ]
+   },
+   {
+    "junctions": 2,
+    "demand_Lps": 2.2e-05,
+    "fed_by": [
+     "PRV_30752"
+    ],
+    "nodes": [
+     "J18939",
+     "J24453"
+    ]
+   },
+   {
+    "junctions": 2,
+    "demand_Lps": 6e-06,
+    "fed_by": [
+     "PRV_30751"
+    ],
+    "nodes": [
+     "J18940",
+     "J24452"
+    ]
+   },
+   {
+    "junctions": 2,
+    "demand_Lps": 8e-06,
+    "fed_by": [
+     "PRV_30736"
+    ],
+    "nodes": [
+     "J24437",
+     "J8122"
+    ]
+   },
+   {
+    "junctions": 2,
+    "demand_Lps": 0.000254,
+    "fed_by": [
+     "PRV_30740"
+    ],
+    "nodes": [
+     "J24441",
+     "J8219"
+    ]
+   },
+   {
+    "junctions": 2,
+    "demand_Lps": 1e-05,
+    "fed_by": [
+     "PRV_30742"
+    ],
+    "nodes": [
+     "J24442",
+     "J8999"
+    ]
+   },
+   {
+    "junctions": 2,
+    "demand_Lps": 0.011986,
+    "fed_by": [
+     "PU_3384"
+    ],
+    "nodes": [
+     "J6631",
+     "J6632"
+    ]
+   },
+   {
+    "junctions": 2,
+    "demand_Lps": 0.004986,
+    "fed_by": [
+     "PRV_30754"
+    ],
+    "nodes": [
+     "J7165",
+     "J7166"
+    ]
+   },
+   {
+    "junctions": 2,
+    "demand_Lps": 0.000857,
+    "fed_by": [
+     "PRV_30735"
+    ],
+    "nodes": [
+     "J8282",
+     "J8285"
+    ]
+   },
+   {
+    "junctions": 1,
+    "demand_Lps": 0.0,
+    "fed_by": [
+     "PRV_30731"
+    ],
+    "nodes": [
+     "J18874"
+    ]
+   },
+   {
+    "junctions": 1,
+    "demand_Lps": 0.084553,
+    "fed_by": [
+     "PRV_V15195"
+    ],
+    "nodes": [
+     "J21803"
+    ]
+   },
+   {
+    "junctions": 1,
+    "demand_Lps": 0.0,
+    "fed_by": [
+     "PU_TempPS"
+    ],
+    "nodes": [
+     "J23370"
+    ]
+   },
+   {
+    "junctions": 1,
+    "demand_Lps": 0.001098,
+    "fed_by": [
+     "PRV_202259V2"
+    ],
+    "nodes": [
+     "J24423"
+    ]
+   },
+   {
+    "junctions": 1,
+    "demand_Lps": 7.4e-05,
+    "fed_by": [
+     "PRV_V23626"
+    ],
+    "nodes": [
+     "J24462"
+    ]
+   },
+   {
+    "junctions": 1,
+    "demand_Lps": 0.0,
+    "fed_by": [
+     "PU_2655"
+    ],
+    "nodes": [
+     "J4870"
+    ]
+   },
+   {
+    "junctions": 1,
+    "demand_Lps": 0.125374,
+    "fed_by": [
+     "PRV_30741"
+    ],
+    "nodes": [
+     "J8998"
+    ]
+   }
+  ]
  },
  "static": {
   "customer_p05_m": 47.0,

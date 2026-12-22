@@ -5,6 +5,7 @@ import warnings
 
 from .build import Builder
 from .elevation import DEM
+from .structure import Net, reachable, unfeedable_pockets
 from .write import write_geojson, write_inp
 
 
@@ -63,6 +64,25 @@ def replace_stub_prvs(b, max_nodes, C=140):
     return replaced
 
 
+def require_feedable(b, keep_fragments=False):
+    """Fail the build if a junction with demand has no path from a source: no solution of the network exists then.
+
+    keep_fragments (`keep_only_sourced_components = false`): pockets that no device points out of are pipe fragments
+    the city chose to keep without a source; they are returned instead of failing the build.
+    """
+    bad = [p for p in unfeedable_pockets(Net.from_builder(b)) if p["demand_Lps"] > 0]
+    kept = [p for p in bad if keep_fragments and not p["outbound_devices"]]
+    bad = [p for p in bad if p not in kept]
+    if bad:
+        hint = ". flip_devices_into_dead_pockets (README.md) reverses outbound devices" \
+            if any(p["outbound_devices"] for p in bad) else ""
+        raise ValueError("demand that no source can feed: " + "; ".join(
+            f"{p['demand_Lps']} L/s at {', '.join(p['nodes'][:5])}{' ...' if len(p['nodes']) > 5 else ''} "
+            f"(outbound devices: {', '.join(p['outbound_devices']) or 'none'})" for p in bad[:10])
+            + hint + ".")
+    return kept
+
+
 def flip_devices_into_dead_pockets(b, rounds=5):
     """Reverse PRVs and pumps that point out of a pocket no source can reach.
 
@@ -73,21 +93,7 @@ def flip_devices_into_dead_pockets(b, rounds=5):
     nodes, KL = b.nodes, b.KL
     flipped = []
     for _ in range(rounds):
-        out = {}
-        for l in KL:
-            if l.get("closed"):
-                continue
-            out.setdefault(l["n1"], []).append(l["n2"])
-            if l["kind"] == "PIPE" and not l.get("cv"):
-                out.setdefault(l["n2"], []).append(l["n1"])
-        seen = [n for n in b.sources if not nodes[n].get("inactive")]
-        reach = set(seen)
-        while seen:
-            n = seen.pop()
-            for m in out.get(n, ()):
-                if m not in reach:
-                    reach.add(m)
-                    seen.append(m)
+        reach = reachable(KL, [n for n in b.sources if not nodes[n].get("inactive")])
         now = [l for l in KL if l["kind"] in ("PRV", "PUMP") and not l.get("closed")
                and l["n1"] not in reach and l["n2"] in reach]
         if not now:
@@ -112,6 +118,9 @@ def build_city(city, verbose=True):
         b.report["prvs_replaced_as_stub"] = replace_stub_prvs(b, city.build["prv_stub_max_nodes"])
     if city.build.get("prv_setting_from_zone", False):
         b.set_prv_settings_from_zones()
+    kept = require_feedable(b, keep_fragments=not city.build["keep_only_sourced_components"])
+    if kept:
+        b.report["unsourced_fragments_with_demand"] = kept
     write_inp(b, city.out(".inp"))
     write_geojson(b, city.out("_nodes.geojson"), city.out("_links.geojson"))
     b.report["model"] = b.model_summary()
