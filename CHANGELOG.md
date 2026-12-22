@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `wntrace check` starts with structural checks that need no solver (`wntrace.structure`, #4): demand no reservoir can
+  feed, zones without a reservoir, devices bypassed by open pipes, pumps whose static lift exceeds their shutoff head,
+  and very short or parallel pipes. The committed sanity reports gain these rows; all models are unchanged.
+- The build stops with an error if any demand is left that no source can reach.
 - Townsville and Gold Coast: `flip_devices_into_dead_pockets = true` (#4). 3 and 11 devices pointed out of pockets
   that no source reaches; two pockets in each city carried demand, so the hydraulic equations had no solution.
   EPANET's `Node X disconnected` and `System disconnected` warnings are gone (warnings 247 -> 120 and 309 -> 140);

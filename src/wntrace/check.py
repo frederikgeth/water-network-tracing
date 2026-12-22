@@ -17,6 +17,8 @@ import warnings
 
 import numpy as np
 
+from .structure import STUB_MAX_NODES, Net, structural_checks
+
 
 def verdict(ok, warn=False):
     return "PASS" if ok else ("WARN" if warn else "FAIL")
@@ -265,6 +267,30 @@ def _rows_or_error(rows, scenario, label):
     return rows
 
 
+def structural_rows(t):
+    """Rows of the solver-free checks. INFO rows describe the model for optimisation users; they are not criteria."""
+    if not t:
+        return []  # report written before these checks existed
+    big = t["zones_without_reservoir_or_demand_above_stub"]
+    lift = t["pumps_below_static_lift"]
+    return [
+        ("Demand that no reservoir can feed", f"{t['unfeedable_demand_Lps']:g} L/s, "
+         f"{len(t['unfeedable_pockets'])} unreachable pockets",
+         verdict(t["unfeedable_demand_Lps"] == 0 and not t["unfeedable_pockets"], t["unfeedable_demand_Lps"] == 0)),
+        (f"Zones without reservoir or demand, over {STUB_MAX_NODES} nodes (head undetermined)", f"{big}",
+         verdict(big == 0)),
+        ("Zones fed only through pumps or PRVs (head undetermined if these close)",
+         f"{t['zones_without_reservoir']} of {t['zones']}, {t['zones_without_reservoir_junctions']} nodes, "
+         f"{t['zones_without_reservoir_demand_Lps']} L/s", "INFO"),
+        ("Devices bypassed by open pipes", f"{len(t['bypassed_pumps'])} of {t['open_pumps']} pumps, "
+         f"{len(t['bypassed_valves'])} of {t['open_valves']} PRVs", "INFO"),
+        ("Pumps whose static lift exceeds their shutoff head", f"{len(lift)}"
+         + (f" ({', '.join(p['pump'] for p in lift[:5])}{', ...' if len(lift) > 5 else ''})" if lift else ""), "INFO"),
+        ("Pipes under 1 m; node pairs joined by parallel pipes",
+         f"{t['pipes_under_1m']} of {t['pipes']}; {t['parallel_pipe_pairs']}", "INFO"),
+    ]
+
+
 def verdict_rows(report, R):
     s, pk, pd, st = report["structure"], report["avg_day_peak_hour"], report["peak_day_peak_hour"], report["static"]
     lpcd_kpi = R["kpi_sourced_Lps"] * 86400 / R["kpi_population"]
@@ -288,6 +314,7 @@ def verdict_rows(report, R):
          verdict(s['length_share_by_diameter']['<DN100'] < 0.25, True)),
         ("Dead-end junction share", f"{s['dead_end_share']:.1%}", verdict(s['dead_end_share'] < 0.2, True)),
     ]
+    rows += structural_rows(report.get("structural_checks"))
     if "error" not in st:
         rows.append((f"Near-static pressure > {R['p_max_static']:.0f} m (share of customer demand)",
                      f"{st['share_customer_demand_above_80m']:.1%}",
@@ -396,6 +423,7 @@ def check_city(city, epanet=True):
     report = collections.OrderedDict()
     print("structure ...", flush=True)
     report["structure"] = c.structure_metrics()
+    report["structural_checks"] = structural_checks(Net.from_inp(c.inp))
     for key, label, kw in (("static", "near-static (5% of 03:00 demand)", dict(hour=3, mult=0.05)),
                            ("avg_day_night", "average day, 03:00", dict(hour=3)),
                            ("avg_day_peak_hour", f"average day, peak hour {c.peak_h}:00", dict(hour=c.peak_h)),
