@@ -35,11 +35,17 @@ def write_inp(b, path, prv_open=False, title=None, energy=None):
     w(";ID\tHead\tPattern\t;ground elev, source")
     for n in K:
         nd = nodes[n]
-        if nd["kind"] == "reservoir":
+        if nd["kind"] == "reservoir" and "tank" not in nd:
             w(f"{nd['id']}\t{nd['elev']:.2f}\t\t;ground {nd['ground']:.1f} {nd['src'][0][0]} x{len(nd['src'])}"
               + (" INACTIVE (link closed)" if nd.get("inactive") else ""))
     w("")
     w("[TANKS]")
+    tanks = [nodes[n] for n in K if "tank" in nodes[n]]
+    if tanks:
+        w(";ID\tFloor\tInitLevel\tMinLevel\tMaxLevel\tDiameter\tMinVol\t;source (sizes assumed, see README)")
+    for nd in tanks:
+        t = nd["tank"]
+        w(f"{nd['id']}\t{t['floor']:.2f}\t{t['init']:.2f}\t0\t{t['depth']:.2f}\t{t['diam']:.2f}\t0\t;{nd['src'][0][0]}")
     w("")
     w("[PIPES]")
     w(";ID\tNode1\tNode2\tLength\tDiameter\tRoughness\tMinorLoss\tStatus\t;material")
@@ -69,6 +75,13 @@ def write_inp(b, path, prv_open=False, title=None, energy=None):
         if l["kind"] in ("PUMP", "PRV") and l.get("closed"):
             w(f"{l['id']}\tClosed")
     w("")
+    if tanks:
+        w("[CONTROLS]")
+        for nd in tanks:
+            t = nd["tank"]
+            w(f"LINK {t['pump']} OPEN IF NODE {nd['id']} BELOW {t['on']:.2f}")
+            w(f"LINK {t['pump']} CLOSED IF NODE {nd['id']} ABOVE {t['off']:.2f}")
+        w("")
     w("[CURVES]")
     for l in KL:
         if l["kind"] == "PUMP":
