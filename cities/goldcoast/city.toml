@@ -51,6 +51,7 @@ min_length = 0.1                  # m
 keep_only_sourced_components = true
 # Gold Coast specific
 gap_bridge_tol = 2.0              # m, join facing dangling ends this close (pipes broken at valves/fittings)
+bulk_pipe_radius = 60.0           # m, Seqwater-owned pipes this close to a bulk supply point are in the model (0 = none)
 valve_junction_rule = "zone_minority"  # boundary valve at a junction: close the pipes of the smaller zone group
 closed_valve_uses = ["RESERVOIR ZONE", "DMA BOUNDARY"]  # WATER_VALVE_USE values treated as normally closed
 zone_boundary_valve_uses = []  # (option) uses closed only where the pipes on either side are in different pressure zones

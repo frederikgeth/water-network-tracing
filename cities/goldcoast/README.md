@@ -15,7 +15,7 @@ Approximate model of the City of Gold Coast drinking-water network.
 - **Attribution:** [`ATTRIBUTION.md`](../../ATTRIBUTION.md)
 
 ```bash
-wntrace all goldcoast      # fetch (~400 MB) + build (~2 min) + check (~15 min)
+wntrace all goldcoast      # fetch (~400 MB) + build (~2 min) + check (15 min to 1.5 h)
 ```
 
 ## Data sources
@@ -37,9 +37,15 @@ facility's code instead (`...-RESVR-RC01` for a reservoir, `...-WPUMP-PN2` for a
    service and supply most of the connecting pieces: without them the network falls into about 3,600 fragments.
    Result: 98,927 pipes, 3,435 km (KPI 3,593 km). Diameter, material and lining are complete. Roughness comes from
    material, lining (DI/MS/CI with cement or epoxy lining use the lined values) and install year.
-2. **Topology:** 2,237 T-junction repairs (0.5 m). **875 gap bridges**: the GIS breaks pipes at valves and fittings,
+2. **Topology:** 2,237 T-junction repairs (0.5 m). **876 gap bridges**: the GIS breaks pipes at valves and fittings,
    leaving facing dangling ends up to about 2 m apart, which are joined by short pipes. 15 connected components with a
    source are kept; 5.2 km of orphans are dropped.
+   - **Seqwater's pipes at the supply points:** the data also holds 229 bulk mains owned by Seqwater (`GIS_OWNER` =
+     `SEQW`, 21 km). Their status `OTSV;ASBS;NONM` reads as out of service, but they are only not the council's. The 42
+     within 60 m of a bulk supply point (`bulk_pipe_radius`) are in the model, as they join the council's mains there.
+     The rest stay out, since each supply point is already a source. They have no say in the pressure zones.
+   - **Other broken-looking trunk mains are left alone.** Of 606 dead ends of mains >= 225 mm, half carry an end cap or
+     dead plate, and most gaps that face each other lie at a pump, where a join would short-circuit it.
 3. **Sources** (no reservoirs are published). Every source supplies through a check valve (no inflow), as for
    Townsville.
    - **4 from facility codes** (`RC01`, `RC02`, `RUC3`, `RBM2`): reservoir sites whose pipework is tagged. Level is
@@ -59,7 +65,7 @@ facility's code instead (`...-RESVR-RC01` for a reservoir, `...-WPUMP-PN2` for a
    - otherwise the smallest incident pipe is closed.
 
    Zone codes rarely differ across a boundary valve in this data, so the valve itself carries the boundary. Opening
-   intra-zone DMA boundaries was tried and made pressures worse. Orphan reconnection reopens 39 closed pipes.
+   intra-zone DMA boundaries was tried and made pressures worse. Orphan reconnection reopens 37 closed pipes.
 5. **PRVs (169) and pumps (54):** placed from `PRESSURE REDUCING` valves and Works Water Pump stations, with the
    same orientation rules and generic settings as Townsville (40 m downstream; 20 L/s @ 30 m). Zone-derived PRV
    settings (`prv_setting_from_zone`) are available but did not help. 25 PRVs that border a dead pocket of at most

@@ -4,7 +4,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
 
 | Check | Model | Verdict |
 |---|---|---|
-| Mains length vs KPI (3,593 km) | 3434.5 km | PASS |
+| Mains length vs KPI (3,593 km) | 3435.0 km | PASS |
 | Main length per customer (KPI ~13 m/property; range 10-30) | 20.6 m | PASS |
 | Average-day demand vs sourced (2,090 L/s) | 2090.3 L/s | PASS |
 | Demand per capita (KPI 261 L/p/d) | 261 L/p/d | PASS |
@@ -15,7 +15,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
 | Zones fed only through pumps or PRVs (head undetermined if these close) | 54 of 173, 975 nodes, 18.7 L/s | INFO |
 | Devices bypassed by open pipes | 29 of 54 pumps, 12 of 144 PRVs | INFO |
 | Pumps whose static lift exceeds their shutoff head (assessed: pumps between two zones with reservoirs) | 3 of 8 assessed, 54 open (PU_W7, PU_MU1, PU_SS6) | INFO |
-| Pipes under 1 m; node pairs joined by parallel pipes | 22039 of 98594; 228 | INFO |
+| Pipes under 1 m; node pairs joined by parallel pipes | 22051 of 98631; 229 | INFO |
 | Near-static pressure > 80 m (share of customer demand) | 32.3% | FAIL |
 | Avg-day peak hour: demand below 22 m | 16.2% | FAIL |
 | Avg-day peak hour: median customer pressure | 56.6 m | PASS |
@@ -26,13 +26,13 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
 | GC design: PH = 4.65x AD, reservoirs -30% of depth, design C: demand below 22 m | 30.3% | FAIL |
 | Near-static pressure > 55 m (target maximum) | 66.2% | WARN |
 | GC design: fire flow 15 L/s from up to 1 hydrants, 2/3 PH background, residual >= 12 m | 6/20 hydrants | FAIL |
-| EPANET 2.2 runs 24 h extended period | 25 steps, warnings 140 | PASS |
+| EPANET 2.2 runs 24 h extended period | 25 steps, warnings 136 | PASS |
 | EPANET: hydraulically balanced at every step | 0 unbalanced steps | PASS |
 | EPANET: peak-hour demand below 22 m | 17.2% | FAIL |
 | EPANET vs WNTR: peak-hour demand below 22 m | 17.2% vs 16.2% | PASS |
 | EPANET 24 h: demand ever below 0 m, by cause | 10.2%: source too low 0.2%, PRV setting 0.6%, head loss 9.5% | INFO |
 | EPANET 24 h: demand ever below 22 m, by cause | 17.3%: source too low 3.2%, PRV setting 1.1%, head loss 12.9% | INFO |
-| Worst bottleneck (pipes over the head loss or velocity limit that supply low-pressure demand) | P76674: DN150-375, 3578 m, 143 L/s, loses 805 m before 64 L/s of low-pressure demand; 136 in all | INFO |
+| Worst bottleneck (pipes over the head loss or velocity limit that supply low-pressure demand) | P76674: DN150-375, 3578 m, 143 L/s, loses 805 m before 64 L/s of low-pressure demand; 137 in all | INFO |
 | Fire flow 15 L/s at peak hour, residual >= 12 m | 16/20 hydrants | PASS |
 
 ## Raw metrics
@@ -40,7 +40,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
 ```json
 {
  "structure": {
-  "pipe_km": 3434.5,
+  "pipe_km": 3435.0,
   "length_share_by_diameter": {
    "<DN100": 0.006,
    "DN100": 0.441,
@@ -50,8 +50,8 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   },
   "junction_mean_degree": 2.11,
   "dead_end_share": 0.108,
-  "independent_loops": 4933,
-  "components": 9,
+  "independent_loops": 4935,
+  "components": 8,
   "junction_elev_min_p50_max_m": [
    -7.1,
    10.4,
@@ -139,13 +139,13 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     "shutoff_m": 40.0
    }
   ],
-  "pipes": 98594,
-  "pipes_under_1m": 22039,
-  "parallel_pipe_pairs": 228,
+  "pipes": 98631,
+  "pipes_under_1m": 22051,
+  "parallel_pipe_pairs": 229,
   "floating_zones": [
    {
     "junctions": 75,
-    "demand_Lps": 0.532168,
+    "demand_Lps": 0.532161,
     "fed_by": [
      "PRV_00719067",
      "PRV_00719071"
@@ -165,7 +165,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 63,
-    "demand_Lps": 0.806809,
+    "demand_Lps": 0.806793,
     "fed_by": [
      "PRV_00570922"
     ],
@@ -184,7 +184,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 56,
-    "demand_Lps": 0.393713,
+    "demand_Lps": 0.393707,
     "fed_by": [
      "PU_BU1"
     ],
@@ -203,7 +203,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 46,
-    "demand_Lps": 0.323613,
+    "demand_Lps": 0.323594,
     "fed_by": [
      "PRV_00120548",
      "PRV_00770983"
@@ -223,7 +223,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 43,
-    "demand_Lps": 0.126389,
+    "demand_Lps": 0.126379,
     "fed_by": [
      "PRV_00250705"
     ],
@@ -242,7 +242,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 42,
-    "demand_Lps": 1.250948,
+    "demand_Lps": 1.250933,
     "fed_by": [
      "PRV_00133055"
     ],
@@ -261,7 +261,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 41,
-    "demand_Lps": 1.006347,
+    "demand_Lps": 1.006335,
     "fed_by": [
      "PRV_00381115",
      "PRV_00381154"
@@ -281,7 +281,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 40,
-    "demand_Lps": 1.107485,
+    "demand_Lps": 1.107474,
     "fed_by": [
      "PRV_00072016",
      "PRV_00389830"
@@ -301,7 +301,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 35,
-    "demand_Lps": 0.736329,
+    "demand_Lps": 0.736313,
     "fed_by": [
      "PRV_00425448"
     ],
@@ -320,7 +320,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 30,
-    "demand_Lps": 0.5721,
+    "demand_Lps": 0.572084,
     "fed_by": [
      "PRV_00193295"
     ],
@@ -358,7 +358,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 27,
-    "demand_Lps": 0.404265,
+    "demand_Lps": 0.404254,
     "fed_by": [
      "PRV_00427080"
     ],
@@ -377,7 +377,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 27,
-    "demand_Lps": 0.133528,
+    "demand_Lps": 0.133524,
     "fed_by": [
      "PRV_00200625",
      "PRV_00436234"
@@ -397,7 +397,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 27,
-    "demand_Lps": 0.934271,
+    "demand_Lps": 0.934259,
     "fed_by": [
      "PRV_00321465"
     ],
@@ -416,7 +416,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 27,
-    "demand_Lps": 0.479951,
+    "demand_Lps": 0.479942,
     "fed_by": [
      "PRV_00323379"
     ],
@@ -435,7 +435,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 24,
-    "demand_Lps": 0.274653,
+    "demand_Lps": 0.274651,
     "fed_by": [
      "PRV_00675899"
     ],
@@ -454,7 +454,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 24,
-    "demand_Lps": 0.975625,
+    "demand_Lps": 0.975613,
     "fed_by": [
      "PRV_00349735"
     ],
@@ -473,7 +473,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 22,
-    "demand_Lps": 0.411019,
+    "demand_Lps": 0.411007,
     "fed_by": [
      "PRV_00248211"
     ],
@@ -492,7 +492,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 21,
-    "demand_Lps": 0.157085,
+    "demand_Lps": 0.157077,
     "fed_by": [
      "PRV_00511141"
     ],
@@ -511,7 +511,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 19,
-    "demand_Lps": 0.861411,
+    "demand_Lps": 0.861395,
     "fed_by": [
      "PRV_00375081"
     ],
@@ -530,7 +530,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 19,
-    "demand_Lps": 1.188444,
+    "demand_Lps": 1.188432,
     "fed_by": [
      "PRV_00607674"
     ],
@@ -549,7 +549,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 18,
-    "demand_Lps": 0.086136,
+    "demand_Lps": 0.086134,
     "fed_by": [
      "PRV_00679445"
     ],
@@ -568,7 +568,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 16,
-    "demand_Lps": 0.604324,
+    "demand_Lps": 0.604314,
     "fed_by": [
      "PRV_00430214"
     ],
@@ -587,7 +587,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 14,
-    "demand_Lps": 0.5187,
+    "demand_Lps": 0.51869,
     "fed_by": [
      "PRV_00428283"
     ],
@@ -606,7 +606,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 14,
-    "demand_Lps": 0.51368,
+    "demand_Lps": 0.513667,
     "fed_by": [
      "PRV_00428684"
     ],
@@ -625,7 +625,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 13,
-    "demand_Lps": 0.641882,
+    "demand_Lps": 0.641867,
     "fed_by": [
      "PRV_00086604",
      "PRV_00408693"
@@ -645,26 +645,26 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 12,
-    "demand_Lps": 0.005965,
+    "demand_Lps": 0.005964,
     "fed_by": [
      "PRV_00772771"
     ],
     "nodes": [
      "J41009",
      "J41010",
-     "J90950",
-     "J90951",
      "J90952",
      "J90953",
-     "J90984",
-     "J90985",
+     "J90954",
+     "J90955",
      "J90986",
-     "J90994"
+     "J90987",
+     "J90988",
+     "J90996"
     ]
    },
    {
     "junctions": 12,
-    "demand_Lps": 0.548691,
+    "demand_Lps": 0.548676,
     "fed_by": [
      "PRV_00132914"
     ],
@@ -678,7 +678,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "J65099",
      "J66910",
      "J66973",
-     "J84662"
+     "J84663"
     ]
    },
    {
@@ -702,7 +702,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 11,
-    "demand_Lps": 0.4056,
+    "demand_Lps": 0.40559,
     "fed_by": [
      "PRV_00433323",
      "PRV_00433332"
@@ -713,16 +713,16 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "J5087",
      "J5099",
      "J7333",
-     "J77602",
      "J77603",
+     "J77604",
      "J807",
      "J808",
-     "J94330"
+     "J94378"
     ]
    },
    {
     "junctions": 11,
-    "demand_Lps": 0.478799,
+    "demand_Lps": 0.478794,
     "fed_by": [
      "PRV_00153211"
     ],
@@ -741,7 +741,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 11,
-    "demand_Lps": 0.509867,
+    "demand_Lps": 0.509858,
     "fed_by": [
      "PRV_00418504"
     ],
@@ -760,7 +760,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 10,
-    "demand_Lps": 0.539858,
+    "demand_Lps": 0.539851,
     "fed_by": [
      "PRV_00628597"
     ],
@@ -771,15 +771,15 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "J37292",
      "J37339",
      "J39545",
-     "J79270",
      "J79271",
-     "J88404",
-     "J94365"
+     "J79272",
+     "J88406",
+     "J94413"
     ]
    },
    {
     "junctions": 9,
-    "demand_Lps": 0.145193,
+    "demand_Lps": 0.145188,
     "fed_by": [
      "PRV_00408197"
     ],
@@ -791,8 +791,8 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "J50522",
      "J51662",
      "J51663",
-     "J78515",
-     "J94315"
+     "J78516",
+     "J94363"
     ]
    },
    {
@@ -802,20 +802,20 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "PRV_00775865"
     ],
     "nodes": [
-     "J78400",
      "J78401",
      "J78402",
      "J78403",
      "J78404",
      "J78405",
      "J78406",
-     "J78670",
-     "J78671"
+     "J78407",
+     "J78671",
+     "J78672"
     ]
    },
    {
     "junctions": 8,
-    "demand_Lps": 0.32383,
+    "demand_Lps": 0.323823,
     "fed_by": [
      "PRV_00392379"
     ],
@@ -827,7 +827,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "J14777",
      "J18184",
      "J22494",
-     "J94311"
+     "J94359"
     ]
    },
    {
@@ -849,7 +849,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 7,
-    "demand_Lps": 0.12239,
+    "demand_Lps": 0.122388,
     "fed_by": [
      "PRV_00570925"
     ],
@@ -865,7 +865,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "junctions": 7,
-    "demand_Lps": 0.201415,
+    "demand_Lps": 0.201409,
     "fed_by": [
      "PRV_00426229"
     ],
@@ -875,13 +875,13 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "J26050",
      "J26118",
      "J26154",
-     "J77295",
-     "J94321"
+     "J77296",
+     "J94369"
     ]
    },
    {
     "junctions": 6,
-    "demand_Lps": 0.09708,
+    "demand_Lps": 0.097075,
     "fed_by": [
      "PU_MU7"
     ],
@@ -891,12 +891,12 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "J25097",
      "J26435",
      "J26436",
-     "J94162"
+     "J94210"
     ]
    },
    {
     "junctions": 6,
-    "demand_Lps": 0.311813,
+    "demand_Lps": 0.31181,
     "fed_by": [
      "PRV_00316582"
     ],
@@ -906,7 +906,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "J36747",
      "J37010",
      "J37011",
-     "J94281"
+     "J94329"
     ]
    },
    {
@@ -919,8 +919,8 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "J53889",
      "J53890",
      "J60409",
-     "J85368",
-     "J94192"
+     "J85370",
+     "J94240"
     ]
    },
    {
@@ -933,8 +933,8 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "J68492",
      "J68493",
      "J69030",
-     "J85394",
-     "J94174"
+     "J85396",
+     "J94222"
     ]
    },
    {
@@ -944,9 +944,9 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "PU_MU14"
     ],
     "nodes": [
-     "J84851",
      "J84852",
-     "J85389"
+     "J84853",
+     "J85391"
     ]
    },
    {
@@ -956,8 +956,8 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "PU_CU2"
     ],
     "nodes": [
-     "J81871",
-     "J81872"
+     "J81872",
+     "J81873"
     ]
    },
    {
@@ -967,8 +967,8 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "PU_DA5"
     ],
     "nodes": [
-     "J90883",
-     "J90884"
+     "J90885",
+     "J90886"
     ]
    },
    {
@@ -978,8 +978,8 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "PU_MU8"
     ],
     "nodes": [
-     "J93151",
-     "J93152"
+     "J93153",
+     "J93154"
     ]
    },
    {
@@ -1019,7 +1019,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "PU_MO2"
     ],
     "nodes": [
-     "J89769"
+     "J89771"
     ]
    },
    {
@@ -1029,7 +1029,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "PU_MO1"
     ],
     "nodes": [
-     "J92566"
+     "J92568"
     ]
    },
    {
@@ -1039,7 +1039,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "PU_DA3"
     ],
     "nodes": [
-     "J93438"
+     "J93440"
     ]
    },
    {
@@ -1049,7 +1049,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "PU_MO4"
     ],
     "nodes": [
-     "J94198"
+     "J94246"
     ]
    }
   ]
@@ -1089,7 +1089,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "pumps_open": 54
  },
  "avg_day_peak_hour": {
-  "customer_p05_m": -37.9,
+  "customer_p05_m": -37.8,
   "customer_p50_m": 56.6,
   "customer_p95_m": 124.6,
   "share_customer_demand_below_22m": 0.1624,
@@ -1158,7 +1158,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "share_customer_demand_above_target_max": 0.2579,
   "share_pipe_length_v_above_2.0": 0.0088,
   "share_pipe_length_v_above_2.5": 0.0047,
-  "share_trunk_length_headloss_above_5m_per_km": 0.0662,
+  "share_trunk_length_headloss_above_5m_per_km": 0.0661,
   "reservoir_net_supply_Lps": 7824.8,
   "reservoir_gross_inflow_Lps": 0.0,
   "prv_closed": 65,
@@ -1169,8 +1169,8 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "samples": 20,
   "passing": 6,
   "residuals_m": [
-   -335.7,
-   -323.7,
+   -335.6,
+   -323.6,
    -198.9,
    -191.0,
    -168.4,
@@ -1221,7 +1221,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    3030,
    2845,
    2837,
-   2674,
+   2673,
    1294
   ],
   "share_customer_demand_ever_below_0m": 0.1024,
@@ -1255,7 +1255,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
   "share_customer_demand_below_22m_peak": 0.1717,
   "warnings": {
    "WARNING: Negative pressures": 25,
-   "WARNING: Pump X closed because cannot deliver head": 115
+   "WARNING: Pump X closed because cannot deliver head": 111
   }
  },
  "low_pressure_diagnosis": {
@@ -1271,7 +1271,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     "head_loss": 0.1294
    }
   },
-  "zones_with_low_pressure": 65,
+  "zones_with_low_pressure": 66,
   "zones": [
    {
     "sources": [
@@ -1294,22 +1294,22 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "ZS_WOROLLZ"
     ],
     "node": "J29359",
-    "customer_demand_Lps": 63.67,
-    "lowest_pressure_m": -983.6,
+    "customer_demand_Lps": 63.66,
+    "lowest_pressure_m": -983.4,
     "below_0m_Lps": {
      "source_too_low": 0.37,
-     "head_loss": 63.3
+     "head_loss": 63.29
     },
     "below_22m_Lps": {
      "source_too_low": 0.51,
-     "head_loss": 63.16
+     "head_loss": 63.15
     }
    },
    {
     "sources": [
      "RES_B762535"
     ],
-    "node": "J93353",
+    "node": "J93355",
     "customer_demand_Lps": 32.8,
     "lowest_pressure_m": -86.6,
     "below_0m_Lps": {
@@ -1326,7 +1326,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
      "RES_MOLELLZ",
      "RES_B762539"
     ],
-    "node": "J77504",
+    "node": "J77505",
     "customer_demand_Lps": 165.0,
     "lowest_pressure_m": -260.2,
     "below_0m_Lps": {
@@ -1369,7 +1369,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     "sources": [
      "ZS_ELANLLZ_3"
     ],
-    "node": "J93062",
+    "node": "J93064",
     "customer_demand_Lps": 29.32,
     "lowest_pressure_m": -11.3,
     "below_0m_Lps": {
@@ -1382,7 +1382,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "sources": [],
-    "node": "J93257",
+    "node": "J93259",
     "customer_demand_Lps": 1.14,
     "lowest_pressure_m": -33.0,
     "below_0m_Lps": {
@@ -1396,7 +1396,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     "sources": [
      "ZS_NESHLLZ"
     ],
-    "node": "J85376",
+    "node": "J85378",
     "customer_demand_Lps": 50.69,
     "lowest_pressure_m": -30.3,
     "below_0m_Lps": {
@@ -1426,7 +1426,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     "sources": [
      "ZS_GAVNLLZ"
     ],
-    "node": "J93363",
+    "node": "J93365",
     "customer_demand_Lps": 16.94,
     "lowest_pressure_m": -6.7,
     "below_0m_Lps": {
@@ -1454,7 +1454,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     "sources": [
      "ZS_ELANLLZ_5"
     ],
-    "node": "J92612",
+    "node": "J92614",
     "customer_demand_Lps": 0.88,
     "lowest_pressure_m": -58.3,
     "below_0m_Lps": {
@@ -1481,7 +1481,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     "sources": [
      "ZS_STRDHLZ"
     ],
-    "node": "J93156",
+    "node": "J93158",
     "customer_demand_Lps": 0.47,
     "lowest_pressure_m": -110.1,
     "below_0m_Lps": {
@@ -1493,7 +1493,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
    },
    {
     "sources": [],
-    "node": "J84663",
+    "node": "J84664",
     "customer_demand_Lps": 0.44,
     "lowest_pressure_m": -65.4,
     "below_0m_Lps": {
@@ -1519,7 +1519,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     "sources": [
      "ZS_PKLKHLZ"
     ],
-    "node": "J84618",
+    "node": "J84619",
     "customer_demand_Lps": 3.99,
     "lowest_pressure_m": -6.4,
     "below_0m_Lps": {
@@ -1534,7 +1534,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     "sources": [
      "ZS_DUCTILZ"
     ],
-    "node": "J94161",
+    "node": "J94209",
     "customer_demand_Lps": 1.9,
     "lowest_pressure_m": -124.9,
     "below_0m_Lps": {
@@ -1550,7 +1550,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     "sources": [],
     "node": "J41943",
     "customer_demand_Lps": 0.34,
-    "lowest_pressure_m": -903.2,
+    "lowest_pressure_m": -902.9,
     "below_0m_Lps": {
      "source_too_low": 0.09,
      "head_loss": 0.25
@@ -1561,13 +1561,13 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     }
    }
   ],
-  "bottleneck_count": 136,
+  "bottleneck_count": 137,
   "bottlenecks": [
    {
-    "score": 50733.8,
+    "score": 50708.8,
     "low_demand_behind_Lps": 64.13,
-    "head_loss_m": 805.2,
-    "peak_flow_Lps": 143.1,
+    "head_loss_m": 804.9,
+    "peak_flow_Lps": 143.0,
     "v_max": 8.1,
     "length_m": 3578.3,
     "diameters_mm": [
@@ -1652,24 +1652,23 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     ]
    },
    {
-    "score": 1245.8,
+    "score": 1227.9,
     "low_demand_behind_Lps": 11.8,
-    "head_loss_m": 106.6,
+    "head_loss_m": 104.3,
     "peak_flow_Lps": 65.7,
     "v_max": 33.4,
-    "length_m": 337.4,
+    "length_m": 59.5,
     "diameters_mm": [
      50.0,
-     225.0,
-     300.0
+     225.0
     ],
-    "pipe_count": 23,
+    "pipe_count": 16,
     "pipes": [
      "P99401",
      "P99399",
      "P99400",
      "P99402",
-     "P45941"
+     "P47737"
     ]
    },
    {
@@ -1929,6 +1928,26 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     ]
    },
    {
+    "score": 17.9,
+    "low_demand_behind_Lps": 11.8,
+    "head_loss_m": 2.4,
+    "peak_flow_Lps": 65.7,
+    "v_max": 1.7,
+    "length_m": 277.7,
+    "diameters_mm": [
+     225.0,
+     300.0
+    ],
+    "pipe_count": 6,
+    "pipes": [
+     "P45941",
+     "P47482",
+     "P46229",
+     "P47799",
+     "P47800"
+    ]
+   },
+   {
     "score": 12.3,
     "low_demand_behind_Lps": 65.71,
     "head_loss_m": 0.2,
@@ -1941,25 +1960,6 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/gold
     "pipe_count": 1,
     "pipes": [
      "L_ZS_GAVNHLZ_3"
-    ]
-   },
-   {
-    "score": 7.5,
-    "low_demand_behind_Lps": 1.3,
-    "head_loss_m": 9.0,
-    "peak_flow_Lps": 33.9,
-    "v_max": 1.9,
-    "length_m": 635.6,
-    "diameters_mm": [
-     150.0
-    ],
-    "pipe_count": 16,
-    "pipes": [
-     "P46920",
-     "P47698",
-     "P48067",
-     "P46015",
-     "P47373"
     ]
    }
   ]
