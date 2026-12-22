@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `wntrace check` explains low pressures (`wntrace.lowpressure`, #12): demand below 0 m and below the minimum service
+  pressure split into source too low, PRV setting and head loss, per zone, and the bottlenecks that supply it, ranked.
+  `<city>_low_pressure.csv` gains a `cause` column. Gold Coast: 9.5 of the 10.2% of demand below 0 m is head loss, not
+  high ground. All models are unchanged.
 - Optimisation variant (#4): with an `[opt]` table, `wntrace build` also writes `<city>_opt.inp`, without always-closed,
   locally bypassed and dead-end devices, duplicate pipes and pipes under 1 m. Pumps get three-point
   curves and PRVs settings from the zones they join, with assumed efficiencies and a time-of-use tariff. Service

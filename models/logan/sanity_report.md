@@ -29,7 +29,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/loga
 | EPANET vs WNTR: peak-hour demand below 22 m | 0.5% vs 0.5% | PASS |
 | EPANET 24 h: demand ever below 0 m, by cause | 0.0%: source too low 0.0%, PRV setting 0.0%, head loss 0.0% | INFO |
 | EPANET 24 h: demand ever below 22 m, by cause | 0.5%: source too low 0.3%, PRV setting 0.1%, head loss 0.1% | INFO |
-| Worst bottleneck (pipes over the head loss or velocity limit that supply low-pressure demand) | P28709: DN200, 4115 m, 34 L/s, loses 20 m before 0 L/s of low-pressure demand; 8 in all | INFO |
+| Worst bottleneck (pipes over the head loss or velocity limit that supply low-pressure demand) | P28709: DN200, 4115 m, 34 L/s, loses 20 m before 0.08 L/s of low-pressure demand; 8 in all | INFO |
 | Fire flow 15 L/s at peak hour, residual >= 12 m | 16/20 hydrants | PASS |
 
 ## Raw metrics

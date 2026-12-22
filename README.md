@@ -145,6 +145,13 @@ zones without a reservoir and the devices feeding them, devices bypassed by open
 their shutoff head (only pumps between two zones with reservoirs can be assessed), and very short or parallel pipes. Rows marked INFO describe the model for optimisation use and are
 not pass/fail criteria. The full lists are in `sanity_report.json` under `structural_checks`.
 
+After the EPANET run it also explains low pressures (`wntrace.lowpressure`; lists under `low_pressure_diagnosis`):
+- **Cause** of each customer junction below 0 m or below `p_min_service` at some hour: `source_too_low` (not enough head
+  even without flow, with pumps at shutoff head and PRVs open; a lower bound), `prv_setting`, or `head_loss`.
+- **Bottlenecks:** runs of pipes over the head loss limit (`hl_limits` in `[check]`, default 5 m/km below DN200 and
+  3 m/km from DN200, SEQ Design Criteria v3.0) or `v_max_design` at the peak hour, along the path that supplies
+  low-pressure customers. Score = head lost beyond the limit x low-pressure demand behind it.
+
 ### Optimisation variant
 
 With an `[opt]` table in `city.toml`, `wntrace build` also writes `<city>_opt.inp`: the same network prepared for use as

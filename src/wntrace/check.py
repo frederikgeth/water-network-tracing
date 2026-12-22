@@ -331,7 +331,7 @@ def low_pressure_rows(t):
         dn = "-".join(f"{d:g}" for d in sorted({b["diameters_mm"][0], b["diameters_mm"][-1]}))
         rows.append(("Worst bottleneck (pipes over the head loss or velocity limit that supply low-pressure demand)",
                      f"{b['pipes'][0]}: DN{dn}, {b['length_m']:.0f} m, {b['peak_flow_Lps']:.0f} L/s, loses "
-                     f"{b['head_loss_m']:.0f} m before {b['low_demand_behind_Lps']:.0f} L/s of low-pressure demand; "
+                     f"{b['head_loss_m']:.0f} m before {b['low_demand_behind_Lps']:.2g} L/s of low-pressure demand; "
                      f"{t['bottleneck_count']} in all", "INFO"))
     return rows
 
