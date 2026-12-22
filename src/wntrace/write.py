@@ -130,7 +130,8 @@ def write_inp(b, path, prv_open=False, title=None, energy=None):
                 w(f"Pump\t{l['id']}\tEfficiency\tE_{l['id']}")
     w("")
     w("[OPTIONS]")
-    for k, v in (("Units", "LPS"), ("Headloss", "H-W"), ("Trials", 200), ("Accuracy", 0.001),
+    accuracy = 0.0001 if tanks else 0.001  # relative to the total flow: 0.001 leaves L/s of error on a small fill pump
+    for k, v in (("Units", "LPS"), ("Headloss", "H-W"), ("Trials", 200), ("Accuracy", accuracy),
                  ("Unbalanced", "Continue 10"), ("Demand Multiplier", 1.0), ("Pattern", "DIURNAL")):
         w(f"{k}\t{v}")
     w("")
