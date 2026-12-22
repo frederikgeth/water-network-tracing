@@ -256,3 +256,26 @@ def test_tanks_fill_and_empty_in_epanet(tmp_path):
         pytest.skip(str(e))
     level = r.node["pressure"]["RES_1"] / 5.0
     assert 0.55 < level.min() < 0.7 and 0.8 < level.max() < 0.91  # it cycles between the two switching levels
+
+
+def test_low_demand_moves_to_the_nearest_junctions_with_room():
+    b = net({"A": (1, 0), "B": (1, 0), "C": (0.5, 0.1), "D": (0.5, 0)}, {"R": 50}, [("L", "PIPE", "R", "A")])
+    b.KL += [dict(b.KL[0], id=f"P{k}", n1=k, n2=k + 1) for k in (1, 2, 3)]
+    head = {0: 50.0, 1: 40.0, 2: 40.0, 3: 12.0, 4: 12.0}  # ground 10 m: C and D have 2 m
+    calls = []
+
+    def simulate(b):  # once the demand has moved there is nothing left at C and D
+        calls.append(1)
+        return {n: (h,) * 3 for n, h in head.items()}, {}, []
+    r = opt.move_low_demand(b, dict(min_pressure=15.0, margin=3.0, max_added=0.6, rounds=6), simulate)
+    assert r["moves"] == {"C": "B", "D": "A"}  # C fills B, so D goes on to A
+    assert [round(n["demand"], 3) for n in b.nodes] == [0, 1.5, 1.6, 0, 0] and len(calls) == 2
+    assert b.nodes[2]["dem"] == dict(RES=1.5, NR=0.0, LOSS=0.1)
+
+
+def test_idle_zones_go_unless_they_feed_another():
+    b = net({"A": (1, 0), "B": (0, 0), "C": (1, 0), "D": (0, 0), "E": (0, 0)}, {"R": 50},
+            [("L", "PIPE", "R", "A"), ("V1", "PRV", "A", "B"), ("V2", "PRV", "B", "C"), ("V3", "PRV", "C", "D"),
+             ("V4", "PRV", "D", "E"), ("ZB", "PIPE", "E", "A", dict(closed=True))])
+    assert [z["nodes"] for z in opt.drop_idle_zones(b)] == [["D"], ["E"]]
+    assert link_ids(b) == ["L", "V1", "V2"] and node_ids(b) == ["R", "A", "B", "C"]

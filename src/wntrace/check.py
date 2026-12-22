@@ -236,6 +236,14 @@ class Checker:
         ok = [p for _, p in fire if p >= R["fire_residual"]]
         return dict(samples=len(fire), passing_12m=len(ok), residuals_m=sorted(p for _, p in fire))
 
+    def write_low_pressure(self, p, below):
+        """<city>_low_pressure.csv: every customer junction below 0 m at some hour of the average day, with the hours."""
+        with open(self.city.out("_low_pressure.csv"), "w") as f:
+            f.write("junction,customer_demand_Lps,lowest_pressure_m,hours_below_0m\n")
+            for i in np.flatnonzero(below.any(axis=0)):
+                hours = " ".join(str(h) for h in np.flatnonzero(below[:, i]))
+                f.write(f"{self.cust[i]},{self.cust_w[i] * 1000:.5f},{p[:, i].min():.1f},{hours}\n")
+
     def epanet_24h(self):
         try:
             wn = self.wntr.network.WaterNetworkModel(self.inp)
@@ -250,7 +258,12 @@ class Checker:
                         warn[re.sub(r" at [0-9:]+ hrs\.?", "",
                                     re.sub(r"(Pump|PRV|Node|Link|Valve) \S+", r"\1 X", line.strip()))] += 1
             shutil.rmtree(tmpdir, ignore_errors=True)
+            below = pp.values < 0
+            self.write_low_pressure(pp.values, below)
             return dict(ok=True, timesteps=len(pp),
+                        customer_junctions_below_0m_by_hour=[int(n) for n in below.sum(axis=1)],
+                        share_customer_demand_ever_below_0m=round(float(
+                            self.cust_w[below.any(axis=0)].sum() / self.cust_w.sum()), 4),
                         median_customer_p_by_hour=[round(float(pp.iloc[i].median()), 1) for i in range(len(pp))],
                         share_customer_demand_below_22m_peak=round(float(
                             self.cust_w[pp.iloc[self.peak_h].values < self.R["p_min_service"]].sum()
