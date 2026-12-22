@@ -9,6 +9,7 @@ import heapq
 import json
 import math
 import os
+import re
 import tempfile
 import warnings
 
@@ -80,9 +81,10 @@ def drop_bypassed_devices(b, max_bypass, keep=()):
     carry flow, but cannot separate two pressures, and solvers flip its status without settling.
     Returns three dicts {id: length of the shortest bypass, m}: removed, PRVs made pipes, and left in.
     """
-    adj, removed, piped, left, gone = _open_adjacency(b), {}, {}, {}, []
-    for l in b.KL:
-        if l["kind"] in DEVICES:
+    removed, piped, left, gone = {}, {}, {}, []
+    for kind in ("PRV", "PUMP"):  # PRVs first: one that becomes a pipe may bypass a pump beside it
+        adj = _open_adjacency(b)
+        for l in [l for l in b.KL if l["kind"] == kind]:
             d = _path_length(adj, l["n1"], l["n2"])
             if d is None:
                 continue
@@ -91,7 +93,7 @@ def drop_bypassed_devices(b, max_bypass, keep=()):
             elif d <= max_bypass:
                 removed[l["id"]] = round(d, 1)
                 gone.append(l)
-            elif l["kind"] == "PRV":
+            elif kind == "PRV":
                 piped[l["id"]] = round(d, 1)
                 l.update(kind="PIPE", length=1.0, C=140, closed=False, mat="PRV (bypassed, replaced)",
                          synthetic=True)
@@ -171,14 +173,16 @@ def contract_short_pipes(b, max_length, max_span):
                 pipes_under_max_length_left=sum(l["kind"] == "PIPE" and l["length"] < max_length for l in b.KL))
 
 
-def drop_device_stubs(b, max_nodes):
+def drop_device_stubs(b, max_nodes, keep=()):
     """Remove dead ends behind a single device, and join two devices in series that have only a stub between them.
 
     A stub is a zone (nodes joined by open pipes) of at most `max_nodes` nodes, without reservoir or customers. Its
     head is fixed only while water passes the device, and it holds at most the leakage of a few metres of main.
     - One device: the stub goes, with the device and any closed pipe that ends in it. Its leakage goes with it.
     - One device in, one out: a booster with its outlet PRV becomes the booster alone (in an optimisation its speed or
-      schedule replaces the valve); of two PRVs the downstream one stays. Leakage moves to the outlet node.
+      schedule replaces the valve); of two PRVs the downstream one stays. Leakage moves to the outlet node. If the
+      second returns to the node the first starts from, the pair only circulates: both go with the stub.
+    Stubs next to a device in `keep` stay.
     """
     nodes, dropped, joined = b.nodes, [], []
     while True:
@@ -193,6 +197,7 @@ def drop_device_stubs(b, max_nodes):
             if l["kind"] in DEVICES:
                 outs[zone[nodes[l["n1"]]["id"]]].append(l)
                 ins[zone[nodes[l["n2"]]["id"]]].append(l)
+        stub -= {z for z in stub if any(l["id"] in keep for l in ins[z] + outs[z])}
         z = next((z for z in sorted(stub) if len(ins[z]) + len(outs[z]) == 1
                   or (len(ins[z]) == len(outs[z]) == 1 and outs[z][0]["kind"] == "PRV")), None)
         if z is None:
@@ -207,6 +212,10 @@ def drop_device_stubs(b, max_nodes):
             continue
         first, second = ins[z][0], outs[z][0]
         up, down = first["n1"], second["n2"]
+        if up == down:
+            dropped.append(dict(device=first["id"], returned_by=second["id"], **rec))
+            _drop_links(b, inside)
+            continue
         for n in s:
             _move_demand(b, n, down)
         stay, go = (first, second) if first["kind"] == "PUMP" else (second, first)
@@ -216,7 +225,8 @@ def drop_device_stubs(b, max_nodes):
 
 
 def simulate_day(b):
-    """The network as it stands over a day: {node index: (lowest, mean, highest head, m)}, {link id: mean flow, L/s}.
+    """The network as it stands over a day: {node index: (lowest, mean, highest head, m)}, {link id: mean flow, L/s},
+    [hours EPANET could not balance]. Those hours are left out: their heads and flows are not a solution.
 
     EPANET takes seconds; WNTR's own solver, used where the EPANET library does not load, takes minutes and solves the
     hour of highest demand only.
@@ -224,20 +234,26 @@ def simulate_day(b):
     import wntr
     with tempfile.TemporaryDirectory(prefix="wntrace_") as tmp, warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        path = os.path.join(tmp, "net.inp")
+        path, unbalanced = os.path.join(tmp, "net.inp"), []
         write_inp(b, path)
         wn = wntr.network.WaterNetworkModel(path)
         try:
             res = wntr.sim.EpanetSimulator(wn).run_sim(file_prefix=os.path.join(tmp, "ep"))
+            with open(os.path.join(tmp, "ep.rpt")) as f:
+                times = re.findall(r"System unbalanced at (\d+):(\d+):(\d+)", f.read())
+            unbalanced = sorted({int(h) * 3600 + int(m) * 60 + int(s) for h, m, s in times})
         except OSError:  # no EPANET library for this platform (a file that EPANET rejects must raise)
             pat = b.city.patterns["residential"]
             wn.options.time.duration = 0
             wn.options.time.pattern_start = 3600 * pat.index(max(pat))
             res = wntr.sim.WNTRSimulator(wn).run_sim()
-        head, flow = res.node["head"], res.link["flowrate"].mean() * 1000
+        ok = ~res.node["head"].index.isin(unbalanced)
+        if not ok.any():
+            raise ValueError("EPANET balanced the network in no hour of the day")
+        head, flow = res.node["head"][ok], res.link["flowrate"][ok].mean() * 1000
         lo, mean, hi = head.min(), head.mean(), head.max()
     return ({n: tuple(float(s[b.nodes[n]["id"]]) for s in (lo, mean, hi)) for n in b.K},
-            {i: float(q) for i, q in flow.items()})
+            {i: float(q) for i, q in flow.items()}, [round(t / 3600, 2) for t in unbalanced])
 
 
 def pump_points(q, h):
@@ -245,7 +261,7 @@ def pump_points(q, h):
     return [[0.0, round(1.25 * h, 1)], [q, h], [round(1.5 * q, 2), round(0.65 * h, 1)]]
 
 
-def size_devices(b, heads, flows, o):
+def size_devices(b, heads, flows, o, keep=()):
     """Give every pump a curve and every PRV a setting that follow from the zones it joins. All are ASSUMPTIONS.
 
     Flow of a pump: `peak_factor` x the demand it has to carry, i.e. of the zone it feeds and of the zones without a
@@ -259,7 +275,7 @@ def size_devices(b, heads, flows, o):
 
     PRV setting: the target level minus the elevation. Between two zones with reservoirs, one that reduces keeps its
     setting. One that is shut all day, or open without reducing, makes no decision, and solvers flip its status: it
-    becomes a closed or an open pipe.
+    becomes a closed or an open pipe, unless it is in `keep`.
     """
     nodes, KL = b.nodes, b.KL
     zone = Net.from_builder(b).zones()
@@ -304,7 +320,7 @@ def size_devices(b, heads, flows, o):
             lo, hi = o["prv_bounds"]
             if level is not None:
                 l["setting"] = round(min(hi, max(lo, min(level, heads[n1][1] - 1.0) - nodes[n2]["elev"])), 1)
-            elif flows[l["id"]] < 0.01 or heads[n1][1] - heads[n2][1] < 0.5:
+            elif z in held and l["id"] not in keep and (flows[l["id"]] < 0.01 or heads[n1][1] - heads[n2][1] < 0.5):
                 shut = flows[l["id"]] < 0.01
                 l.update(kind="PIPE", length=1.0, C=140, closed=shut, mat="PRV (never reduces, replaced)", synthetic=True)
                 out[l["id"]] = dict(replaced_by="closed pipe" if shut else "open pipe")
@@ -385,18 +401,29 @@ def make_variant(b, o):
     """Apply the steps to Builder `b` in place. o: the `[opt]` table. Returns the report."""
     rep = collections.OrderedDict()
     rep["closed_devices_removed"] = drop_closed_devices(b)
-    rep["bypassed_devices_removed"], rep["bypassed_prvs_made_pipes"], rep["bypassed_devices_left"] = drop_bypassed_devices(
-        b, o.get("bypass_max_m", 100.0), o.get("keep_devices", ()))
+    keep = o.get("keep_devices", ())
+    rep["bypassed_devices_removed"], rep["bypassed_prvs_made_pipes"] = {}, {}
+
+    def drop_bypassed():  # again after each step that moves device ends or opens a PRV
+        removed, piped, left = drop_bypassed_devices(b, o.get("bypass_max_m", 100.0), keep)
+        rep["bypassed_devices_removed"].update(removed)
+        rep["bypassed_prvs_made_pipes"].update(piped)
+        rep["bypassed_devices_left"] = left
+    drop_bypassed()
     rep["duplicate_pipes_removed"] = drop_duplicate_pipes(b)
     if o.get("short_pipe_m", 0) > 0:
         rep["short_pipes_contracted"] = contract_short_pipes(b, o["short_pipe_m"], o.get("short_pipe_span_m", 5.0))
-    rep["device_stubs_removed"], rep["devices_in_series_joined"] = drop_device_stubs(b, o.get("stub_max_nodes", 5))
+    rep["device_stubs_removed"], rep["devices_in_series_joined"] = drop_device_stubs(b, o.get("stub_max_nodes", 5), keep)
+    drop_bypassed()
     if "devices" in o:
-        rep["devices_sized"] = size_devices(b, *simulate_day(b), o["devices"])
+        heads, flows, rep["unbalanced_hours_left_out"] = simulate_day(b)
+        rep["devices_sized"] = size_devices(b, heads, flows, o["devices"], keep)
+        drop_bypassed()
     if "tanks" in o:
         path = b.city.out_dir / "tank_heights_lidar.json"
         measured = json.loads(path.read_text())["reservoirs"] if path.exists() else None
-        rep["tanks"] = add_tanks(b, simulate_day(b)[1], o["tanks"], measured)
+        _, flows, rep["unbalanced_hours_left_out_for_tanks"] = simulate_day(b)
+        rep["tanks"] = add_tanks(b, flows, o["tanks"], measured)
     return rep
 
 
