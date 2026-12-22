@@ -154,6 +154,8 @@ an optimisation test case, where every device should carry a decision and every 
 - pumps and PRVs whose ends are also joined by at most `bypass_max_m` of open pipe are removed. With a longer loop, a PRV
   becomes an open pipe and a pump stays, as it does raise the pressure around it. `keep_devices` lists ids that these
   steps leave in;
+- of pipes drawn twice along the same line, the widest stays; open pipes shorter than `short_pipe_m` are contracted to
+  one node, within `short_pipe_span_m`;
 - customerless dead ends of at most `stub_max_nodes` nodes behind a single device are removed with the device, and two
   devices in series with only such a stub between them become one. A booster with an outlet PRV becomes the booster.
 

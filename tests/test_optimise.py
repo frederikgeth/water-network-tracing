@@ -87,3 +87,37 @@ def test_two_prvs_in_series_keep_the_downstream_one():
             [("L", "PIPE", "R", "A"), ("PRV1", "PRV", "A", "MID"), ("PRV2", "PRV", "MID", "Z", dict(setting=25.0))])
     _, joined = opt.drop_device_stubs(b, 5)
     assert joined[0]["kept"] == "PRV2" and link_ids(b) == ["L", "PRV2"] and b.KL[1]["setting"] == 25.0
+
+
+def test_duplicate_pipe_on_the_same_line_goes_and_the_wider_stays():
+    b = net({"A": (1, 0), "B": (1, 0)}, {"R": 50},
+            [("L", "PIPE", "R", "A"), ("P", "PIPE", "A", "B"), ("TWIN", "PIPE", "B", "A", dict(diam=300.0)),
+             ("DETOUR", "PIPE", "A", "B", dict(coords=[(100.0, 0.0), (150.0, 40.0), (200.0, 0.0)])),
+             ("SHUT", "PIPE", "A", "B", dict(closed=True))])
+    assert opt.drop_duplicate_pipes(b) == [dict(removed="P", diam=150.0, kept="TWIN", kept_diam=300.0)]
+    assert link_ids(b) == ["L", "TWIN", "DETOUR", "SHUT"]
+
+
+def test_short_pipes_contract_and_keep_the_demand():
+    b = net({"A": (1, 0), "B": (0, 0.5), "C": (3, 0), "D": (1, 0)}, {"R": 50},
+            [("L", "PIPE", "R", "A", dict(length=0.5, cv=True)), ("S1", "PIPE", "A", "B", dict(length=0.4)),
+             ("S2", "PIPE", "B", "C", dict(length=0.3)), ("LOOP", "PIPE", "A", "C", dict(length=30.0)),
+             ("SHUT", "PIPE", "C", "D", dict(length=0.2, closed=True)), ("P", "PIPE", "C", "D")])
+    r = opt.contract_short_pipes(b, 1.0, 1000.0)
+    assert r == dict(nodes_merged=2, pipes_removed=3, pipes_under_max_length_left=2)
+    assert link_ids(b) == ["L", "SHUT", "P"]  # the source link and the closed pipe are not contracted
+    assert node_ids(b) == ["R", "C", "D"]
+    c = b.nodes[b.K[1]]
+    assert c["demand"] == 4.5 and c["dem"] == dict(RES=4.0, NR=0.0, LOSS=0.5)
+    assert b.KL[0]["coords"][-1] == c["xy"]
+
+
+def test_contraction_respects_span_and_devices():
+    def links(kind):
+        return [("L", "PIPE", "R", "A"), ("S1", "PIPE", "A", "B", dict(length=0.4)),
+                ("S2", "PIPE", "B", "C", dict(length=0.5)), ("X", kind, "A", "C")]
+    b = net({"A": (1, 0), "B": (1, 0), "C": (1, 0)}, {"R": 50}, links("PIPE"))
+    assert opt.contract_short_pipes(b, 1.0, 150.0)["nodes_merged"] == 1  # nodes are 100 m apart: two fit, not three
+    b = net({"A": (1, 0), "B": (1, 0), "C": (1, 0)}, {"R": 50}, links("PRV"))
+    assert opt.contract_short_pipes(b, 1.0, 1000.0)["nodes_merged"] == 1  # the PRV keeps two distinct ends
+    assert all(l["n1"] != l["n2"] for l in b.KL)
