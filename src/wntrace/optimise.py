@@ -229,7 +229,7 @@ def simulate_day(b):
         wn = wntr.network.WaterNetworkModel(path)
         try:
             res = wntr.sim.EpanetSimulator(wn).run_sim(file_prefix=os.path.join(tmp, "ep"))
-        except Exception:  # noqa: BLE001 - library missing for this platform
+        except OSError:  # no EPANET library for this platform (a file that EPANET rejects must raise)
             pat = b.city.patterns["residential"]
             wn.options.time.duration = 0
             wn.options.time.pattern_start = 3600 * pat.index(max(pat))
