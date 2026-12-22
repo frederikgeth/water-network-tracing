@@ -284,7 +284,8 @@ def structural_rows(t):
          f"{t['zones_without_reservoir_demand_Lps']} L/s", "INFO"),
         ("Devices bypassed by open pipes", f"{len(t['bypassed_pumps'])} of {t['open_pumps']} pumps, "
          f"{len(t['bypassed_valves'])} of {t['open_valves']} PRVs", "INFO"),
-        ("Pumps whose static lift exceeds their shutoff head", f"{len(lift)}"
+        ("Pumps whose static lift exceeds their shutoff head (assessed: pumps between two zones with reservoirs)",
+         f"{len(lift)} of {t['pumps_lift_assessed']} assessed, {t['open_pumps']} open"
          + (f" ({', '.join(p['pump'] for p in lift[:5])}{', ...' if len(lift) > 5 else ''})" if lift else ""), "INFO"),
         ("Pipes under 1 m; node pairs joined by parallel pipes",
          f"{t['pipes_under_1m']} of {t['pipes']}; {t['parallel_pipe_pairs']}", "INFO"),

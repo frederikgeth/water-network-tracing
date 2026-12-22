@@ -81,6 +81,7 @@
    "PRV_00690431",
    "PRV_00793888"
   ],
+  "pumps_lift_assessed": 8,
   "pumps_below_static_lift": [
    {
     "pump": "PU_W7",

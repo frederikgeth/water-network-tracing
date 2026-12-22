@@ -13,7 +13,7 @@ SHORT_PIPE_M = 1.0
 
 
 class Net:
-    """demand: {junction: base demand, L/s}; head: {reservoir: head, m}; links: dicts with id, kind (PIPE, PUMP or
+    """demand: {junction: base demand, L/s}; head: {reservoir or tank: head, m}; links: dicts with id, kind (PIPE, PUMP or
     another EPANET valve type), n1, n2, closed, and for pipes cv and length, for pumps shutoff (m, or None)."""
 
     def __init__(self, demand, head, links):
@@ -21,7 +21,7 @@ class Net:
 
     @classmethod
     def from_inp(cls, path):
-        """Read a model written by `wntrace.write` (L/s; reservoirs, no tanks)."""
+        """Read a model written by `wntrace.write` (L/s). Tanks added to it count as sources at their initial level."""
         sec = collections.defaultdict(list)
         name = None
         with open(path) as f:
@@ -37,6 +37,7 @@ class Net:
             rows[r[0]] += float(r[1])
         demand.update(rows)  # [DEMANDS] replaces the [JUNCTIONS] demand
         head = {r[0]: float(r[1]) for r in sec["RESERVOIRS"]}
+        head.update({r[0]: float(r[1]) + (float(r[2]) if len(r) > 2 else 0.0) for r in sec["TANKS"]})
         closed = {r[0] for r in sec["STATUS"] if r[1].upper() == "CLOSED"}
         curves = collections.defaultdict(list)
         for r in sec["CURVES"]:
@@ -157,7 +158,7 @@ def structural_checks(net, list_max=10):
             demand[z] += net.demand[n]
             members[z].append(n)
     feeding, devices, bypassed = collections.defaultdict(list), collections.Counter(), collections.defaultdict(list)
-    lift = []
+    lift, lift_assessed = [], 0
     for l in net.links:
         if l["kind"] == "PIPE" or l["closed"]:
             continue
@@ -168,8 +169,10 @@ def structural_checks(net, list_max=10):
             bypassed[kind].append(l["id"])
             continue
         feeding[z2].append(l["id"])
-        # even the lowest reservoir downstream is out of reach from the highest one upstream: the pump never runs
+        # Static lift is known only between two zones with reservoirs. If even the lowest reservoir downstream is out
+        # of reach from the highest one upstream, the pump never runs.
         if kind == "pumps" and l["shutoff"] is not None and heads[z1] and heads[z2]:
+            lift_assessed += 1
             dz = min(heads[z2]) - max(heads[z1])
             if dz > l["shutoff"]:
                 lift.append(dict(pump=l["id"], static_lift_m=round(dz, 1), shutoff_m=round(l["shutoff"], 1)))
@@ -193,6 +196,7 @@ def structural_checks(net, list_max=10):
             z["demand_Lps"] == 0 and z["junctions"] > STUB_MAX_NODES for z in floating),
         open_pumps=devices["pumps"], bypassed_pumps=sorted(bypassed["pumps"]),
         open_valves=devices["valves"], bypassed_valves=sorted(bypassed["valves"]),
+        pumps_lift_assessed=lift_assessed,
         pumps_below_static_lift=sorted(lift, key=lambda p: -p["static_lift_m"]),
         pipes=len(pipes), pipes_under_1m=sum(l["length"] < SHORT_PIPE_M for l in pipes),
         parallel_pipe_pairs=sum(k > 1 for k in pairs.values()),

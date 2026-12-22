@@ -38,6 +38,7 @@
   "bypassed_pumps": [],
   "open_valves": 49,
   "bypassed_valves": [],
+  "pumps_lift_assessed": 0,
   "pumps_below_static_lift": [],
   "pipes": 105759,
   "pipes_under_1m": 15361,

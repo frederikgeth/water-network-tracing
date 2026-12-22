@@ -135,11 +135,13 @@ For GIS that has no valve status or pressure zones (zones must be inferred), als
   from other ArcGIS servers (e.g. cadastre or ABS MapServers) with a filter and extra query parameters.
 
 The build stops with an error if any demand is left that no source can reach through open pipes and devices in their
-direction: such a model has no hydraulic solution, although EPANET runs it with warnings.
+direction: such a model has no hydraulic solution, although EPANET runs it with warnings. Pipe fragments kept on
+purpose with `keep_only_sourced_components = false` do not stop it; those with demand are listed in the build report
+(`unsourced_fragments_with_demand`).
 
 `wntrace check` starts with structural checks that need no solver (`wntrace.structure`): demand no reservoir can feed,
 zones without a reservoir and the devices feeding them, devices bypassed by open pipes, pumps whose static lift exceeds
-their shutoff head, and very short or parallel pipes. Rows marked INFO describe the model for optimisation use and are
+their shutoff head (only pumps between two zones with reservoirs can be assessed), and very short or parallel pipes. Rows marked INFO describe the model for optimisation use and are
 not pass/fail criteria. The full lists are in `sanity_report.json` under `structural_checks`.
 
 Optional utility design check, `[check.design]` (off unless the table is present):

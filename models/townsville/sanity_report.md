@@ -15,7 +15,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
 | Zones without reservoir or demand, over 2 nodes (head undetermined) | 0 | PASS |
 | Zones fed only through pumps or PRVs (head undetermined if these close) | 29 of 51, 412 nodes, 26.4 L/s | INFO |
 | Devices bypassed by open pipes | 13 of 21 pumps, 27 of 55 PRVs | INFO |
-| Pumps whose static lift exceeds their shutoff head | 0 | INFO |
+| Pumps whose static lift exceeds their shutoff head (assessed: pumps between two zones with reservoirs) | 0 of 4 assessed, 21 open | INFO |
 | Pipes under 1 m; node pairs joined by parallel pipes | 890 of 30513; 442 | INFO |
 | Near-static pressure > 80 m (share of customer demand) | 21.8% | FAIL |
 | Avg-day peak hour: demand below 22 m | 5.3% | FAIL |
@@ -115,6 +115,7 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/town
    "PRV_V21454",
    "PRV_W117933"
   ],
+  "pumps_lift_assessed": 4,
   "pumps_below_static_lift": [],
   "pipes": 30513,
   "pipes_under_1m": 890,

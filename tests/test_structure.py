@@ -63,6 +63,7 @@ def test_structural_checks_find_each_defect(tmp_path):
     assert t["zones_without_reservoir_stubs"] == 2
     assert t["zones_without_reservoir_or_demand_above_stub"] == 1  # F-G-H
     assert t["bypassed_pumps"] == ["PU_BYP"] and t["bypassed_valves"] == []
+    assert t["open_pumps"] == 3 and t["pumps_lift_assessed"] == 1  # PU_OUT's zone has no reservoir, PU_BYP is bypassed
     assert t["pumps_below_static_lift"] == [dict(pump="PU_LOW", static_lift_m=70.0, shutoff_m=40.0)]
     assert t["pipes_under_1m"] == 1 and t["parallel_pipe_pairs"] == 1
 
@@ -110,3 +111,21 @@ def test_guard_reports_pocket_without_any_device():
     b.KL = [l for l in b.KL if l["id"] != "PRV_A"]
     with pytest.raises(ValueError, match="N2, N3"):
         require_feedable(b)
+
+
+def test_tank_is_a_source_at_its_initial_level(tmp_path):
+    text = INP.replace("R2 120\n", "").replace("[PIPES]", "[TANKS]\nR2 117 3 0 6 20 0\n[PIPES]")
+    assert _checks(tmp_path, text) == _checks(tmp_path, INP)
+
+
+def test_kept_fragments_do_not_stop_the_build():
+    b = _builder()
+    b.KL = [l for l in b.KL if l["id"] != "PRV_A"]  # 2-3 becomes a fragment, 4 still has an outbound pump
+    with pytest.raises(ValueError, match="PU_B") as e:
+        require_feedable(b, keep_fragments=True)
+    assert "N2" not in str(e.value)
+    flip_devices_into_dead_pockets(b)
+    assert [p["nodes"] for p in require_feedable(b, keep_fragments=True)] == [["N2", "N3"]]
+    with pytest.raises(ValueError, match="N2, N3") as e:  # no device to reverse, so no such advice
+        require_feedable(b)
+    assert "flip_devices" not in str(e.value)
