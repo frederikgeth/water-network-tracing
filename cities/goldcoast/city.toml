@@ -106,7 +106,7 @@ margin = 3.0                      # m, for tank drawdown and the moved load
 max_added = 0.2                   # L/s that one junction can receive
 rounds = 6
 
-[opt.tanks]                       # service reservoirs become tanks, filled by pumps from one bulk supply (ASSUMPTIONS)
+[opt.tanks]                       # service reservoirs become tanks, each filled by a pump from a supply point beside it (ASSUMPTIONS)
 fixed_sources = ["TREATMENT_PLANT", "SEQWATER BULK SUPPLY POINT"]  # source types that stay fixed heads
 depth = 5.0                       # m, water depth where no larger one is measured
 storage_days = 1.0                # days of mean outflow, sets the area where no footprint is measured
@@ -114,7 +114,7 @@ min_volume = 200.0                # m3
 fill_factor = 1.5                 # fill pump design flow / mean outflow
 min_fill = 1.0                    # L/s
 fill_margin = 5.0                 # m, added to the fill lift for losses
-bulk_below = 10.0                 # m, level of the bulk supply below the lowest tank floor
+bulk_below = 10.0                 # m, level of the supply points below the lowest tank floor
 levels = [0.6, 0.75, 0.9]         # share of depth: fill pump on, level at the start, fill pump off
 
 [opt.energy]                      # [ENERGY] section (all ASSUMPTIONS, not a published tariff)

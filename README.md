@@ -196,7 +196,7 @@ WNTR's own simulator does not support efficiency curves; EPANET does.
 
 With `[opt.tanks]`, service reservoirs become tanks, so the hours are coupled and pumping can be scheduled. Treatment
 plants and bulk supply points stay fixed heads. Each tank is filled by its own pump `FILL_<id>`, with level controls, from
-one synthetic reservoir `BULK_SUPPLY`: the transfer mains are not in the public data. Logan's tanks have their LiDAR
+a synthetic reservoir `BULK_<id>` beside it, all at one level: the transfer mains are not in the public data. Logan's tanks have their LiDAR
 footprint; the others hold one day of mean outflow. On Gold Coast most tanks stand in for inferred zone sources, not
 for tanks known to exist. The report lists every tank with its size and where it came from. Without `[opt.tanks]` the
 sources stay fixed heads.
