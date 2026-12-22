@@ -126,8 +126,8 @@ Current results are in [`models/goldcoast/sanity_report.md`](../../models/goldco
   - at peak hour, 9.7% (WNTR) and 10.6% (EPANET) of customer demand is below 22 m, and 19% on a design peak day
     (peak day = 1.82 x average day, from the SEQ Design Criteria Gold Coast column);
   - against the Gold Coast column of the SEQ WS&S D&C Code Design Criteria v3.0 (Table 4.1; `[check.design]`):
-    30% of demand is below 22 m at design peak hour (4.65 x average day, reservoirs 30% down, design C), 66% sees
-    more than the 55 m target maximum at near-static conditions, and 6 of 20 hydrants deliver the 15 L/s design fire
+    25% of demand is below 22 m at design peak hour (4.65 x average day, reservoirs 30% down, design C), 66% sees
+    more than the 55 m target maximum at near-static conditions, and 8 of 20 hydrants deliver the 15 L/s design fire
     flow with 12 m residual.
 
   See [`models/goldcoast/sanity_report.md`](../../models/goldcoast/sanity_report.md).
