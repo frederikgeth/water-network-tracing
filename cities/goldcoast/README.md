@@ -53,11 +53,9 @@ facility's code instead (`...-RESVR-RC01` for a reservoir, `...-WPUMP-PN2` for a
    - **5 inferred** (Molendinar, Coomera/Pimpama, Robina, Tallebudgera, Currumbin HLZ): the highest dead-ending trunk
      main (≥ 225 mm) in the zone, at least 17 m above the zone's 90th-percentile ground. Level is ground + 5 m.
    - **16 Seqwater bulk supply points** (`SEQ WATER SUPPLY` valves) feed their zone at the zone head. Where
-     several points are merged into one site, that is the zone with most main in the area they feed.
-     - **Known issue:** the pipes at `B762535` carry only the code of a control-valve site, so it has 23.45 m where the
-       zone it feeds (Reedy Creek) has 70.5 m. With 70.5 m the low-demand WNTR snapshots do not converge: the PRVs
-       around Tallebudgera keep switching.
-   - **101 zone sources**, added by the core `zone_design_sources` step after valve closures. Every connected zone
+     the pipes at the point name no zone, or several points are merged, that is the zone with most main in the area
+     they feed.
+   - **103 zone sources**, added by the core `zone_design_sources` step after valve closures. Every connected zone
      fragment with at least 2 km of main and no source gets one. PRVs and pumps count as separations.
      - **Zone head** = the zone's highest trunk-main node (≥ 225 mm, else ≥ 150 mm) + 5 m. Of the generic rules
        tried, this matched OpenStreetMap reservoir levels best (see [OSM validation](#osm-validation)).
@@ -74,6 +72,12 @@ facility's code instead (`...-RESVR-RC01` for a reservoir, `...-WPUMP-PN2` for a
 4. **Zone boundaries:** 651 `RESERVOIR ZONE` and `DMA BOUNDARY` valves are closed:
    - at junctions where the incident pipes carry two zone labels, the smaller zone group is closed (69);
    - otherwise the smallest incident pipe is closed.
+   - **Two high zones are cut off the low zones around them** (`high_system_max_joints`). Their trunk mains climb above
+     every source that could reach them, so they must have a supply of their own: Gaven (9 km of trunk main up to
+     129 m, sources at 82 m) and Reedy Creek (6 km up to 142 m, sources at 95 m). Only three small pipes joined them
+     to the low zones (`P51135` DN150, `P58042` DN100, `P88751` DN150); these are closed and each zone gets a zone
+     source. The rule does not use OpenStreetMap, which maps a covered reservoir 27 m from the source at Gaven, and
+     none within 3.6 km of the one at Reedy Creek. **Both sources are inferred.**
 
    Zone codes rarely differ across a boundary valve in this data, so the valve itself carries the boundary. Opening
    intra-zone DMA boundaries was tried and made pressures worse.
@@ -81,13 +85,16 @@ facility's code instead (`...-RESVR-RC01` for a reservoir, `...-WPUMP-PN2` for a
      are due to a `RESERVOIR ZONE` valve more than 30 m from any edge of the council's mapped zones, with one zone code
      on both sides. 60 of them are opened, because they cannot be a boundary: 3 cut a supply point off from all but
      a few pipes, and 57 have both sides joined by open pipe already. The other 115 separate areas that each have a
-     supply, and stay closed. Opening all of them made pressures worse. The build report lists the opened ones
-     (`in_zone_valves`). **This is inferred, not recorded.** Orphan reconnection reopens 36 closed pipes.
+     supply, and stay closed, except one: the DN450 main `P71976` at Nerang is opened, because 23 km of main behind it
+     was supplied only through a DN50 pipe (`starved_area_min_mm`). Opening all of them made pressures worse. The build
+     report lists the opened ones (`in_zone_valves`). **This is inferred, not recorded.** Orphan reconnection reopens
+     36 closed pipes.
 5. **PRVs (169) and pumps (54):** placed from `PRESSURE REDUCING` valves and Works Water Pump stations, with the
    same orientation rules and generic settings as Townsville (40 m downstream; 20 L/s @ 30 m). Zone-derived PRV
    settings (`prv_setting_from_zone`) are available but did not help. 25 PRVs that border a dead pocket of at most
    5 nodes (no source, no other device; stubs where the GIS breaks a main at the valve) become short pipes
-   (`prv_stub_max_nodes`): they carry no through-flow, and EPANET could not settle their status.
+   (`prv_stub_max_nodes`): they carry no through-flow, and EPANET could not settle their status. `PRV_00324252` is
+   turned round, because it opposed `PRV_00324239` between two areas of one level (`align_opposing_prvs`).
 6. **Demand:** 166,803 potable domestic service connections (fire services excluded). Connections ≥ 32 mm are
    non-residential (24,498). Volumes are calibrated to the 2024–25 KPIs: residential 43,680 ML, non-residential
    14,890 ML, losses 6,777 ML (spread per km of main), sourced 65,921 ML = 2,090 L/s.
@@ -132,12 +139,15 @@ Current results are in [`models/goldcoast/sanity_report.md`](../../models/goldco
 
 ## Known limitations
 
+- **Most pumps do little.** 28 of 54 are bypassed by open pipe, mostly the other lanes of their own station, so they
+  circulate water. The council maps non-return valves on many of these lanes. Closing those lanes was tried: demand
+  below 22 m rose from 5% to 6%, with more warnings of pumps that cannot deliver the head (their curves are assumed).
 - **Realistic reservoir levels make pressure management the dominant gap.** With levels that match OSM:
-  - about 25% of night-time customer demand sees more than 80 m (30% near static);
-  - at peak hour, 7.0% (WNTR) and 7.9% (EPANET) of customer demand is below 22 m, and 17% on a design peak day
+  - about 27% of night-time customer demand sees more than 80 m (35% near static);
+  - at peak hour, 2.9% (WNTR) and 3.8% (EPANET) of customer demand is below 22 m, and 12% on a design peak day
     (peak day = 1.82 x average day, from the SEQ Design Criteria Gold Coast column);
   - against the Gold Coast column of the SEQ WS&S D&C Code Design Criteria v3.0 (Table 4.1; `[check.design]`):
-    23% of demand is below 22 m at design peak hour (4.65 x average day, reservoirs 30% down, design C), 66% sees
+    18% of demand is below 22 m at design peak hour (4.65 x average day, reservoirs 30% down, design C), 72% sees
     more than the 55 m target maximum at near-static conditions, and 8 of 20 hydrants deliver the 15 L/s design fire
     flow with 12 m residual.
 

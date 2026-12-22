@@ -19,6 +19,7 @@ structure_cluster = 150.0         # m, reservoir points closer than this are one
 sources_outflow_only = true       # connect reservoirs/WTPs through a check valve (no inflow/filling)
 orient_prvs_by_flow = true        # pre-solve with PRVs open; orient each PRV along its open-pipe flow
 flip_devices_into_dead_pockets = true  # PRVs/pumps pointing out of a pocket no source reaches are reversed (issue #4)
+align_opposing_prvs = true        # PRVs joining two areas of one level in opposite directions are turned the same way
 prv_stub_max_nodes = 5            # PRVs bordering a dead pocket (<= 5 nodes, no source, no other device) become pipes;
                                   # EPANET cannot settle their status (all 25 steps unbalanced with the measured pattern)
 wtp_pump_radius = 500.0           # m, a WTP with a pump station this close is "pumped": its clear-water storage is
@@ -57,6 +58,8 @@ closed_valve_uses = ["RESERVOIR ZONE", "DMA BOUNDARY"]  # WATER_VALVE_USE values
 in_zone_valve_uses = ["RESERVOIR ZONE"]  # of these, valves inside one mapped zone open if they strand a source or separate nothing
 zone_edge_tol = 30.0              # m, a valve this close to a mapped zone's edge is a zone boundary and stays closed
 stranded_source_km = 1.0          # km, a source whose area has less main than this is cut off, not a zone of its own
+starved_area_min_mm = 100         # mm, a trunk valve inside a zone also opens into an area joined only by smaller pipe
+high_system_max_joints = 3        # trunk mains above all their sources are cut off a lower zone at up to this many small pipes
 zone_boundary_valve_uses = []  # (option) uses closed only where the pipes on either side are in different pressure zones
 res_trunk_min_mm = 225            # reservoir inference: minimum trunk main diameter at the dead end
 res_deadend_clearance = 2.0       # m, an end within this distance of another pipe is a gap, not a dead end
@@ -66,7 +69,7 @@ zone_source_min_km = 2.0          # km of main a fragment needs to get its own s
 zone_head_rule = "highest_trunk_raw"  # zone head = highest trunk node + reservoir_level (best match to OSM
                                   # reservoir levels, validation only: median error 2 m); fragment sources sit below it
 zone_label_pattern = "[A-Z0-9]+_[A-Z]+"  # labels that name a pressure zone; others are site codes (valves, pumps)
-zone_levels_from_sources = true   # a zone has the level of its located reservoir; merged bulk points that of the zone they feed
+zone_levels_from_sources = true   # a zone has the level of its located reservoir; bulk points without one that of the zone they feed
 zone_head_floor = true            # zone level at least p90 ground + design_min_pressure, where one level can serve the zone
 design_node_min_mm = 225          # design source sits at the fragment's highest node on a main >= this (else >= 150)
 # design_min_pressure and design_max_static also bound zone_head_floor; the next three are used by the other rules ("highest_trunk", "design_hgl")
@@ -81,6 +84,7 @@ bypass_max_m = 100.0              # m, pumps and PRVs with an open bypass up to 
 stub_max_nodes = 30               # nodes, customerless dead ends behind one device are removed with it
 short_pipe_m = 1.0                # m, open pipes shorter than this are contracted to one node
 short_pipe_span_m = 5.0           # m, largest extent of the nodes merged into one
+damp_limit = 0.01                 # EPANET DAMPLIMIT; without it the first time step does not balance
 
 [opt.devices]                     # sizes of pumps and PRVs, from the zones they join (all ASSUMPTIONS)
 peak_factor = 3.0                 # pump design flow / average demand carried (about peak day 1.8 x peak hour 1.7)

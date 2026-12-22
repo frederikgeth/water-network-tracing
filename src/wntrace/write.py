@@ -10,9 +10,10 @@ def pipe_status(l):
     return "CV" if l.get("cv") else "Open"
 
 
-def write_inp(b, path, prv_open=False, title=None, energy=None):
+def write_inp(b, path, prv_open=False, title=None, energy=None, damp_limit=None):
     """Write builder `b` as an EPANET 2.2 input file. prv_open=True writes PRVs as open TCVs (pre-solve). energy: price,
-    hourly tariff and pump efficiency (the `[opt.energy]` table) for an [ENERGY] section."""
+    hourly tariff and pump efficiency (the `[opt.energy]` table) for an [ENERGY] section. damp_limit: EPANET's DAMPLIMIT (accuracy below which it damps
+    flow changes and checks PRV and pump status)."""
     nodes, K, KL, out = b.nodes, b.K, b.KL, b.city.output
     pat = b.city.patterns
     NID = lambda n: nodes[n]["id"]  # noqa: E731
@@ -134,6 +135,8 @@ def write_inp(b, path, prv_open=False, title=None, energy=None):
     for k, v in (("Units", "LPS"), ("Headloss", "H-W"), ("Trials", 200), ("Accuracy", accuracy),
                  ("Unbalanced", "Continue 10"), ("Demand Multiplier", 1.0), ("Pattern", "DIURNAL")):
         w(f"{k}\t{v}")
+    if damp_limit:
+        w(f"Damplimit\t{damp_limit}")
     w("")
     w("[TIMES]")
     for k, v in (("Duration", "24:00"), ("Hydraulic Timestep", "1:00"), ("Pattern Timestep", "1:00"),
