@@ -41,13 +41,14 @@ def test_closed_devices_go_but_closed_pipes_stay():
 
 
 def test_only_short_bypasses_remove_a_device():
-    b = net({"A": (1, 0), "B": (1, 0), "C": (1, 0), "D": (1, 0)}, {"R": 50},
+    b = net({"A": (1, 0), "B": (1, 0), "C": (1, 0), "D": (1, 0), "E": (1, 0)}, {"R": 50},
             [("L", "PIPE", "R", "A"), ("P1", "PIPE", "A", "B"), ("P2", "PIPE", "B", "C", dict(length=900.0)),
-             ("PU_SHORT", "PUMP", "A", "B"), ("PU_LONG", "PUMP", "B", "C"), ("PRV_ZONE", "PRV", "C", "D"), ("PRV_LONG", "PRV", "C", "B")])
-    assert opt.drop_bypassed_devices(b, 100.0) == ({"PU_SHORT": 50.0}, {"PRV_LONG": 900.0}, {"PU_LONG": 900.0})
-    assert link_ids(b) == ["L", "P1", "P2", "PU_LONG", "PRV_ZONE", "PRV_LONG"]
+             ("PU_SHORT", "PUMP", "A", "B"), ("PU_BESIDE_PRV", "PUMP", "B", "C"), ("P3", "PIPE", "C", "E", dict(length=800.0)),
+             ("PU_LONG", "PUMP", "B", "E"), ("PRV_ZONE", "PRV", "C", "D"), ("PRV_LONG", "PRV", "C", "B")])
+    assert opt.drop_bypassed_devices(b, 100.0) == ({"PU_SHORT": 50.0, "PU_BESIDE_PRV": 1.0}, {"PRV_LONG": 900.0}, {"PU_LONG": 801.0})
+    assert link_ids(b) == ["L", "P1", "P2", "P3", "PU_LONG", "PRV_ZONE", "PRV_LONG"]
     assert b.KL[-1]["kind"] == "PIPE" and b.KL[-2]["kind"] == "PRV"
-    assert opt.drop_bypassed_devices(b, 1000.0, keep=["PU_LONG"]) == ({}, {}, {"PU_LONG": 1.0})
+    assert opt.drop_bypassed_devices(b, 1000.0, keep=["PU_LONG"]) == ({}, {}, {"PU_LONG": 801.0})
 
 
 def test_dead_end_stubs_go_unless_they_hold_customers():
@@ -69,6 +70,16 @@ def test_booster_and_outlet_prv_become_the_booster():
     assert b.nodes[pu["n2"]]["demand"] == 2.001  # the stub's leakage moved
     t = structural_checks(Net.from_builder(b))
     assert t["zones_without_reservoir_or_demand"] == 0 and t["unfeedable_demand_Lps"] == 0
+
+
+def test_pump_with_a_relief_valve_back_to_its_inlet_goes():
+    links = [("L", "PIPE", "R", "A"), ("PU", "PUMP", "A", "MID"), ("RELIEF", "PRV", "MID", "A")]
+    b = net({"A": (1, 0), "MID": (0, 0.001)}, {"R": 50}, links)
+    dropped, joined = opt.drop_device_stubs(b, 5)
+    assert joined == [] and dropped == [dict(device="PU", returned_by="RELIEF", nodes=["MID"], leakage_Lps=0.001)]
+    assert link_ids(b) == ["L"]
+    b = net({"A": (1, 0), "MID": (0, 0.001)}, {"R": 50}, links)
+    assert opt.drop_device_stubs(b, 5, keep=["RELIEF"]) == ([], []) and len(b.KL) == 3
 
 
 def test_two_prvs_in_series_keep_the_downstream_one():

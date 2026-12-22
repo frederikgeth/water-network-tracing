@@ -76,9 +76,10 @@ def drop_bypassed_devices(b, max_bypass, keep=()):
     carry flow, but cannot separate two pressures, and solvers flip its status without settling.
     Returns three dicts {id: length of the shortest bypass, m}: removed, PRVs made pipes, and left in.
     """
-    adj, removed, piped, left, gone = _open_adjacency(b), {}, {}, {}, []
-    for l in b.KL:
-        if l["kind"] in DEVICES:
+    removed, piped, left, gone = {}, {}, {}, []
+    for kind in ("PRV", "PUMP"):  # PRVs first: one that becomes a pipe may bypass a pump beside it
+        adj = _open_adjacency(b)
+        for l in [l for l in b.KL if l["kind"] == kind]:
             d = _path_length(adj, l["n1"], l["n2"])
             if d is None:
                 continue
@@ -87,7 +88,7 @@ def drop_bypassed_devices(b, max_bypass, keep=()):
             elif d <= max_bypass:
                 removed[l["id"]] = round(d, 1)
                 gone.append(l)
-            elif l["kind"] == "PRV":
+            elif kind == "PRV":
                 piped[l["id"]] = round(d, 1)
                 l.update(kind="PIPE", length=1.0, C=140, closed=False, mat="PRV (bypassed, replaced)",
                          synthetic=True)
@@ -97,14 +98,16 @@ def drop_bypassed_devices(b, max_bypass, keep=()):
     return removed, piped, left
 
 
-def drop_device_stubs(b, max_nodes):
+def drop_device_stubs(b, max_nodes, keep=()):
     """Remove dead ends behind a single device, and join two devices in series that have only a stub between them.
 
     A stub is a zone (nodes joined by open pipes) of at most `max_nodes` nodes, without reservoir or customers. Its
     head is fixed only while water passes the device, and it holds at most the leakage of a few metres of main.
     - One device: the stub goes, with the device and any closed pipe that ends in it. Its leakage goes with it.
     - One device in, one out: a booster with its outlet PRV becomes the booster alone (in an optimisation its speed or
-      schedule replaces the valve); of two PRVs the downstream one stays. Leakage moves to the outlet node.
+      schedule replaces the valve); of two PRVs the downstream one stays. Leakage moves to the outlet node. If the
+      second returns to the node the first starts from, the pair only circulates: both go with the stub.
+    Stubs next to a device in `keep` stay.
     """
     nodes, dropped, joined = b.nodes, [], []
     while True:
@@ -119,6 +122,7 @@ def drop_device_stubs(b, max_nodes):
             if l["kind"] in DEVICES:
                 outs[zone[nodes[l["n1"]]["id"]]].append(l)
                 ins[zone[nodes[l["n2"]]["id"]]].append(l)
+        stub -= {z for z in stub if any(l["id"] in keep for l in ins[z] + outs[z])}
         z = next((z for z in sorted(stub) if len(ins[z]) + len(outs[z]) == 1
                   or (len(ins[z]) == len(outs[z]) == 1 and outs[z][0]["kind"] == "PRV")), None)
         if z is None:
@@ -133,6 +137,10 @@ def drop_device_stubs(b, max_nodes):
             continue
         first, second = ins[z][0], outs[z][0]
         up, down = first["n1"], second["n2"]
+        if up == down:
+            dropped.append(dict(device=first["id"], returned_by=second["id"], **rec))
+            _drop_links(b, inside)
+            continue
         for n in s:
             _move_demand(b, n, down)
         stay, go = (first, second) if first["kind"] == "PUMP" else (second, first)
@@ -145,9 +153,17 @@ def make_variant(b, o):
     """Apply the steps to Builder `b` in place. o: the `[opt]` table. Returns the report."""
     rep = collections.OrderedDict()
     rep["closed_devices_removed"] = drop_closed_devices(b)
-    rep["bypassed_devices_removed"], rep["bypassed_prvs_made_pipes"], rep["bypassed_devices_left"] = drop_bypassed_devices(
-        b, o.get("bypass_max_m", 100.0), o.get("keep_devices", ()))
-    rep["device_stubs_removed"], rep["devices_in_series_joined"] = drop_device_stubs(b, o.get("stub_max_nodes", 5))
+    keep = o.get("keep_devices", ())
+    rep["bypassed_devices_removed"], rep["bypassed_prvs_made_pipes"] = {}, {}
+
+    def drop_bypassed():  # again after each step that moves device ends or opens a PRV
+        removed, piped, left = drop_bypassed_devices(b, o.get("bypass_max_m", 100.0), keep)
+        rep["bypassed_devices_removed"].update(removed)
+        rep["bypassed_prvs_made_pipes"].update(piped)
+        rep["bypassed_devices_left"] = left
+    drop_bypassed()
+    rep["device_stubs_removed"], rep["devices_in_series_joined"] = drop_device_stubs(b, o.get("stub_max_nodes", 5), keep)
+    drop_bypassed()
     return rep
 
 
