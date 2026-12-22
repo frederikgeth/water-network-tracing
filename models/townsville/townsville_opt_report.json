@@ -744,6 +744,31 @@
   }
  },
  "idle_zones_removed": [],
+ "idle_sources_removed": [
+  [
+   21,
+   [
+    "RES_W1382"
+   ]
+  ],
+  [
+   2,
+   [
+    "RES_COT454"
+   ]
+  ],
+  [
+   1,
+   [
+    "WTP_NWTP"
+   ]
+  ]
+ ],
+ "demandless_junctions_removed": {
+  "dead_ends": 1321,
+  "merged": 2423,
+  "km_removed": 52.57
+ },
  "unbalanced_hours_left_out_for_tanks": [],
  "tanks": {
   "RES_14395": {
@@ -754,7 +779,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 117.3
+   "fill_head_m": 114.2
   },
   "RES_2": {
    "source": "RESERVOIR",
@@ -764,7 +789,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 104.7
+   "fill_head_m": 101.7
   },
   "RES_14396": {
    "source": "WATER_TANK",
@@ -774,7 +799,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 51.5
+   "fill_head_m": 48.5
   },
   "RES_0": {
    "source": "RESERVOIR",
@@ -784,7 +809,7 @@
    "diameter_m": 12.16,
    "size": "assumed",
    "fill_flow_Lps": 10.1,
-   "fill_head_m": 97.1
+   "fill_head_m": 94.1
   },
   "RES_37213": {
    "source": "RESERVOIR",
@@ -794,7 +819,7 @@
    "diameter_m": 47.84,
    "size": "assumed",
    "fill_flow_Lps": 156.0,
-   "fill_head_m": 22.8
+   "fill_head_m": 19.8
   },
   "RES_62121": {
    "source": "RESERVOIR",
@@ -804,17 +829,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 25.5
-  },
-  "RES_COT454": {
-   "source": "RESERVOIR",
-   "mean_outflow_Lps": 0.0,
-   "volume_m3": 200,
-   "depth_m": 5.0,
-   "diameter_m": 7.14,
-   "size": "assumed",
-   "fill_flow_Lps": 1.0,
-   "fill_head_m": 113.5
+   "fill_head_m": 22.5
   },
   "RES_COT539": {
    "source": "RESERVOIR",
@@ -824,7 +839,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 69.2
+   "fill_head_m": 66.2
   },
   "RES_COT546": {
    "source": "RESERVOIR",
@@ -834,17 +849,17 @@
    "diameter_m": 7.64,
    "size": "assumed",
    "fill_flow_Lps": 4.0,
-   "fill_head_m": 83.2
+   "fill_head_m": 80.1
   },
   "RES_COT66": {
    "source": "RESERVOIR",
-   "mean_outflow_Lps": 9.13,
-   "volume_m3": 789,
+   "mean_outflow_Lps": 9.14,
+   "volume_m3": 790,
    "depth_m": 5.0,
    "diameter_m": 14.18,
    "size": "assumed",
    "fill_flow_Lps": 13.7,
-   "fill_head_m": 113.6
+   "fill_head_m": 110.6
   },
   "RES_38238": {
    "source": "RESERVOIR",
@@ -854,7 +869,7 @@
    "diameter_m": 28.79,
    "size": "assumed",
    "fill_flow_Lps": 56.5,
-   "fill_head_m": 92.8
+   "fill_head_m": 89.8
   },
   "RES_3963": {
    "source": "RESERVOIR",
@@ -864,7 +879,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 69.5
+   "fill_head_m": 66.5
   },
   "RES_4112": {
    "source": "RESERVOIR",
@@ -874,7 +889,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 90.2
+   "fill_head_m": 87.2
   },
   "RES_PonRdR": {
    "source": "RESERVOIR",
@@ -884,7 +899,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 83.0
+   "fill_head_m": 80.0
   },
   "RES_03275": {
    "source": "RESERVOIR",
@@ -894,7 +909,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 150.4
+   "fill_head_m": 147.4
   },
   "RES_17": {
    "source": "RESERVOIR",
@@ -904,7 +919,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 71.7
+   "fill_head_m": 68.7
   },
   "RES_TCR": {
    "source": "RESERVOIR",
@@ -914,7 +929,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 117.4
+   "fill_head_m": 114.4
   },
   "RES_0349": {
    "source": "RESERVOIR",
@@ -924,7 +939,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 78.8
+   "fill_head_m": 75.8
   },
   "RES_03305": {
    "source": "RESERVOIR",
@@ -934,7 +949,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 155.8
+   "fill_head_m": 152.7
   },
   "RES_09353": {
    "source": "RESERVOIR",
@@ -944,7 +959,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 66.1
+   "fill_head_m": 63.1
   },
   "RES_12106": {
    "source": "RESERVOIR",
@@ -954,7 +969,7 @@
    "diameter_m": 160.33,
    "size": "assumed",
    "fill_flow_Lps": 1752.6,
-   "fill_head_m": 93.2
+   "fill_head_m": 90.2
   },
   "RES_COT566": {
    "source": "RESERVOIR",
@@ -964,7 +979,7 @@
    "diameter_m": 15.64,
    "size": "assumed",
    "fill_flow_Lps": 16.7,
-   "fill_head_m": 79.3
+   "fill_head_m": 76.3
   },
   "RES_3711": {
    "source": "RESERVOIR",
@@ -974,7 +989,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 83.7
+   "fill_head_m": 80.6
   },
   "RES_6570": {
    "source": "RESERVOIR",
@@ -984,17 +999,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 2.9,
-   "fill_head_m": 131.8
-  },
-  "RES_W1382": {
-   "source": "WATER_TANK",
-   "mean_outflow_Lps": 0.0,
-   "volume_m3": 200,
-   "depth_m": 5.0,
-   "diameter_m": 7.14,
-   "size": "assumed",
-   "fill_flow_Lps": 1.0,
-   "fill_head_m": 18.8
+   "fill_head_m": 128.8
   },
   "RES_W122103": {
    "source": "WATER_TANK",
@@ -1004,7 +1009,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 80.1
+   "fill_head_m": 77.1
   },
   "RES_W108111": {
    "source": "WATER_TANK",
@@ -1014,7 +1019,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 60.7
+   "fill_head_m": 57.6
   },
   "RES_5470": {
    "source": "RESERVOIR",
@@ -1024,7 +1029,7 @@
    "diameter_m": 9.96,
    "size": "assumed",
    "fill_flow_Lps": 6.8,
-   "fill_head_m": 136.8
+   "fill_head_m": 133.8
   },
   "RES_RES56": {
    "source": "RESERVOIR",
@@ -1034,7 +1039,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 21.8
+   "fill_head_m": 18.8
   },
   "RES_SVLLR": {
    "source": "RESERVOIR",
@@ -1044,7 +1049,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 48.0
+   "fill_head_m": 44.9
   },
   "RES_RES7": {
    "source": "RESERVOIR",
@@ -1054,7 +1059,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 54.4
+   "fill_head_m": 51.3
   },
   "RES_YonHtR": {
    "source": "RESERVOIR",
@@ -1064,7 +1069,7 @@
    "diameter_m": 9.8,
    "size": "assumed",
    "fill_flow_Lps": 6.6,
-   "fill_head_m": 122.5
+   "fill_head_m": 119.5
   },
   "RES_WulgR": {
    "source": "RESERVOIR",
@@ -1074,7 +1079,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 100.4
+   "fill_head_m": 97.3
   },
   "RES_DR1A": {
    "source": "RESERVOIR",
@@ -1084,7 +1089,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 85.0
+   "fill_head_m": 81.9
   },
   "RES_RsRdgR": {
    "source": "RESERVOIR",
@@ -1094,7 +1099,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 132.9
+   "fill_head_m": 129.9
   },
   "RES_DR2": {
    "source": "RESERVOIR",
@@ -1104,7 +1109,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 70.0
+   "fill_head_m": 67.0
   },
   "RES_31286": {
    "source": "WATER_TANK",
@@ -1114,7 +1119,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 52.6
+   "fill_head_m": 49.6
   },
   "RES_CastleHillRes": {
    "source": "WATER_TANK",
@@ -1124,7 +1129,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 279.9
+   "fill_head_m": 276.8
   },
   "RES_HsBBT": {
    "source": "WATER_TANK",
@@ -1134,7 +1139,7 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 1.0,
-   "fill_head_m": 136.4
+   "fill_head_m": 133.4
   },
   "RES_PalR": {
    "source": "RESERVOIR",
@@ -1144,17 +1149,17 @@
    "diameter_m": 7.14,
    "size": "assumed",
    "fill_flow_Lps": 2.0,
-   "fill_head_m": 915.1
+   "fill_head_m": 912.1
   },
   "RES_ElliotSprR": {
    "source": "RESERVOIR",
-   "mean_outflow_Lps": 175.36,
+   "mean_outflow_Lps": 175.35,
    "volume_m3": 15151,
    "depth_m": 5.0,
    "diameter_m": 62.11,
    "size": "assumed",
    "fill_flow_Lps": 263.0,
-   "fill_head_m": 97.6
+   "fill_head_m": 94.6
   }
  },
  "model_base": {
@@ -1168,27 +1173,27 @@
   "base_demand_Lps": 1558.7
  },
  "model": {
-  "junctions": 23175,
-  "reservoirs": 5,
-  "tanks": 41,
-  "pipes": 29487,
-  "closed_pipes": 174,
-  "pumps": 50,
+  "junctions": 19407,
+  "reservoirs": 4,
+  "tanks": 39,
+  "pipes": 25685,
+  "closed_pipes": 170,
+  "pumps": 48,
   "prvs": 14,
-  "pipe_km": 2759.1,
+  "pipe_km": 2701.1,
   "base_demand_Lps": 1558.7
  },
  "structural_checks": {
   "unfeedable_demand_Lps": 0,
   "unfeedable_pockets": [],
-  "zones": 34,
+  "zones": 31,
   "zones_without_reservoir": 13,
-  "zones_without_reservoir_junctions": 361,
+  "zones_without_reservoir_junctions": 288,
   "zones_without_reservoir_demand_Lps": 26.9,
   "zones_without_reservoir_stubs": 3,
   "zones_without_reservoir_or_demand": 0,
   "zones_without_reservoir_or_demand_above_stub": 0,
-  "open_pumps": 50,
+  "open_pumps": 48,
   "bypassed_pumps": [
    "PU_01452",
    "PU_14129",
@@ -1198,14 +1203,14 @@
   ],
   "open_valves": 14,
   "bypassed_valves": [],
-  "pumps_lift_assessed": 45,
+  "pumps_lift_assessed": 43,
   "pumps_below_static_lift": [],
-  "pipes": 29487,
+  "pipes": 25685,
   "pipes_under_1m": 11,
-  "parallel_pipe_pairs": 449,
+  "parallel_pipe_pairs": 479,
   "floating_zones": [
    {
-    "junctions": 125,
+    "junctions": 98,
     "demand_Lps": 8.41748,
     "fed_by": [
      "PRV_V17353"
@@ -1214,17 +1219,17 @@
      "J13235",
      "J13236",
      "J13237",
-     "J13238",
      "J13265",
      "J13266",
      "J13267",
      "J13268",
      "J13298",
-     "J13299"
+     "J13299",
+     "J13338"
     ]
    },
    {
-    "junctions": 59,
+    "junctions": 52,
     "demand_Lps": 7.412333,
     "fed_by": [
      "PRV_V8174"
@@ -1233,24 +1238,23 @@
      "J13492",
      "J13493",
      "J13496",
-     "J13499",
      "J13514",
      "J13520",
      "J13528",
      "J13529",
      "J13541",
-     "J13542"
+     "J13542",
+     "J13547"
     ]
    },
    {
-    "junctions": 52,
+    "junctions": 47,
     "demand_Lps": 3.185038,
     "fed_by": [
      "PRV_V16923"
     ],
     "nodes": [
      "J17511",
-     "J17512",
      "J17543",
      "J17544",
      "J17545",
@@ -1258,30 +1262,31 @@
      "J17547",
      "J17548",
      "J17549",
-     "J17550"
+     "J17550",
+     "J17551"
     ]
    },
    {
-    "junctions": 40,
+    "junctions": 30,
     "demand_Lps": 1.80769,
     "fed_by": [
      "PRV_30737"
     ],
     "nodes": [
-     "J13855",
      "J13856",
-     "J13857",
      "J13871",
      "J13872",
      "J13873",
      "J13874",
      "J13875",
      "J13876",
-     "J13877"
+     "J13877",
+     "J13878",
+     "J13879"
     ]
    },
    {
-    "junctions": 33,
+    "junctions": 30,
     "demand_Lps": 1.529697,
     "fed_by": [
      "PRV_V16105",
@@ -1301,25 +1306,6 @@
     ]
    },
    {
-    "junctions": 27,
-    "demand_Lps": 1.140981,
-    "fed_by": [
-     "PRV_30734"
-    ],
-    "nodes": [
-     "J18046",
-     "J24435",
-     "J24436",
-     "J8099",
-     "J8101",
-     "J8102",
-     "J8106",
-     "J8107",
-     "J8108",
-     "J8109"
-    ]
-   },
-   {
     "junctions": 9,
     "demand_Lps": 0.735071,
     "fed_by": [
@@ -1335,6 +1321,21 @@
      "J13865",
      "J13866",
      "J13868"
+    ]
+   },
+   {
+    "junctions": 6,
+    "demand_Lps": 1.140981,
+    "fed_by": [
+     "PRV_30734"
+    ],
+    "nodes": [
+     "J24435",
+     "J8099",
+     "J8102",
+     "J8106",
+     "J8120",
+     "J8121"
     ]
    },
    {
@@ -1416,6 +1417,7 @@
   "short_pipe_span_m": 5.0,
   "fold_dead_end_mm": 40,
   "leakage_to_customers": true,
+  "simplify_demandless": true,
   "devices": {
    "peak_factor": 3.0,
    "service_head": 27.0,

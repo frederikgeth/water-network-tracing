@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Optimisation variants of all cities: junctions without demand are removed where no other head or flow changes, and
+  sources that serve no demand go (`simplify_demandless`). Nodes: Gold Coast 71,848 to 47,512, Logan 86,948 to 58,841,
+  Townsville 23,221 to 19,450. Total demand is unchanged; customers' pressures match within 7 mm at the first hour, and
+  within 0.2 m over 72 h (Gold Coast 1.4 m). As a nonlinear program with fixed controls (Tellegen, NC), Townsville and
+  Logan solve about six and seven times faster, and Gold Coast, which did not finish in 10 minutes, in about 30 s. The
+  base models are unchanged.
 - Optimisation variants of all cities (#12): dead-end pipes of 40 mm or less are folded into the node they hang from
   (`fold_dead_end_mm`), and leakage of junctions without customers moves to the nearest customer junction
   (`leakage_to_customers`). Junctions with demand: Gold Coast 69,502 to 42,202, Logan 85,986 to 54,759, Townsville

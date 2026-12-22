@@ -179,6 +179,10 @@ an optimisation test case, where every device should carry a decision and every 
 - leakage of junctions without customers moves to the nearest customer junction along open pipe
   (`leakage_to_customers`), so that fewer junctions carry demand. It does not cross pumps, PRVs or closed pipes. On a long main without
   customers it can move far (Townsville: up to 11.8 km; median 23 m);
+- with `simplify_demandless`, junctions without demand go where no other head or flow changes: dead ends, and junctions
+  between two pipes, which become one pipe with their total length and the roughness that gives the same head loss.
+  Sources that serve no demand go too. This matters for solvers with tight tolerances: pipes without flow have no
+  head loss slope, and heads behind an unused source are undetermined. Use it whenever `leakage_to_customers` is on;
 - customerless dead ends of at most `stub_max_nodes` nodes behind a single device are removed with the device, and two
   devices in series with only such a stub between them become one. A booster with an outlet PRV becomes the booster.
 

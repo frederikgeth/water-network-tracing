@@ -86,6 +86,7 @@ short_pipe_m = 1.0                # m, open pipes shorter than this are contract
 short_pipe_span_m = 5.0           # m, largest extent of the nodes merged into one
 fold_dead_end_mm = 40             # mm, dead-end pipes up to this size are folded into the node they hang from
 leakage_to_customers = true       # leakage of junctions without customers moves to the nearest customer junction
+simplify_demandless = true       # remove junctions without demand where no other head or flow changes, and unused sources
 damp_limit = 0.01                 # EPANET DAMPLIMIT; without it the first time step does not balance
 
 [opt.devices]                     # sizes of pumps and PRVs, from the zones they join (all ASSUMPTIONS)
