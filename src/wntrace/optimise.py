@@ -173,6 +173,77 @@ def contract_short_pipes(b, max_length, max_span):
                 pipes_under_max_length_left=sum(l["kind"] == "PIPE" and l["length"] < max_length for l in b.KL))
 
 
+def fold_small_dead_ends(b, max_diam):
+    """Fold dead-end pipes of at most max_diam (mm) into the node they hang from, with their demand, end by end.
+
+    Pipes that carry through-flow stay: only a node with no other link of any kind goes. A closed pipe counts as a link.
+    Returns {pipes, km, moves}.
+    """
+    at = collections.defaultdict(dict)
+    for l in b.KL:
+        at[l["n1"]][id(l)] = at[l["n2"]][id(l)] = l
+    gone, km, moved, todo = [], 0.0, {}, sorted(n for n in b.K if len(at[n]) == 1)
+    while todo:
+        n = todo.pop()
+        if len(at[n]) != 1 or b.nodes[n]["kind"] != "junction":
+            continue
+        l = next(iter(at[n].values()))
+        up = l["n2"] if l["n1"] == n else l["n1"]
+        if l["kind"] != "PIPE" or l.get("closed") or l.get("cv") or l.get("synthetic") or l["diam"] > max_diam \
+                or b.nodes[up]["kind"] != "junction":
+            continue
+        _move_demand(b, n, up)
+        moved[n] = up
+        gone.append(l)
+        km += l["length"] / 1000
+        del at[n][id(l)], at[up][id(l)]
+        if len(at[up]) == 1:
+            todo.append(up)
+    _drop_links(b, gone)
+    for n in moved:
+        while moved[n] in moved:
+            moved[n] = moved[moved[n]]
+    return dict(pipes=len(gone), km=round(km, 2), moves={b.nodes[n]["id"]: b.nodes[u]["id"] for n, u in moved.items()})
+
+
+def move_leakage(b):
+    """Move the leakage of junctions without customers to the nearest customer junction along open pipe.
+
+    Leakage is spread per metre of main, so nearly every junction carries a little. This leaves demand only where there
+    are customers. Pumps, PRVs and closed pipes are not crossed, so it stays in its zone; leakage in an area without any
+    customer stays where it is. Total demand is unchanged. Returns {junctions, Lps, left, distance_m}.
+    """
+    nodes, adj = b.nodes, _open_adjacency(b)
+    customers = sorted(n for n in b.K if nodes[n]["kind"] == "junction" and _customers(nodes[n]) > 0)
+    dist, to, todo = {n: 0.0 for n in customers}, {n: n for n in customers}, [(0.0, n, n) for n in customers]
+    heapq.heapify(todo)
+    while todo:
+        d, n, root = heapq.heappop(todo)
+        if d > dist[n] or to[n] != root:
+            continue
+        for m, w in adj[n]:
+            if nodes[m]["kind"] == "junction" and d + w < dist.get(m, math.inf):
+                dist[m], to[m] = d + w, root
+                heapq.heappush(todo, (d + w, m, root))
+    q, far, left, most = 0.0, [], 0, collections.Counter()
+    for n in b.K:
+        nd = nodes[n]
+        if nd["kind"] != "junction" or nd["demand"] <= 0 or _customers(nd) > 0:
+            continue
+        if n not in to:
+            left += 1
+            continue
+        q += nd["demand"]
+        most[to[n]] += nd["demand"]
+        far.append(dist[n])
+        _move_demand(b, n, to[n])
+    far.sort()
+    return dict(junctions=len(far), Lps=round(q, 2), left=left,
+                largest_added_Lps=round(max(most.values(), default=0.0), 3),
+                distance_m=dict(median=round(far[len(far) // 2]), p95=round(far[int(0.95 * (len(far) - 1))]),
+                                max=round(far[-1])) if far else {})
+
+
 def drop_device_stubs(b, max_nodes, keep=()):
     """Remove dead ends behind a single device, and join two devices in series that have only a stub between them.
 
@@ -479,6 +550,10 @@ def make_variant(b, o):
         rep["short_pipes_contracted"] = contract_short_pipes(b, o["short_pipe_m"], o.get("short_pipe_span_m", 5.0))
     rep["device_stubs_removed"], rep["devices_in_series_joined"] = drop_device_stubs(b, o.get("stub_max_nodes", 5), keep)
     drop_bypassed()
+    if o.get("fold_dead_end_mm", 0) > 0:
+        rep["small_dead_ends_folded"] = fold_small_dead_ends(b, o["fold_dead_end_mm"])
+    if o.get("leakage_to_customers", False):
+        rep["leakage_moved"] = move_leakage(b)
     if "devices" in o:
         heads, flows, rep["unbalanced_hours_left_out"] = simulate_day(b)
         rep["devices_sized"] = size_devices(b, heads, flows, o["devices"], keep)

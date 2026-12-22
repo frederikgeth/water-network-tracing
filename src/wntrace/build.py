@@ -1656,12 +1656,22 @@ class Builder:
         for n1, n2, w_, cls, wt in alloc:
             nodes[n1]["dem"][cls] += q_cls[cls] * wt * (1 - w_)
             nodes[n2]["dem"][cls] += q_cls[cls] * wt * w_
-        # losses: uniform per metre of kept main, half to each end node
+        # losses: uniform per metre of kept main, half to each end node. (option losses_iwa = [per km of main, per
+        # connection]) in proportion to these weights, e.g. [18, 0.8], the L/day per m of pressure of the IWA formula for
+        # unavoidable real losses (its third term, private pipe between boundary and meter, is not in the data)
         loss_total = C["losses_ML"] * ML_TO_LPS
+        at_connections = 0.0
+        if C.get("losses_iwa") and alloc:
+            w_main, w_conn = C["losses_iwa"]
+            main = w_main * sum(links[li]["length"] for li in kept_pipes) / 1000
+            at_connections = loss_total * w_conn * len(alloc) / (main + w_conn * len(alloc))
+            for n1, n2, w_, _cls, _wt in alloc:
+                nodes[n1]["dem"]["LOSS"] += at_connections / len(alloc) * (1 - w_)
+                nodes[n2]["dem"]["LOSS"] += at_connections / len(alloc) * w_
         km_kept = sum(links[li]["length"] for li in kept_pipes)
         for li in kept_pipes:
             l = links[li]
-            qd = loss_total * l["length"] / km_kept
+            qd = (loss_total - at_connections) * l["length"] / km_kept
             nodes[l["n1"]]["dem"]["LOSS"] += qd / 2
             nodes[l["n2"]]["dem"]["LOSS"] += qd / 2
         for nd in nodes:

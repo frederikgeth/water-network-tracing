@@ -300,3 +300,15 @@ def test_high_trunk_system_is_cut_off_the_low_zone():
     # joined by a trunk main: one system with its own source, left alone
     sources, rep = run(300, high_system_max_joints=3)
     assert sources == {"RES_R"} and rep["separated"] == [] and len(rep["left"]) == 1
+
+
+def test_iwa_losses_split_between_mains_and_connections():
+    def losses(**opts):
+        pipes = [_pipe(1, (X0, Y0), (X0 + 1000, Y0), None), _pipe(2, (X0 + 1000, Y0), (X0 + 2000, Y0), None)]
+        inp = CityInput(pipes=pipes, sources=[((X0 - 5, Y0), "RES", ("RESERVOIR", "R", "T"))],
+                        customers=[dict(xy=(X0 + 2000, Y0 + 2), cls="RES")])
+        b = _build(inp, **opts)
+        return [n["dem"]["LOSS"] for n in b.nodes if n["kind"] == "junction"]
+    even, iwa = losses(), losses(losses_iwa=[18, 36])  # 36 for 2 km of main, 36 for the connection at the far end
+    assert abs(sum(even) - sum(iwa)) < 1e-9
+    assert [round(v / sum(iwa), 3) for v in iwa] == [0.125, 0.25, 0.625]
