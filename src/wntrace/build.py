@@ -112,6 +112,7 @@ class Builder:
         self.place_devices()
         self.wtp_pressure_breaks()
         self.close_valves()
+        self.open_idle_in_zone_valves()
         if self.C.get("zone_design_sources", False):
             self.zone_design_sources()
         if self.C.get("infer_band_zones", False):
@@ -634,6 +635,7 @@ class Builder:
         net_idx = SegIndex([links[li]["coords"] for li in pipe_ids])
         adj = self.adjacency()
         vstat = collections.Counter()
+        self.in_zone_closed = {}  # link index -> valve point, for valves with in_zone=True (see open_idle_in_zone_valves)
         for v in self.inp.closed_valves:
             # entries: xy, or dict(xy=..., zone_boundary_only=True) = close only where incident pipes' zones differ
             xy, zb_only = (v["xy"], v.get("zone_boundary_only", False)) if isinstance(v, dict) else (v, False)
@@ -649,6 +651,8 @@ class Builder:
                 if zb_only:
                     vstat["skipped (zone-boundary-only valve inside one zone)"] += 1
                     continue
+                if isinstance(v, dict) and v.get("in_zone") and not links[li].get("closed"):
+                    self.in_zone_closed[li] = xy
                 links[li]["closed"] = True
                 vstat["closed pipe (valve mid-pipe)"] += 1
             else:
@@ -667,9 +671,64 @@ class Builder:
                     vstat["skipped (zone-boundary-only valve inside one zone)"] += 1
                 else:
                     x = min(cand, key=lambda x: (links[x]["diam"], links[x]["length"]))
+                    if not (isinstance(v, dict) and v.get("in_zone")):
+                        self.in_zone_closed.pop(x, None)  # another valve closes this pipe for good
+                    elif not links[x].get("closed"):
+                        self.in_zone_closed[x] = xy
                     links[x]["closed"] = True
                     vstat["closed smallest pipe at node (valve at junction)"] += 1
         self.report["closed_valves"] = dict(vstat)
+
+    # 9a''. valves given with in_zone=True: a boundary valve by name, but the published zones show the same zone on both
+    #   sides. Whether it is normally open is not in the data. It stays closed where it separates two supplied areas. It
+    #   is opened where it cannot be a boundary:
+    #     strands a source: a source's area, cut off by such valves, has less than stranded_source_km of main;
+    #     separates nothing: open pipe already joins its two sides.
+    def open_idle_in_zone_valves(self):
+        if not self.in_zone_closed:
+            return
+        nodes, links = self.nodes, self.links
+        parent = list(range(len(nodes)))
+
+        def find(n):
+            while parent[n] != n:
+                parent[n] = parent[parent[n]]
+                n = parent[n]
+            return n
+        for l in links:
+            if l["kind"] == "PIPE" and not l.get("closed"):
+                parent[find(l["n1"])] = find(l["n2"])
+        km = collections.Counter()
+        for l in links:
+            if l["kind"] == "PIPE" and not l.get("closed") and not l.get("synthetic"):
+                km[find(l["n1"])] += l["length"] / 1000
+        supplied = {find(n) for n in self.sources if not nodes[n]["inactive"]}
+        limit = self.C["stranded_source_km"]
+        order = sorted(self.in_zone_closed, key=lambda li: (-links[li]["diam"], links[li]["id"]))
+        opened = []
+
+        def reopen(li, why):
+            links[li]["closed"] = False
+            order.remove(li)
+            opened.append(dict(pipe=links[li]["id"], diameter_mm=links[li]["diam"], why=why,
+                               valve_xy=[round(v, 1) for v in self.in_zone_closed[li]]))
+        while True:
+            for li in order:
+                a, b = find(links[li]["n1"]), find(links[li]["n2"])
+                if a != b and any(s in supplied and km[s] < limit for s in (a, b)):
+                    break
+            else:
+                break
+            total = km[a] + km[b] + links[li]["length"] / 1000
+            parent[a] = b
+            km[b] = total
+            if a in supplied:
+                supplied.add(b)
+            reopen(li, "strands a source")
+        for li in list(order):
+            if find(links[li]["n1"]) == find(links[li]["n2"]):
+                reopen(li, "separates nothing")
+        self.report["in_zone_valves"] = dict(closed=len(self.in_zone_closed), opened=opened)
 
     # 9a'. (option) pressure zones inferred from sources, boosters, PRVs and terrain, for GIS without valve status.
     #   Each node is claimed by the nearest (network distance) supply whose head keeps it within the pressure band

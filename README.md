@@ -80,6 +80,8 @@ Optional builder features, all off by default and set in `[build]`, used by Gold
 - `structure_cluster_separate`: source refs kept as sources of their own instead of being merged into a nearby site
   (e.g. an elevated tower beside ground tanks that serve another zone).
 - `valve_junction_rule = "zone_minority"`: zone-aware boundary valves (pipes carry a `zone` label).
+- Closed valves given with `in_zone=True` (a boundary valve by name, inside one published zone) open only if they cut
+  a source off from all but `stranded_source_km` of main, or have both sides joined by open pipe anyway.
 - `zone_design_sources`: a source for every unsupplied zone fragment, with `zone_head_rule` setting its level.
 - `prv_setting_from_zone`: PRV settings from the downstream zone head.
 - `prv_stub_max_nodes`: a PRV bordering a dead pocket (at most this many nodes, no source, no other PRV or pump) becomes

@@ -53,7 +53,7 @@ facility's code instead (`...-RESVR-RC01` for a reservoir, `...-WPUMP-PN2` for a
    - **5 inferred** (Molendinar, Coomera/Pimpama, Robina, Tallebudgera, Currumbin HLZ): the highest dead-ending trunk
      main (≥ 225 mm) in the zone, at least 17 m above the zone's 90th-percentile ground. Level is ground + 5 m.
    - **16 Seqwater bulk supply points** (`SEQ WATER SUPPLY` valves) feed their zone at the zone head.
-   - **102 zone sources**, added by the core `zone_design_sources` step after valve closures. Every connected zone
+   - **101 zone sources**, added by the core `zone_design_sources` step after valve closures. Every connected zone
      fragment with at least 2 km of main and no source gets one. PRVs and pumps count as separations.
      - **Zone head** = the zone's highest trunk-main node (≥ 225 mm, else ≥ 150 mm) + 5 m. Of the generic rules
        tried, this matched OpenStreetMap reservoir levels best (see [OSM validation](#osm-validation)).
@@ -65,7 +65,13 @@ facility's code instead (`...-RESVR-RC01` for a reservoir, `...-WPUMP-PN2` for a
    - otherwise the smallest incident pipe is closed.
 
    Zone codes rarely differ across a boundary valve in this data, so the valve itself carries the boundary. Opening
-   intra-zone DMA boundaries was tried and made pressures worse. Orphan reconnection reopens 37 closed pipes.
+   intra-zone DMA boundaries was tried and made pressures worse.
+   - **Reservoir-zone valves inside one zone:** the data does not say whether a valve is open or closed. 175 closed pipes
+     are due to a `RESERVOIR ZONE` valve more than 30 m from any edge of the council's mapped zones, with one zone code
+     on both sides. 60 of them are opened, because they cannot be a boundary: 3 cut a supply point off from all but
+     a few pipes, and 57 have both sides joined by open pipe already. The other 115 separate areas that each have a
+     supply, and stay closed. Opening all of them made pressures worse. The build report lists the opened ones
+     (`in_zone_valves`). **This is inferred, not recorded.** Orphan reconnection reopens 36 closed pipes.
 5. **PRVs (169) and pumps (54):** placed from `PRESSURE REDUCING` valves and Works Water Pump stations, with the
    same orientation rules and generic settings as Townsville (40 m downstream; 20 L/s @ 30 m). Zone-derived PRV
    settings (`prv_setting_from_zone`) are available but did not help. 25 PRVs that border a dead pocket of at most
@@ -117,11 +123,11 @@ Current results are in [`models/goldcoast/sanity_report.md`](../../models/goldco
 
 - **Realistic reservoir levels make pressure management the dominant gap.** With levels that match OSM:
   - about 30% of night-time customer demand sees more than 80 m (32% near static);
-  - at peak hour, 16.2% (WNTR) and 17.2% (EPANET) of customer demand is below 22 m, and 25% on a design peak day
+  - at peak hour, 9.7% (WNTR) and 10.6% (EPANET) of customer demand is below 22 m, and 19% on a design peak day
     (peak day = 1.82 x average day, from the SEQ Design Criteria Gold Coast column);
   - against the Gold Coast column of the SEQ WS&S D&C Code Design Criteria v3.0 (Table 4.1; `[check.design]`):
-    30% of demand is below 22 m at design peak hour (4.65 x average day, reservoirs 30% down, design C), 66% sees
-    more than the 55 m target maximum at near-static conditions, and 6 of 20 hydrants deliver the 15 L/s design fire
+    25% of demand is below 22 m at design peak hour (4.65 x average day, reservoirs 30% down, design C), 66% sees
+    more than the 55 m target maximum at near-static conditions, and 8 of 20 hydrants deliver the 15 L/s design fire
     flow with 12 m residual.
 
   See [`models/goldcoast/sanity_report.md`](../../models/goldcoast/sanity_report.md).
