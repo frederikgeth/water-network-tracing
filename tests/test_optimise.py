@@ -116,7 +116,7 @@ def test_contraction_respects_span_and_devices():
 
 
 DEV = dict(peak_factor=3.0, service_head=27.0, max_head=80.0, pump_margin=5.0, pump_min_head=10.0, pump_min_flow=1.0,
-           pump_velocity=1.0, min_suction=10.0, prv_bounds=[15.0, 80.0], prv_clearance=5.0)
+           pump_velocity=1.0, min_suction=10.0, prv_bounds=[15.0, 80.0])
 ENERGY = dict(price=0.2, tariff=[1.0] * 16 + [2.0] * 5 + [1.0] * 3, efficiency=[[0.5, 60.0], [1.0, 75.0], [1.5, 60.0]])
 
 
@@ -142,14 +142,16 @@ def test_pump_into_a_zone_with_reservoirs_lifts_to_its_highest_level_within_the_
     assert r["PU"] == dict(design_flow_Lps=17.7, design_head_m=65.0)  # DN150 at 1 m/s
 
 
-def test_prv_between_reservoir_zones_keeps_its_duty_clear_of_the_edge():
+def test_prv_between_reservoir_zones_stays_only_if_it_reduces():
     b = net({"A": (1, 0), "B": (1, 0)}, {"R": 80, "S": 60},
             [("L", "PIPE", "R", "A"), ("SHUT", "PRV", "A", "B"), ("REDUCES", "PRV", "A", "B"), ("L2", "PIPE", "S", "B")])
     heads = {0: (80,) * 3, 1: (60,) * 3, 2: (80,) * 3, 3: (55, 60, 62)}
     r = opt.size_devices(b, heads, {"SHUT": 0.0, "REDUCES": 5.0}, DEV)
-    assert r == dict(SHUT=dict(setting_m=40.0), REDUCES=dict(setting_m=40.0))
+    assert r == dict(SHUT=dict(replaced_by="closed pipe"), REDUCES=dict(setting_m=40.0))
+    assert (b.KL[1]["kind"], b.KL[1]["closed"], b.KL[2]["kind"]) == ("PIPE", True, "PRV")
     heads[2] = (60.2,) * 3
-    assert opt.size_devices(b, heads, {"SHUT": 5.0, "REDUCES": 5.0}, DEV)["SHUT"] == dict(setting_m=57.0)
+    assert opt.size_devices(b, heads, {"REDUCES": 5.0}, DEV) == dict(REDUCES=dict(replaced_by="open pipe"))
+    assert (b.KL[2]["kind"], b.KL[2]["closed"]) == ("PIPE", False)
 
 
 def test_energy_section_is_read_by_epanet(tmp_path):

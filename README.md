@@ -160,7 +160,8 @@ an optimisation test case, where every device should carry a decision and every 
 
 With `[opt.devices]`, pumps and PRVs get sizes that follow from the zones they join (`size_devices`): a pump carries
 `peak_factor` × the demand behind it and lifts it from its lowest suction level to 27 m above the zone's high customers,
-or to the zone's highest reservoir; curves have three points. PRV settings follow from the zone they feed. With
+or to the zone's highest reservoir; curves have three points. PRV settings follow from the zone they feed; a PRV
+between two zones with reservoirs that never reduces becomes a closed or open pipe. With
 `[opt.energy]` the file gets a pump efficiency curve, a price and a time-of-use tariff in `[ENERGY]`. **All of these are
 assumptions**, documented in `city.toml`: use them to compare methods, not to conclude anything about the real pumps.
 WNTR's own simulator does not support efficiency curves; EPANET does.
