@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Gold Coast: Seqwater-owned pipes within 60 m of a bulk supply point are now in the model (`bulk_pipe_radius`, #12). The
+  council marks them out of service because they are not its own, so they were dropped, which cut council mains
+  off at supply points. Pressures barely change yet: a `RESERVOIR ZONE` valve taken as closed still blocks the largest
+  of these connections.
 - `wntrace check` explains low pressures (`wntrace.lowpressure`, #12): demand below 0 m and below the minimum service
   pressure split into source too low, PRV setting and head loss, per zone, and the bottlenecks that supply it, ranked.
   `<city>_low_pressure.csv` gains a `cause` column. Gold Coast: 9.5 of the 10.2% of demand below 0 m is head loss, not
