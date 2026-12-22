@@ -1458,7 +1458,8 @@ class Builder:
         nodes, K, KL = self.nodes, self.K, self.KL
         return dict(
             junctions=sum(1 for n in K if nodes[n]["kind"] == "junction"),
-            reservoirs=sum(1 for n in K if nodes[n]["kind"] == "reservoir"),
+            reservoirs=sum(1 for n in K if nodes[n]["kind"] == "reservoir" and "tank" not in nodes[n]),
+            **({"tanks": sum(1 for n in K if "tank" in nodes[n])} if any("tank" in nodes[n] for n in K) else {}),
             pipes=sum(1 for l in KL if l["kind"] == "PIPE"),
             closed_pipes=sum(1 for l in KL if l["kind"] == "PIPE" and l["closed"]),
             pumps=sum(1 for l in KL if l["kind"] == "PUMP"),

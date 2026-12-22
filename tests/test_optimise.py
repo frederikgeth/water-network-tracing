@@ -213,3 +213,46 @@ def test_energy_section_is_read_by_epanet(tmp_path):
         pytest.skip(str(e))
     en.ENopen(str(tmp_path / "n.inp"), str(tmp_path / "n.rpt"), str(tmp_path / "n.bin"))  # raises on input errors
     en.ENclose()
+
+
+TANKS = dict(fixed_sources=["TREATMENT_PLANT"], depth=5.0, storage_days=1.0, min_volume=200.0, fill_factor=1.5,
+             min_fill=1.0, fill_margin=5.0, bulk_below=10.0, levels=[0.6, 0.75, 0.9])
+
+
+def tank_net():
+    b = net({"A": (10, 0), "B": (10, 0)}, {"RES_1": 60, "RES_2": 50, "WTP": 40},
+            [("L_RES_1", "PIPE", "RES_1", "A", dict(cv=True)), ("L_RES_2", "PIPE", "RES_2", "A", dict(cv=True)),
+             ("L_WTP", "PIPE", "WTP", "B", dict(cv=True)), ("P", "PIPE", "A", "B")])
+    for n in b.nodes:
+        n.update(ground=n["elev"], src=[("TREATMENT_PLANT" if n["id"] == "WTP" else "RESERVOIR", n["id"], "")])
+    b.city = SimpleNamespace(output=dict(title_lines=["t"]), crs_label="", patterns=dict(residential=[1.0] * 24,
+                                                                                        nonresidential=[1.0] * 24))
+    r = opt.add_tanks(b, {"L_RES_1": 20.0, "L_RES_2": 0.0, "L_WTP": 0.0, "P": 10.0}, TANKS,
+                      {"2": dict(area_m2=300.0, depth_m=8.0, subtype="Ground")})
+    return b, r
+
+
+def test_tanks_are_sized_from_their_outflow_or_footprint():
+    b, r = tank_net()
+    assert list(r) == ["RES_1", "RES_2"]  # the treatment plant stays a fixed head
+    assert (r["RES_1"]["volume_m3"], r["RES_1"]["depth_m"], r["RES_1"]["fill_flow_Lps"]) == (1728, 5.0, 30.0)
+    assert (r["RES_2"]["volume_m3"], r["RES_2"]["depth_m"], r["RES_2"]["fill_flow_Lps"]) == (2400, 8.0, 1.0)
+    # floors 55 and 42; bulk supply 10 m below the lowest; lift to the start level + 5 m
+    assert b.nodes[-1]["elev"] == 32.0 and r["RES_1"]["fill_head_m"] == pytest.approx(31.75, abs=0.06)
+    assert [(l["n1"], l["n2"]) for l in b.KL if l["kind"] == "PUMP"] == [(5, 0), (5, 1)]
+
+
+def test_tanks_fill_and_empty_in_epanet(tmp_path):
+    wntr = pytest.importorskip("wntr")
+    b, _ = tank_net()
+    write_inp(b, tmp_path / "n.inp", energy=ENERGY)
+    assert Net.from_inp(tmp_path / "n.inp").head["RES_1"] == pytest.approx(58.75)
+    wn = wntr.network.WaterNetworkModel(str(tmp_path / "n.inp"))
+    assert (wn.tank_name_list, wn.reservoir_name_list) == (["RES_1", "RES_2"], ["WTP", "BULK_SUPPLY"])
+    wn.options.time.duration = 72 * 3600
+    try:
+        r = wntr.sim.EpanetSimulator(wn).run_sim(file_prefix=str(tmp_path / "e"))
+    except Exception as e:  # noqa: BLE001 - no EPANET library for this platform
+        pytest.skip(str(e))
+    level = r.node["pressure"]["RES_1"] / 5.0
+    assert 0.55 < level.min() < 0.7 and 0.8 < level.max() < 0.91  # it cycles between the two switching levels

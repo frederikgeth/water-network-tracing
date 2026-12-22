@@ -167,6 +167,13 @@ between two zones with reservoirs that never reduces becomes a closed or open pi
 assumptions**, documented in `city.toml`: use them to compare methods, not to conclude anything about the real pumps.
 WNTR's own simulator does not support efficiency curves; EPANET does.
 
+With `[opt.tanks]`, service reservoirs become tanks, so the hours are coupled and pumping can be scheduled. Treatment
+plants and bulk supply points stay fixed heads. Each tank is filled by its own pump `FILL_<id>`, with level controls, from
+one synthetic reservoir `BULK_SUPPLY`: the transfer mains are not in the public data. Logan's tanks have their LiDAR
+footprint; the others hold one day of mean outflow. On Gold Coast most tanks stand in for inferred zone sources, not
+for tanks known to exist. The report lists every tank with its size and where it came from. Without `[opt.tanks]` the
+sources stay fixed heads.
+
 The base build report lists every zone without a reservoir with the devices feeding it (`zones_without_reservoir`), as
 its head is undetermined when they all close.
 

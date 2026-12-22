@@ -343,6 +343,60 @@ def size_devices(b, heads, flows, o, keep=()):
     return out
 
 
+def add_tanks(b, flows, o, measured=None):
+    """Turn service reservoirs into tanks that a pump fills from one bulk supply. All sizes are ASSUMPTIONS, except the
+    footprints in `measured` ({asset id: area_m2, depth_m, subtype}, from LiDAR).
+
+    Sources whose type is in `fixed_sources` (treatment plants, bulk supply points) stay fixed heads. For the others:
+
+    - top water level = the fixed head of the base model, so a full tank gives the base pressures;
+    - depth: measured depth of a ground tank if above `depth`, else `depth`;
+    - area: measured, else for `storage_days` of the tank's mean outflow (`flows`, L/s), at least `min_volume`;
+    - fill pump FILL_<id>: `fill_factor` x the mean outflow, lift from the bulk supply to the start level +
+      `fill_margin`, switched by the tank level: on below `levels[0]`, off above `levels[2]`, start at `levels[1]`
+      (shares of depth).
+
+    The transfer mains are not in the public data, so BULK_SUPPLY is a single synthetic reservoir `bulk_below` m below
+    the lowest tank floor. Its pumps therefore overstate the lift wherever the real main has pressure.
+    Tanks keep kind "reservoir" (a source) in the Builder and carry a dict `tank`; the writer puts them in [TANKS].
+    """
+    nodes, out = b.nodes, collections.OrderedDict()
+    supply = collections.Counter()
+    for l in b.KL:
+        supply[l["n1"]] += flows[l["id"]]
+        supply[l["n2"]] -= flows[l["id"]]
+    tanks = [n for n in b.K if nodes[n]["kind"] == "reservoir" and nodes[n]["src"][0][0] not in o["fixed_sources"]]
+    if not tanks:
+        return out
+    on, start, off = o["levels"]
+    for n in tanks:
+        nd, q = nodes[n], max(0.0, supply[n])
+        m = (measured or {}).get(nd["id"].removeprefix("RES_"), {})
+        depth = max(o["depth"], m.get("depth_m", 0.0)) if m.get("subtype") != "Elevated" else o["depth"]
+        area = m.get("area_m2") or max(o["min_volume"], q * 86.4 * o["storage_days"]) / depth
+        nd["tank"] = dict(floor=round(nd["elev"] - depth, 2), init=round(start * depth, 2), depth=round(depth, 2),
+                          diam=round(math.sqrt(4 * area / math.pi), 2), pump="FILL_" + nd["id"],
+                          on=round(on * depth, 2), off=round(off * depth, 2))
+        out[nd["id"]] = dict(source=nd["src"][0][0], mean_outflow_Lps=round(q, 2), volume_m3=round(area * depth),
+                             depth_m=nd["tank"]["depth"], diameter_m=nd["tank"]["diam"],
+                             size="LiDAR footprint" if m.get("area_m2") else "assumed")
+    level = round(min(nodes[n]["tank"]["floor"] for n in tanks) - o["bulk_below"], 2)
+    xy = tuple(sum(nodes[n]["xy"][i] for n in tanks) / len(tanks) for i in (0, 1))
+    bulk = len(nodes)
+    nodes.append(dict(id="BULK_SUPPLY", kind="reservoir", elev=level, ground=level, xy=xy, demand=0.0,
+                      dem=dict(RES=0.0, NR=0.0, LOSS=0.0), src=[("SYNTHETIC BULK SUPPLY", "BULK_SUPPLY", "")]))
+    b.K.append(bulk)
+    b.sources.append(bulk)
+    for n in tanks:
+        nd = nodes[n]
+        q = max(o["min_fill"], round(o["fill_factor"] * out[nd["id"]]["mean_outflow_Lps"], 1))
+        h = float(round(nd["tank"]["floor"] + nd["tank"]["init"] - level + o["fill_margin"], 1))
+        b.KL.append(dict(id=nd["tank"]["pump"], kind="PUMP", n1=bulk, n2=n, coords=[xy, nd["xy"]], closed=False,
+                         curve=[q, h], points=pump_points(q, h), synthetic=True))
+        out[nd["id"]].update(fill_flow_Lps=q, fill_head_m=h)
+    return out
+
+
 def make_variant(b, o):
     """Apply the steps to Builder `b` in place. o: the `[opt]` table. Returns the report."""
     rep = collections.OrderedDict()
@@ -365,6 +419,11 @@ def make_variant(b, o):
         heads, flows, rep["unbalanced_hours_left_out"] = simulate_day(b)
         rep["devices_sized"] = size_devices(b, heads, flows, o["devices"], keep)
         drop_bypassed()
+    if "tanks" in o:
+        path = b.city.out_dir / "tank_heights_lidar.json"
+        measured = json.loads(path.read_text())["reservoirs"] if path.exists() else None
+        _, flows, rep["unbalanced_hours_left_out_for_tanks"] = simulate_day(b)
+        rep["tanks"] = add_tanks(b, flows, o["tanks"], measured)
     return rep
 
 
