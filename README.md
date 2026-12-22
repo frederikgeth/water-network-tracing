@@ -83,6 +83,9 @@ Optional builder features, all off by default and set in `[build]`, used by Gold
 - Closed valves given with `in_zone=True` (a boundary valve by name, inside one published zone) open only if they cut
   a source off from all but `stranded_source_km` of main, or have both sides joined by open pipe anyway.
 - `zone_design_sources`: a source for every unsupplied zone fragment, with `zone_head_rule` setting its level.
+- `zone_levels_from_sources`: a zone's fragments take the level of its located reservoir; merged bulk points take that
+  of the zone they feed (`zone_label_pattern` tells zones from site codes).
+- `zone_head_floor`: zone level at least p90 ground + `design_min_pressure`, where one level can serve the zone.
 - `prv_setting_from_zone`: PRV settings from the downstream zone head.
 - `prv_stub_max_nodes`: a PRV bordering a dead pocket (at most this many nodes, no source, no other PRV or pump) becomes
   a short open pipe. Such PRVs carry no through-flow, and EPANET flips their status every trial and never balances.
