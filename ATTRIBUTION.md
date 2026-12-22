@@ -149,7 +149,8 @@ pip. The scripts in this repository are MIT licensed (`LICENSE`).
 #### 5. Queensland Government: LiDAR point clouds (measurement only)
 - **Material:** classified LAS point clouds (AHD) around the reservoirs: Logan 2023 LGA (20 tiles), Redland 2022 LGA
   (1 tile), Ipswich 2023 LGA (1 tile), via ELVIS (<https://elevation.fsdf.org.au/>). Used to measure tank heights
-  (`models/logan/tank_heights_lidar.json`); the point clouds are not redistributed.
+  (`models/logan/tank_heights_lidar.json`), which set the model's reservoir levels; the point clouds are not
+  redistributed.
 - **Licence:** [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) (dataset metadata).
 - **Attribution (courtesy):** State of Queensland (Department of Environment, Tourism, Science and Innovation).
 

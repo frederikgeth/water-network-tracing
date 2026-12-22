@@ -157,7 +157,7 @@ def lidar_levels(city):
     """Reservoir heads from models/<city>/tank_heights_lidar.json (cities/logan/tank_heights_lidar.py), if present.
 
     Ground tanks: TWL = measured wall top - freeboard, accepted when the footprint radius >= lidar_min_radius and the
-    depth >= lidar_min_depth. Elevated tanks: TWL = 95th-percentile roof height - lidar_elevated_roof, accepted when
+    depth >= lidar_min_depth (or the tank is low-profile, i.e. partly buried). Elevated tanks: TWL = 95th-percentile roof height - lidar_elevated_roof, accepted when
     that stands >= lidar_elevated_min_height above ground. Otherwise LiDAR ground + the median accepted ground-tank
     depth (ground) or + elevated_level (elevated). Returns {asset id: (head, how)}."""
     C = city.build
@@ -166,8 +166,8 @@ def lidar_levels(city):
         return {}
     R = json.load(open(path))["reservoirs"]
     ok = {k: v for k, v in R.items() if "twl_m" in v and v["subtype"] != "Elevated"
-          and v["radius_m"] >= C["lidar_min_radius"] and v["depth_m"] >= C["lidar_min_depth"]}
-    depths = sorted(v["depth_m"] for v in ok.values())
+          and v["radius_m"] >= C["lidar_min_radius"] and (v["depth_m"] >= C["lidar_min_depth"] or v.get("low_profile"))}
+    depths = sorted(v["depth_m"] for v in ok.values() if not v.get("low_profile"))  # (partly buried: not a depth)
     med = depths[len(depths) // 2] if depths else C["reservoir_level"]
     out = {}
     for k, v in R.items():
@@ -284,6 +284,7 @@ def load(city):
                               dflag=None if d and d > 0 else "unknown", mat=MATERIAL.get(m, m),
                               year=_year(p.get("CONSTRUCTIONDATE")), asset=p.get("Asset_ID"), gid=None,
                               zone=zone_label(p, c[len(c) // 2]) if zone_label else p.get("WS_Zone"),
+                              trunk=p.get("USE_") == "Trunk",
                               supply_hint=hinter(p, c[len(c) // 2]) if hinter else None))
 
     dem = DEM(city.dem_path, city.epsg, city.dem_epsg)
