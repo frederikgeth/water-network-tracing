@@ -10,8 +10,9 @@ def pipe_status(l):
     return "CV" if l.get("cv") else "Open"
 
 
-def write_inp(b, path, prv_open=False, title=None):
-    """Write builder `b` as an EPANET 2.2 input file. prv_open=True writes PRVs as open TCVs (pre-solve)."""
+def write_inp(b, path, prv_open=False, title=None, energy=None):
+    """Write builder `b` as an EPANET 2.2 input file. prv_open=True writes PRVs as open TCVs (pre-solve). energy: price,
+    hourly tariff and pump efficiency (the `[opt.energy]` table) for an [ENERGY] section."""
     nodes, K, KL, out = b.nodes, b.K, b.KL, b.city.output
     pat = b.city.patterns
     NID = lambda n: nodes[n]["id"]  # noqa: E731
@@ -71,8 +72,17 @@ def write_inp(b, path, prv_open=False, title=None):
     w("[CURVES]")
     for l in KL:
         if l["kind"] == "PUMP":
-            w(";PUMP: assumed single-point curve")
-            w(f"C_{l['id']}\t{l['curve'][0]}\t{l['curve'][1]}")
+            if l.get("points"):
+                w(";PUMP: assumed three-point curve")
+                for q, h in l["points"]:
+                    w(f"C_{l['id']}\t{q}\t{h}")
+            else:
+                w(";PUMP: assumed single-point curve")
+                w(f"C_{l['id']}\t{l['curve'][0]}\t{l['curve'][1]}")
+            if energy:
+                w(";EFFICIENCY: assumed")
+                for part, eff in energy["efficiency"]:  # share of the design flow, %
+                    w(f"E_{l['id']}\t{round(part * l['curve'][0], 2)}\t{eff}")
     w("")
     w("[DEMANDS]")
     w(";Junction\tDemand\tPattern\tCategory")
@@ -93,6 +103,18 @@ def write_inp(b, path, prv_open=False, title=None):
         w("NONRES\t" + "\t".join(str(v) for v in pat["nonresidential"][i:i + 6]))
     w(";losses: constant")
     w("FLAT\t1.0")
+    if energy:
+        w(";assumed time-of-use electricity tariff, multiplies the price")
+        for i in range(0, 24, 6):
+            w("TARIFF\t" + "\t".join(str(v) for v in energy["tariff"][i:i + 6]))
+        w("")
+        w("[ENERGY]")
+        w(f"Global Efficiency\t{max(e for _, e in energy['efficiency'])}")
+        w(f"Global Price\t{energy['price']}")
+        w("Global Pattern\tTARIFF")
+        for l in KL:
+            if l["kind"] == "PUMP":
+                w(f"Pump\t{l['id']}\tEfficiency\tE_{l['id']}")
     w("")
     w("[OPTIONS]")
     for k, v in (("Units", "LPS"), ("Headloss", "H-W"), ("Trials", 200), ("Accuracy", 0.001),
