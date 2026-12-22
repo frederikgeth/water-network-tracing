@@ -5,7 +5,8 @@ import warnings
 
 from .build import Builder
 from .elevation import DEM
-from .structure import Net, reachable, unfeedable_pockets
+from .optimise import build_variant
+from .structure import Net, reachable, structural_checks, unfeedable_pockets
 from .write import write_geojson, write_inp
 
 
@@ -124,9 +125,12 @@ def build_city(city, verbose=True):
     write_inp(b, city.out(".inp"))
     write_geojson(b, city.out("_nodes.geojson"), city.out("_links.geojson"))
     b.report["model"] = b.model_summary()
+    b.report["zones_without_reservoir"] = [dict(z) for z in structural_checks(Net.from_builder(b))["floating_zones"]]
     b.report["config"] = city.build
     with open(city.out("_build_report.json"), "w") as f:
         json.dump(b.report, f, indent=1, default=str)
     if verbose:
         print(json.dumps(b.report, indent=1, default=str))
+    if city.opt is not None:
+        build_variant(b)
     return b

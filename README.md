@@ -51,6 +51,7 @@ src/wntrace/        city-agnostic package
   geom.py, elevation.py, roughness.py
   write.py          .inp and GeoJSON writers (attribution metadata from the city config)
   check.py          sanity checks (structure, snapshots, fire flow, EPANET 24 h)
+  optimise.py       optimisation variant of a built model
   structure.py      solver-free structural checks (feedable demand, zones, bypassed devices)
   cli.py            `wntrace fetch|build|check|all <city>`
 cities/<city>/
@@ -143,6 +144,20 @@ purpose with `keep_only_sourced_components = false` do not stop it; those with d
 zones without a reservoir and the devices feeding them, devices bypassed by open pipes, pumps whose static lift exceeds
 their shutoff head (only pumps between two zones with reservoirs can be assessed), and very short or parallel pipes. Rows marked INFO describe the model for optimisation use and are
 not pass/fail criteria. The full lists are in `sanity_report.json` under `structural_checks`.
+
+### Optimisation variant
+
+With an `[opt]` table in `city.toml`, `wntrace build` also writes `<city>_opt.inp`: the same network prepared for use as
+an optimisation test case, where every device should carry a decision and every head should be determined
+(`wntrace.optimise`). The base model is not affected. Each change is listed in `<city>_opt_report.json`:
+- devices and source links that are always closed are removed;
+- pumps and PRVs whose ends are also joined by at most `bypass_max_m` of open pipe are removed (a longer loop is listed
+  but left: a pump there does raise the pressure around it). `keep_devices` lists ids to leave in;
+- customerless dead ends of at most `stub_max_nodes` nodes behind a single device are removed with the device, and two
+  devices in series with only such a stub between them become one. A booster with an outlet PRV becomes the booster.
+
+The base build report lists every zone without a reservoir with the devices feeding it (`zones_without_reservoir`), as
+its head is undetermined when they all close.
 
 Optional utility design check, `[check.design]` (off unless the table is present):
 - a peak-hour scenario at `ph_ad` × average day (`ph_ad_nr` for non-residential), with losses not peaked;

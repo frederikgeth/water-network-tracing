@@ -26,6 +26,7 @@ class City:
         self.patterns = {k: [round(v * 24 / sum(vals), 4) for v in vals] for k, vals in p.items()}  # mean 1.0
         self.output = self.cfg["output"]
         self.check = self.cfg.get("check", {})
+        self.opt = self.cfg.get("opt")  # None: no optimisation variant
         self.fetch = self.cfg.get("fetch", {})
         self.data_dir = self.root / "data" / name
         self.shared_dir = self.root / "data" / "shared"

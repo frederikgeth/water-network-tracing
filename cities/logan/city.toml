@@ -142,6 +142,10 @@ res_mb_categories = ["Residential", "Primary Production"]
 "Mundoolun" = ["259585"]
 "Hideaway Mtn" = ["259583"]
 
+[opt]                             # optimisation variant <city>_opt.inp (README.md, "Optimisation variant")
+bypass_max_m = 100.0              # m, pumps and PRVs with an open bypass up to this long are removed
+stub_max_nodes = 5                # nodes, customerless dead ends behind one device are removed with it
+
 [roughness]                       # Hazen-Williams C: [new C, loss per year of age, floor]
 default = [120, 0.3, 90]
 [roughness.table]

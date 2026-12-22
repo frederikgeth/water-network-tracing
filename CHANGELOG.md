@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Optimisation variant (#4): with an `[opt]` table, `wntrace build` also writes `<city>_opt.inp`, without always-closed,
+  locally bypassed and dead-end devices. Pressures stay as in the base model. The base build report now lists the zones
+  without a reservoir and the devices feeding them; the base models are unchanged.
 - `wntrace check` starts with structural checks that need no solver (`wntrace.structure`, #4): demand no reservoir can
   feed, zones without a reservoir, devices bypassed by open pipes, pumps whose static lift exceeds their shutoff head,
   and very short or parallel pipes. The committed sanity reports gain these rows; all models are unchanged.

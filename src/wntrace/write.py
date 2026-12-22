@@ -10,7 +10,7 @@ def pipe_status(l):
     return "CV" if l.get("cv") else "Open"
 
 
-def write_inp(b, path, prv_open=False):
+def write_inp(b, path, prv_open=False, title=None):
     """Write builder `b` as an EPANET 2.2 input file. prv_open=True writes PRVs as open TCVs (pre-solve)."""
     nodes, K, KL, out = b.nodes, b.K, b.KL, b.city.output
     pat = b.city.patterns
@@ -20,6 +20,8 @@ def write_inp(b, path, prv_open=False):
     w("[TITLE]")
     for line in out["title_lines"]:
         w(line)
+    if title:
+        w(title)
     w("")
     w("[JUNCTIONS]")
     w(";ID\tElev\tDemand\tPattern")
