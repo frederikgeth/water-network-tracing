@@ -329,6 +329,69 @@ def size_devices(b, heads, flows, o):
     return out
 
 
+def move_low_demand(b, o, simulate=simulate_day):
+    """Move the demand of junctions with too little pressure to the nearest junctions that have enough.
+
+    A junction is low if its pressure falls below `min_pressure` + `margin` at some hour, and can receive demand if it
+    never falls below `min_pressure` + 2 x `margin`; the margin covers the drawdown of tanks and the moved load. Each
+    receiver takes at most `max_added` L/s (or one junction's demand, if that is larger). Repeated up to `rounds`
+    times, as moved demand lowers pressures too. Total demand is unchanged. Nearest means in a straight line, so demand
+    can move into a neighbouring zone: that is often where the zone boundary should have been.
+    """
+    from scipy.spatial import cKDTree  # a dependency of WNTR
+    nodes, moved, rounds, added = b.nodes, {}, [], collections.Counter()
+    for _ in range(o["rounds"]):
+        heads, _flows = simulate(b)
+        p = {n: heads[n][0] - nodes[n]["elev"] for n in b.K if nodes[n]["kind"] == "junction"}
+        low = sorted((n for n in p if nodes[n]["demand"] > 0 and p[n] < o["min_pressure"] + o["margin"]),
+                     key=lambda n: -nodes[n]["demand"])
+        good = [n for n in p if p[n] >= o["min_pressure"] + 2 * o["margin"] and _customers(nodes[n]) > 0]
+        rounds.append(dict(low_junctions=len(low), low_demand_Lps=round(sum(nodes[n]["demand"] for n in low), 2)))
+        if not low or not good:
+            break
+        tree = cKDTree([nodes[n]["xy"] for n in good])
+        for n in low:
+            q, k = nodes[n]["demand"], 8
+            while True:
+                near = tree.query(nodes[n]["xy"], k=min(k, len(good)))
+                cand = zip(*(x if len(good) > 1 else [x] for x in near))
+                to = next((good[i] for d, i in cand if not added[good[i]] or added[good[i]] + q <= o["max_added"]), None)
+                if to is not None or k >= len(good):
+                    break
+                k *= 4
+            if to is None:
+                continue
+            added[to] += q
+            added[n] = 0.0
+            _move_demand(b, n, to)
+            moved[n] = to
+    for n in moved:  # follow demand that moved on in a later round
+        while moved[n] in moved and nodes[moved[n]]["demand"] == 0:
+            moved[n] = moved[moved[n]]
+    dist = sorted(math.dist(nodes[n]["xy"], nodes[to]["xy"]) for n, to in moved.items())
+    return dict(junctions=len(moved), rounds=rounds, distance_m=dict(
+        median=round(dist[len(dist) // 2]), p95=round(dist[int(0.95 * (len(dist) - 1))]), max=round(dist[-1])) if dist else {},
+        moves={nodes[n]["id"]: nodes[to]["id"] for n, to in moved.items()})
+
+
+def drop_idle_zones(b):
+    """Remove zones with neither demand nor a reservoir, e.g. those `move_low_demand` emptied: nothing flows there, so
+    their heads are undetermined. A zone that feeds a zone that stays, stays too. Returns [{nodes, devices}]."""
+    nodes, zone = b.nodes, Net.from_builder(b).zones()
+    zn = {n: zone[nodes[n]["id"]] for n in b.K}
+    idle = set(zn.values()) - {zn[n] for n in b.K if nodes[n]["kind"] == "reservoir" or nodes[n]["demand"] > 0}
+    devices = [l for l in b.KL if l["kind"] in DEVICES]
+    while True:
+        feeding = {zn[l["n1"]] for l in devices if zn[l["n2"]] not in idle} & idle
+        if not feeding:
+            break
+        idle -= feeding
+    out = [dict(nodes=[nodes[n]["id"] for n in b.K if zn[n] == z],
+                devices=[l["id"] for l in devices if z in (zn[l["n1"]], zn[l["n2"]])]) for z in sorted(idle)]
+    _drop_links(b, [l for l in b.KL if zn[l["n1"]] in idle or zn[l["n2"]] in idle])
+    return out
+
+
 def add_tanks(b, flows, o, measured=None):
     """Turn service reservoirs into tanks that a pump fills from one bulk supply. All sizes are ASSUMPTIONS, except the
     footprints in `measured` ({asset id: area_m2, depth_m, subtype}, from LiDAR).
@@ -395,6 +458,9 @@ def make_variant(b, o):
     rep["device_stubs_removed"], rep["devices_in_series_joined"] = drop_device_stubs(b, o.get("stub_max_nodes", 5))
     if "devices" in o:
         rep["devices_sized"] = size_devices(b, *simulate_day(b), o["devices"])
+    if "demand" in o:
+        rep["low_demand_moved"] = move_low_demand(b, o["demand"])
+        rep["idle_zones_removed"] = drop_idle_zones(b)
     if "tanks" in o:
         path = b.city.out_dir / "tank_heights_lidar.json"
         measured = json.loads(path.read_text())["reservoirs"] if path.exists() else None

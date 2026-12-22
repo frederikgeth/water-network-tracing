@@ -5,7 +5,8 @@
 - Optimisation variant (#4): with an `[opt]` table, `wntrace build` also writes `<city>_opt.inp`, without always-closed,
   locally bypassed and dead-end devices, duplicate pipes and pipes under 1 m. Pumps get three-point
   curves and PRVs settings from the zones they join, with assumed efficiencies and a time-of-use tariff. Service
-  reservoirs become tanks with fill pumps and level controls. Pressures stay about as in the base model. The base build report now lists the zones
+  reservoirs become tanks with fill pumps and level controls. Demand of junctions
+  below 15 m moves to the nearest that have enough. Pressures stay about as in the base model. The base build report now lists the zones
   without a reservoir and the devices feeding them; the base models are unchanged.
 - `wntrace check` starts with structural checks that need no solver (`wntrace.structure`, #4): demand no reservoir can
   feed, zones without a reservoir, devices bypassed by open pipes, pumps whose static lift exceeds their shutoff head,

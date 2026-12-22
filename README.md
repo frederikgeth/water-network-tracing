@@ -173,6 +173,11 @@ footprint; the others hold one day of mean outflow. On Gold Coast most tanks sta
 for tanks known to exist. The report lists every tank with its size and where it came from. Without `[opt.tanks]` the
 sources stay fixed heads.
 
+With `[opt.demand]`, junctions that fall below `min_pressure` (15 m, plus a margin) at some hour of the average day hand
+their demand to the nearest junctions that have enough, so that a minimum-pressure constraint can be met. Total demand
+stays the same, but the place of the moved part does not: the report lists every move. The base models are not repaired
+this way; `<city>_low_pressure.csv` lists their customer junctions below 0 m, with the hours.
+
 The base build report lists every zone without a reservoir with the devices feeding it (`zones_without_reservoir`), as
 its head is undetermined when they all close.
 
