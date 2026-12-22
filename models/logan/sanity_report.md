@@ -27,6 +27,9 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/loga
 | EPANET: hydraulically balanced at every step | 0 unbalanced steps | PASS |
 | EPANET: peak-hour demand below 22 m | 0.5% | PASS |
 | EPANET vs WNTR: peak-hour demand below 22 m | 0.5% vs 0.5% | PASS |
+| EPANET 24 h: demand ever below 0 m, by cause | 0.0%: source too low 0.0%, PRV setting 0.0%, head loss 0.0% | INFO |
+| EPANET 24 h: demand ever below 22 m, by cause | 0.5%: source too low 0.3%, PRV setting 0.1%, head loss 0.1% | INFO |
+| Worst bottleneck (pipes over the head loss or velocity limit that supply low-pressure demand) | P28709: DN200, 4115 m, 34 L/s, loses 20 m before 0 L/s of low-pressure demand; 8 in all | INFO |
 | Fire flow 15 L/s at peak hour, residual >= 12 m | 16/20 hydrants | PASS |
 
 ## Raw metrics
@@ -1408,6 +1411,387 @@ Smell tests, not validation. Criteria and sources: see README.md and cities/loga
    "WARNING: Negative pressures": 25,
    "WARNING: Pump X closed because cannot deliver head": 5
   }
+ },
+ "low_pressure_diagnosis": {
+  "share_of_customer_demand_below": {
+   "0m": {
+    "source_too_low": 0.0,
+    "prv_setting": 0.0,
+    "head_loss": 0.0
+   },
+   "22m": {
+    "source_too_low": 0.0033,
+    "prv_setting": 0.0006,
+    "head_loss": 0.0013
+   }
+  },
+  "zones_with_low_pressure": 19,
+  "zones": [
+   {
+    "sources": [],
+    "node": "J51087",
+    "customer_demand_Lps": 1.66,
+    "lowest_pressure_m": -20.6,
+    "below_0m_Lps": {
+     "prv_setting": 0.02
+    },
+    "below_22m_Lps": {
+     "prv_setting": 0.12
+    }
+   },
+   {
+    "sources": [
+     "RES_259586"
+    ],
+    "node": "J105218",
+    "customer_demand_Lps": 24.13,
+    "lowest_pressure_m": -1.6,
+    "below_0m_Lps": {
+     "source_too_low": 0.0
+    },
+    "below_22m_Lps": {
+     "source_too_low": 0.0
+    }
+   },
+   {
+    "sources": [
+     "RES_259580"
+    ],
+    "node": "J38698",
+    "customer_demand_Lps": 110.83,
+    "lowest_pressure_m": 1.3,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.97,
+     "head_loss": 0.71
+    }
+   },
+   {
+    "sources": [
+     "RES_259570"
+    ],
+    "node": "J87732",
+    "customer_demand_Lps": 50.56,
+    "lowest_pressure_m": 9.9,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.71
+    }
+   },
+   {
+    "sources": [
+     "RES_259548"
+    ],
+    "node": "J43077",
+    "customer_demand_Lps": 13.4,
+    "lowest_pressure_m": 5.1,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.42
+    }
+   },
+   {
+    "sources": [],
+    "node": "J73990",
+    "customer_demand_Lps": 0.9,
+    "lowest_pressure_m": 13.8,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "prv_setting": 0.21
+    }
+   },
+   {
+    "sources": [],
+    "node": "J43609",
+    "customer_demand_Lps": 4.71,
+    "lowest_pressure_m": 20.7,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "head_loss": 0.12
+    }
+   },
+   {
+    "sources": [],
+    "node": "J15069",
+    "customer_demand_Lps": 6.56,
+    "lowest_pressure_m": 11.0,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "prv_setting": 0.07,
+     "head_loss": 0.04
+    }
+   },
+   {
+    "sources": [
+     "RES_259576"
+    ],
+    "node": "J106184",
+    "customer_demand_Lps": 12.38,
+    "lowest_pressure_m": 5.7,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.1
+    }
+   },
+   {
+    "sources": [
+     "RES_259574"
+    ],
+    "node": "J107110",
+    "customer_demand_Lps": 13.67,
+    "lowest_pressure_m": 6.2,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.01,
+     "head_loss": 0.08
+    }
+   },
+   {
+    "sources": [
+     "RES_259585"
+    ],
+    "node": "J97108",
+    "customer_demand_Lps": 1.76,
+    "lowest_pressure_m": 7.8,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.07
+    }
+   },
+   {
+    "sources": [
+     "RES_259583"
+    ],
+    "node": "J8048",
+    "customer_demand_Lps": 0.12,
+    "lowest_pressure_m": 5.9,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.06
+    }
+   },
+   {
+    "sources": [
+     "RES_259587"
+    ],
+    "node": "J90100",
+    "customer_demand_Lps": 2.68,
+    "lowest_pressure_m": 3.3,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.05
+    }
+   },
+   {
+    "sources": [
+     "RES_259591"
+    ],
+    "node": "J107085",
+    "customer_demand_Lps": 1.29,
+    "lowest_pressure_m": 16.0,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.01
+    }
+   },
+   {
+    "sources": [],
+    "node": "J37648",
+    "customer_demand_Lps": 0.07,
+    "lowest_pressure_m": 16.0,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.01
+    }
+   },
+   {
+    "sources": [],
+    "node": "J96882",
+    "customer_demand_Lps": 1.19,
+    "lowest_pressure_m": 18.9,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "prv_setting": 0.01
+    }
+   },
+   {
+    "sources": [
+     "RES_259578"
+    ],
+    "node": "J93930",
+    "customer_demand_Lps": 32.57,
+    "lowest_pressure_m": 13.1,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.01
+    }
+   },
+   {
+    "sources": [
+     "RES_259568"
+    ],
+    "node": "J45101",
+    "customer_demand_Lps": 160.89,
+    "lowest_pressure_m": 6.5,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.01
+    }
+   },
+   {
+    "sources": [
+     "RES_259566"
+    ],
+    "node": "J45585",
+    "customer_demand_Lps": 110.82,
+    "lowest_pressure_m": 14.4,
+    "below_0m_Lps": {},
+    "below_22m_Lps": {
+     "source_too_low": 0.0
+    }
+   }
+  ],
+  "bottleneck_count": 8,
+  "bottlenecks": [
+   {
+    "score": 0.6,
+    "low_demand_behind_Lps": 0.08,
+    "head_loss_m": 20.1,
+    "peak_flow_Lps": 34.3,
+    "v_max": 1.1,
+    "length_m": 4114.8,
+    "diameters_mm": [
+     200.0
+    ],
+    "pipe_count": 66,
+    "pipes": [
+     "P28709",
+     "P51169",
+     "P31988",
+     "P31715",
+     "P28346"
+    ]
+   },
+   {
+    "score": 0.4,
+    "low_demand_behind_Lps": 0.12,
+    "head_loss_m": 5.0,
+    "peak_flow_Lps": 9.1,
+    "v_max": 1.2,
+    "length_m": 261.8,
+    "diameters_mm": [
+     100.0
+    ],
+    "pipe_count": 12,
+    "pipes": [
+     "P8351",
+     "P8350",
+     "P103602",
+     "P103641",
+     "P103619"
+    ]
+   },
+   {
+    "score": 0.2,
+    "low_demand_behind_Lps": 0.12,
+    "head_loss_m": 3.7,
+    "peak_flow_Lps": 13.2,
+    "v_max": 1.6,
+    "length_m": 354.8,
+    "diameters_mm": [
+     100.0,
+     150.0
+    ],
+    "pipe_count": 10,
+    "pipes": [
+     "P12731",
+     "P4599",
+     "P4600",
+     "P4598",
+     "P12729"
+    ]
+   },
+   {
+    "score": 0.0,
+    "low_demand_behind_Lps": 0.0,
+    "head_loss_m": 0.0,
+    "peak_flow_Lps": 222.1,
+    "v_max": 1.4,
+    "length_m": 1.0,
+    "diameters_mm": [
+     450.0
+    ],
+    "pipe_count": 1,
+    "pipes": [
+     "L_RES_259566"
+    ]
+   },
+   {
+    "score": 0.0,
+    "low_demand_behind_Lps": 0.01,
+    "head_loss_m": 0.0,
+    "peak_flow_Lps": 66.6,
+    "v_max": 0.9,
+    "length_m": 1.0,
+    "diameters_mm": [
+     300.0
+    ],
+    "pipe_count": 1,
+    "pipes": [
+     "L_RES_259578"
+    ]
+   },
+   {
+    "score": 0.0,
+    "low_demand_behind_Lps": 0.24,
+    "head_loss_m": 0.0,
+    "peak_flow_Lps": 23.0,
+    "v_max": 0.7,
+    "length_m": 4.7,
+    "diameters_mm": [
+     200.0
+    ],
+    "pipe_count": 2,
+    "pipes": [
+     "P16476",
+     "P16475"
+    ]
+   },
+   {
+    "score": 0.0,
+    "low_demand_behind_Lps": 0.12,
+    "head_loss_m": 0.1,
+    "peak_flow_Lps": 13.4,
+    "v_max": 0.8,
+    "length_m": 21.1,
+    "diameters_mm": [
+     150.0
+    ],
+    "pipe_count": 3,
+    "pipes": [
+     "P87484",
+     "P52500",
+     "P70160"
+    ]
+   },
+   {
+    "score": 0.0,
+    "low_demand_behind_Lps": 0.17,
+    "head_loss_m": 0.1,
+    "peak_flow_Lps": 105.5,
+    "v_max": 1.0,
+    "length_m": 21.0,
+    "diameters_mm": [
+     375.0
+    ],
+    "pipe_count": 3,
+    "pipes": [
+     "P93243",
+     "P93242",
+     "P93244"
+    ]
+   }
+  ]
  }
 }
 ```
