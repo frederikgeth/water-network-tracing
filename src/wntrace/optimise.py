@@ -577,21 +577,25 @@ def simplify_demandless(b, c_range=(40.0, 200.0)):
     return dict(dead_ends=dead, merged=merged, km_removed=round(km, 2))
 
 
+SUPPLY_OFFSET = 30.0  # m east of its tank that a synthetic supply point is drawn
+
+
 def add_tanks(b, flows, o, measured=None):
-    """Turn service reservoirs into tanks that a pump fills from one bulk supply. All sizes are ASSUMPTIONS, except the
-    footprints in `measured` ({asset id: area_m2, depth_m, subtype}, from LiDAR).
+    """Turn service reservoirs into tanks, each filled by a pump from its own supply point. All sizes are ASSUMPTIONS,
+    except the footprints in `measured` ({asset id: area_m2, depth_m, subtype}, from LiDAR).
 
     Sources whose type is in `fixed_sources` (treatment plants, bulk supply points) stay fixed heads. For the others:
 
     - top water level = the fixed head of the base model, so a full tank gives the base pressures;
     - depth: measured depth of a ground tank if above `depth`, else `depth`;
     - area: measured, else for `storage_days` of the tank's mean outflow (`flows`, L/s), at least `min_volume`;
-    - fill pump FILL_<id>: `fill_factor` x the mean outflow, lift from the bulk supply to the start level +
+    - fill pump FILL_<id>: `fill_factor` x the mean outflow, lift from the supply point to the start level +
       `fill_margin`, switched by the tank level: on below `levels[0]`, off above `levels[2]`, start at `levels[1]`
       (shares of depth).
 
-    The transfer mains are not in the public data, so BULK_SUPPLY is a single synthetic reservoir `bulk_below` m below
-    the lowest tank floor. Its pumps therefore overstate the lift wherever the real main has pressure.
+    The transfer mains are not in the public data, so each tank has a synthetic reservoir BULK_<id> beside it. All have
+    one level, `bulk_below` m below the lowest tank floor, as if they were one supply. The pumps therefore overstate
+    the lift wherever the real main has pressure.
     Tanks keep kind "reservoir" (a source) in the Builder and carry a dict `tank`; the writer puts them in [TANKS].
     """
     nodes, out = b.nodes, collections.OrderedDict()
@@ -615,14 +619,13 @@ def add_tanks(b, flows, o, measured=None):
                              depth_m=nd["tank"]["depth"], diameter_m=nd["tank"]["diam"],
                              size="LiDAR footprint" if m.get("area_m2") else "assumed")
     level = round(min(nodes[n]["tank"]["floor"] for n in tanks) - o["bulk_below"], 2)
-    xy = tuple(sum(nodes[n]["xy"][i] for n in tanks) / len(tanks) for i in (0, 1))
-    bulk = len(nodes)
-    nodes.append(dict(id="BULK_SUPPLY", kind="reservoir", elev=level, ground=level, xy=xy, demand=0.0,
-                      dem=dict(RES=0.0, NR=0.0, LOSS=0.0), src=[("SYNTHETIC BULK SUPPLY", "BULK_SUPPLY", "")]))
-    b.K.append(bulk)
-    b.sources.append(bulk)
     for n in tanks:
         nd = nodes[n]
+        bulk, bid, xy = len(nodes), "BULK_" + nd["id"], (nd["xy"][0] + SUPPLY_OFFSET, nd["xy"][1])
+        nodes.append(dict(id=bid, kind="reservoir", elev=level, ground=level, xy=xy, demand=0.0,
+                          dem=dict(RES=0.0, NR=0.0, LOSS=0.0), src=[("SYNTHETIC BULK SUPPLY", bid, "")]))
+        b.K.append(bulk)
+        b.sources.append(bulk)
         q = max(o["min_fill"], round(o["fill_factor"] * out[nd["id"]]["mean_outflow_Lps"], 1))
         h = float(round(nd["tank"]["floor"] + nd["tank"]["init"] - level + o["fill_margin"], 1))
         b.KL.append(dict(id=nd["tank"]["pump"], kind="PUMP", n1=bulk, n2=n, coords=[xy, nd["xy"]], closed=False,

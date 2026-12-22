@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Optimisation variants of all cities: each tank is filled from its own supply point `BULK_<id>` beside it, in place of one
+  `BULK_SUPPLY` for all. The points have the level it had, so flows and pressures are unchanged, and maps no longer show
+  fill pumps as straight lines across the city (up to 66 km in Townsville).
 - Optimisation variants of all cities: junctions without demand are removed where no other head or flow changes, and
   sources that serve no demand go (`simplify_demandless`). Nodes: Gold Coast 71,848 to 47,512, Logan 86,948 to 58,841,
   Townsville 23,221 to 19,450. Total demand is unchanged; customers' pressures match within 7 mm at the first hour, and

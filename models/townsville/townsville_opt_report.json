@@ -1174,7 +1174,7 @@
  },
  "model": {
   "junctions": 19407,
-  "reservoirs": 4,
+  "reservoirs": 42,
   "tanks": 39,
   "pipes": 25685,
   "closed_pipes": 170,
@@ -1186,7 +1186,7 @@
  "structural_checks": {
   "unfeedable_demand_Lps": 0,
   "unfeedable_pockets": [],
-  "zones": 31,
+  "zones": 69,
   "zones_without_reservoir": 13,
   "zones_without_reservoir_junctions": 288,
   "zones_without_reservoir_demand_Lps": 26.9,

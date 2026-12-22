@@ -238,8 +238,9 @@ def test_tanks_are_sized_from_their_outflow_or_footprint():
     assert (r["RES_1"]["volume_m3"], r["RES_1"]["depth_m"], r["RES_1"]["fill_flow_Lps"]) == (1728, 5.0, 30.0)
     assert (r["RES_2"]["volume_m3"], r["RES_2"]["depth_m"], r["RES_2"]["fill_flow_Lps"]) == (2400, 8.0, 1.0)
     # floors 55 and 42; bulk supply 10 m below the lowest; lift to the start level + 5 m
-    assert b.nodes[-1]["elev"] == 32.0 and r["RES_1"]["fill_head_m"] == pytest.approx(31.75, abs=0.06)
-    assert [(l["n1"], l["n2"]) for l in b.KL if l["kind"] == "PUMP"] == [(5, 0), (5, 1)]
+    assert [(n["id"], n["elev"]) for n in b.nodes[-2:]] == [("BULK_RES_1", 32.0), ("BULK_RES_2", 32.0)]
+    assert r["RES_1"]["fill_head_m"] == pytest.approx(31.75, abs=0.06)
+    assert [(l["n1"], l["n2"]) for l in b.KL if l["kind"] == "PUMP"] == [(5, 0), (6, 1)]
 
 
 def test_tanks_fill_and_empty_in_epanet(tmp_path):
@@ -248,7 +249,8 @@ def test_tanks_fill_and_empty_in_epanet(tmp_path):
     write_inp(b, tmp_path / "n.inp", energy=ENERGY)
     assert Net.from_inp(tmp_path / "n.inp").head["RES_1"] == pytest.approx(58.75)
     wn = wntr.network.WaterNetworkModel(str(tmp_path / "n.inp"))
-    assert (wn.tank_name_list, wn.reservoir_name_list) == (["RES_1", "RES_2"], ["WTP", "BULK_SUPPLY"])
+    assert (wn.tank_name_list, wn.reservoir_name_list) == (["RES_1", "RES_2"],
+                                                              ["WTP", "BULK_RES_1", "BULK_RES_2"])
     wn.options.time.duration = 72 * 3600
     try:
         r = wntr.sim.EpanetSimulator(wn).run_sim(file_prefix=str(tmp_path / "e"))
