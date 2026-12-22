@@ -145,11 +145,11 @@ def test_pump_into_a_zone_with_reservoirs_lifts_to_its_highest_level_within_the_
 def test_prv_between_reservoir_zones_keeps_its_duty_clear_of_the_edge():
     b = net({"A": (1, 0), "B": (1, 0)}, {"R": 80, "S": 60},
             [("L", "PIPE", "R", "A"), ("SHUT", "PRV", "A", "B"), ("REDUCES", "PRV", "A", "B"), ("L2", "PIPE", "S", "B")])
-    heads = {0: (80,) * 3, 1: (60,) * 3, 2: (80,) * 3, 3: (60,) * 3}
+    heads = {0: (80,) * 3, 1: (60,) * 3, 2: (80,) * 3, 3: (55, 60, 62)}
     r = opt.size_devices(b, heads, {"SHUT": 0.0, "REDUCES": 5.0}, DEV)
-    assert r == dict(SHUT=dict(setting_m=45.0), REDUCES=dict(setting_m=40.0))
+    assert r == dict(SHUT=dict(setting_m=40.0), REDUCES=dict(setting_m=40.0))
     heads[2] = (60.2,) * 3
-    assert opt.size_devices(b, heads, {"SHUT": 5.0, "REDUCES": 5.0}, DEV)["SHUT"] == dict(setting_m=55.0)
+    assert opt.size_devices(b, heads, {"SHUT": 5.0, "REDUCES": 5.0}, DEV)["SHUT"] == dict(setting_m=57.0)
 
 
 def test_energy_section_is_read_by_epanet(tmp_path):

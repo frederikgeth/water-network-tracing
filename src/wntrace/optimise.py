@@ -260,8 +260,8 @@ def size_devices(b, heads, flows, o):
     one zone (bypassed by a long loop) keeps its design point.
 
     PRV setting: the target level minus the elevation. Between two zones with reservoirs a PRV keeps its present duty:
-    one that reduces keeps its setting; one that is fully open or shut is set `prv_clearance` m above or below the level
-    it sees, as a setting on that level leaves its status undecided.
+    one that reduces keeps its setting; one that is fully open or shut is set `prv_clearance` m above the highest or
+    below the lowest level of the day, as a setting near the level it sees makes solvers flip its status.
     """
     nodes, KL = b.nodes, b.KL
     zone = Net.from_builder(b).zones()
@@ -304,13 +304,13 @@ def size_devices(b, heads, flows, o):
         level = None if z in held else target(z)
         if l["kind"] == "PRV":
             lo, hi = o["prv_bounds"]
-            now = heads[n2][1] - nodes[n2]["elev"]
+            low, _, high = (h - nodes[n2]["elev"] for h in heads[n2])
             if level is not None:
                 l["setting"] = round(min(hi, max(lo, min(level, heads[n1][1] - 1.0) - nodes[n2]["elev"])), 1)
             elif flows[l["id"]] < 0.01:
-                l["setting"] = round(min(hi, max(1.0, now - o["prv_clearance"])), 1)
+                l["setting"] = round(min(hi, max(1.0, low - o["prv_clearance"])), 1)
             elif heads[n1][1] - heads[n2][1] < 0.5:
-                l["setting"] = round(max(lo, now + o["prv_clearance"]), 1)
+                l["setting"] = round(max(lo, high + o["prv_clearance"]), 1)
             out[l["id"]] = dict(setting_m=l["setting"])
             continue
         q = o["peak_factor"] * carried(z) / max(1, feeds[z])
