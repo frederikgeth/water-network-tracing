@@ -17,6 +17,7 @@ import warnings
 
 import numpy as np
 
+from .lowpressure import CAUSES, HL_LIMITS, diagnose
 from .structure import STUB_MAX_NODES, Net, structural_checks
 
 
@@ -236,13 +237,25 @@ class Checker:
         ok = [p for _, p in fire if p >= R["fire_residual"]]
         return dict(samples=len(fire), passing_12m=len(ok), residuals_m=sorted(p for _, p in fire))
 
-    def write_low_pressure(self, p, below):
-        """<city>_low_pressure.csv: every customer junction below 0 m at some hour of the average day, with the hours."""
+    def low_pressure_diagnosis(self):
+        """Causes of low pressure and the pipes behind them, from the EPANET run; also writes <city>_low_pressure.csv."""
+        p, head, flow = self.epanet
+        limits = [0.0, self.R["p_min_service"]]
+        out, cause = diagnose(
+            Net.from_inp(self.inp), {j: w * 1000 for j, w in zip(self.cust, self.cust_w)},
+            dict(zip(self.cust, p.values.min(axis=0).tolist())), (flow.iloc[self.peak_h] * 1000).to_dict(),
+            head.iloc[self.peak_h].to_dict(), limits, self.R.get("hl_limits", HL_LIMITS), self.R["v_max_design"])
+        self.write_low_pressure(p.values, p.values < 0, cause[0.0])
+        return out
+
+    def write_low_pressure(self, p, below, cause):
+        """<city>_low_pressure.csv: every customer junction below 0 m at some hour of the average day, with the hours
+        and the cause (wntrace.lowpressure)."""
         with open(self.city.out("_low_pressure.csv"), "w") as f:
-            f.write("junction,customer_demand_Lps,lowest_pressure_m,hours_below_0m\n")
+            f.write("junction,customer_demand_Lps,lowest_pressure_m,cause,hours_below_0m\n")
             for i in np.flatnonzero(below.any(axis=0)):
                 hours = " ".join(str(h) for h in np.flatnonzero(below[:, i]))
-                f.write(f"{self.cust[i]},{self.cust_w[i] * 1000:.5f},{p[:, i].min():.1f},{hours}\n")
+                f.write(f"{self.cust[i]},{self.cust_w[i] * 1000:.5f},{p[:, i].min():.1f},{cause[self.cust[i]]},{hours}\n")
 
     def epanet_24h(self):
         try:
@@ -259,7 +272,7 @@ class Checker:
                                     re.sub(r"(Pump|PRV|Node|Link|Valve) \S+", r"\1 X", line.strip()))] += 1
             shutil.rmtree(tmpdir, ignore_errors=True)
             below = pp.values < 0
-            self.write_low_pressure(pp.values, below)
+            self.epanet = (pp, res.node["head"], res.link["flowrate"])
             return dict(ok=True, timesteps=len(pp),
                         customer_junctions_below_0m_by_hour=[int(n) for n in below.sum(axis=1)],
                         share_customer_demand_ever_below_0m=round(float(
@@ -303,6 +316,24 @@ def structural_rows(t):
         ("Pipes under 1 m; node pairs joined by parallel pipes",
          f"{t['pipes_under_1m']} of {t['pipes']}; {t['parallel_pipe_pairs']}", "INFO"),
     ]
+
+
+def low_pressure_rows(t):
+    """INFO rows: why customers have low pressure at some hour of the average day."""
+    if not t:
+        return []
+    label = {"source_too_low": "source too low", "prv_setting": "PRV setting", "head_loss": "head loss"}
+    rows = [(f"EPANET 24 h: demand ever below {limit[:-1]} m, by cause",
+             f"{sum(s.values()):.1%}: " + ", ".join(f"{label[c]} {s[c]:.1%}" for c in CAUSES), "INFO")
+            for limit, s in t["share_of_customer_demand_below"].items()]
+    if t["bottlenecks"]:
+        b = t["bottlenecks"][0]
+        dn = "-".join(f"{d:g}" for d in sorted({b["diameters_mm"][0], b["diameters_mm"][-1]}))
+        rows.append(("Worst bottleneck (pipes over the head loss or velocity limit that supply low-pressure demand)",
+                     f"{b['pipes'][0]}: DN{dn}, {b['length_m']:.0f} m, {b['peak_flow_Lps']:.0f} L/s, loses "
+                     f"{b['head_loss_m']:.0f} m before {b['low_demand_behind_Lps']:.2g} L/s of low-pressure demand; "
+                     f"{t['bottleneck_count']} in all", "INFO"))
+    return rows
 
 
 def verdict_rows(report, R):
@@ -400,6 +431,7 @@ def verdict_rows(report, R):
                              f"{ep['share_customer_demand_below_22m_peak']:.1%} vs {pk['share_customer_demand_below_22m']:.1%}",
                              verdict(abs(ep['share_customer_demand_below_22m_peak']
                                          - pk['share_customer_demand_below_22m']) < 0.01)))
+    rows += low_pressure_rows(report.get("low_pressure_diagnosis"))
     ff = report["fire_flow"]
     if ff.get("error"):
         rows.append((f"Fire flow {R['fire_flow']:.0f} L/s at peak hour", "not run: " + ff["error"], "FAIL"))
@@ -462,6 +494,8 @@ def check_city(city, epanet=True):
     if epanet:
         print("EPANET 24 h ...", flush=True)
         report["epanet_24h"] = c.epanet_24h()
+        if report["epanet_24h"]["ok"]:
+            report["low_pressure_diagnosis"] = c.low_pressure_diagnosis()
     with open(city.out_dir / "sanity_report.json", "w") as f:
         json.dump(report, f, indent=1)
     print(render_report(city, report))

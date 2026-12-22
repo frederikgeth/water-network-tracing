@@ -14,10 +14,11 @@ SHORT_PIPE_M = 1.0
 
 class Net:
     """demand: {junction: base demand, L/s}; head: {reservoir or tank: head, m}; links: dicts with id, kind (PIPE, PUMP or
-    another EPANET valve type), n1, n2, closed, and for pipes cv and length, for pumps shutoff (m, or None)."""
+    another EPANET valve type), n1, n2, closed, and for pipes cv and length, for pumps shutoff (m, or None).
+    `from_inp` also reads elev: {junction: m}, the diameter of pipes (diam, mm) and the setting of valves."""
 
-    def __init__(self, demand, head, links):
-        self.demand, self.head, self.links = demand, head, links
+    def __init__(self, demand, head, links, elev=None):
+        self.demand, self.head, self.links, self.elev = demand, head, links, elev or {}
 
     @classmethod
     def from_inp(cls, path):
@@ -32,6 +33,7 @@ class Net:
                 elif line:
                     sec[name].append(line.split())
         demand = {r[0]: float(r[2]) if len(r) > 2 else 0.0 for r in sec["JUNCTIONS"]}
+        elev = {r[0]: float(r[1]) for r in sec["JUNCTIONS"]}
         rows = collections.defaultdict(float)
         for r in sec["DEMANDS"]:
             rows[r[0]] += float(r[1])
@@ -45,15 +47,16 @@ class Net:
         links = []
         for r in sec["PIPES"]:
             st = r[7].upper() if len(r) > 7 else "OPEN"
-            links.append(dict(id=r[0], kind="PIPE", n1=r[1], n2=r[2], length=float(r[3]), cv=st == "CV",
+            links.append(dict(id=r[0], kind="PIPE", n1=r[1], n2=r[2], length=float(r[3]), diam=float(r[4]), cv=st == "CV",
                               closed=st == "CLOSED" or r[0] in closed))
         for r in sec["PUMPS"]:
             par = {k.upper(): v for k, v in zip(r[3::2], r[4::2])}
             links.append(dict(id=r[0], kind="PUMP", n1=r[1], n2=r[2], closed=r[0] in closed,
                               shutoff=shutoff_head(curves.get(par.get("HEAD"), []))))
         for r in sec["VALVES"]:
-            links.append(dict(id=r[0], kind=r[4].upper(), n1=r[1], n2=r[2], closed=r[0] in closed))
-        return cls(demand, head, links)
+            links.append(dict(id=r[0], kind=r[4].upper(), n1=r[1], n2=r[2], closed=r[0] in closed,
+                              setting=float(r[5])))
+        return cls(demand, head, links, elev)
 
     @classmethod
     def from_builder(cls, b):
