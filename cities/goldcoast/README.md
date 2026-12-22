@@ -52,12 +52,23 @@ facility's code instead (`...-RESVR-RC01` for a reservoir, `...-WPUMP-PN2` for a
      DEM ground + 5 m.
    - **5 inferred** (Molendinar, Coomera/Pimpama, Robina, Tallebudgera, Currumbin HLZ): the highest dead-ending trunk
      main (≥ 225 mm) in the zone, at least 17 m above the zone's 90th-percentile ground. Level is ground + 5 m.
-   - **16 Seqwater bulk supply points** (`SEQ WATER SUPPLY` valves) feed their zone at the zone head.
+   - **16 Seqwater bulk supply points** (`SEQ WATER SUPPLY` valves) feed their zone at the zone head. Where
+     several points are merged into one site, that is the zone with most main in the area they feed.
+     - **Known issue:** the pipes at `B762535` carry only the code of a control-valve site, so it has 23.45 m where the
+       zone it feeds (Reedy Creek) has 70.5 m. With 70.5 m the low-demand WNTR snapshots do not converge: the PRVs
+       around Tallebudgera keep switching.
    - **101 zone sources**, added by the core `zone_design_sources` step after valve closures. Every connected zone
      fragment with at least 2 km of main and no source gets one. PRVs and pumps count as separations.
      - **Zone head** = the zone's highest trunk-main node (≥ 225 mm, else ≥ 150 mm) + 5 m. Of the generic rules
        tried, this matched OpenStreetMap reservoir levels best (see [OSM validation](#osm-validation)).
-     - The source sits at the fragment's highest trunk node below that level.
+     - **A zone with a located reservoir has that reservoir's level** (`zone_levels_from_sources`: Molendinar, Robina,
+       Currumbin HLZ), if that reservoir feeds at least 1 km of main. A single high trunk node had put cut-off parts
+       of Molendinar at 137 m, against 73 m at its reservoir.
+     - **At least 22 m of pressure at the zone's 90th-percentile ground** (`zone_head_floor`), as the council's published
+       minimum is 220 kPa. It raises 11 zones, mostly small ones without a trunk main on high ground; Elanora (9 to 29 m)
+       is the largest. Zones too hilly for one level (that would put low ground above 80 m) are left as they are.
+     - The source sits at the fragment's highest trunk node below that level. Moving sources to a main large enough for
+       the fragment's peak flow was tried and rejected: it did not reduce demand below 22 m.
 
      **These locations and levels are inferred, not data.**
 4. **Zone boundaries:** 651 `RESERVOIR ZONE` and `DMA BOUNDARY` valves are closed:
@@ -96,10 +107,10 @@ Results for the committed model (31 OSM sites after 150 m clustering, 21 of them
 
 - **Locations:** a model source lies within 100 m of 8 of the 21 sites, within 300 m of 11, and within 1 km of 17.
   The facility-coded reservoirs match OSM within 25 m, and the Molendinar dead-end inference within 56 m.
-- **Levels:** for the 11 co-located sources, model head − (OSM site ground + 5 m) has a median of +6.5 m.
+- **Levels:** for the 11 co-located sources, model head − (OSM site ground + 5 m) has a median of +6.7 m.
 - **Rule choice:** per zone, "highest trunk node + 5 m" had a median error of 2 m against OSM levels (9 of 14 zones
   within 15 m). The service-standard design heads tried earlier were off by 16–19 m, mostly too low.
-- **Coverage:** 99 of 121 model sources are more than 1 km from any OSM site. OSM coverage of Gold Coast
+- **Coverage:** 98 of 120 model sources are more than 1 km from any OSM site. OSM coverage of Gold Coast
   reservoirs is incomplete, but this also suggests the fragment rule creates more sources than exist.
 
 OSM was used only to *choose* between generic rules, not as input, so the model stays CC BY 4.0.
@@ -122,11 +133,11 @@ Current results are in [`models/goldcoast/sanity_report.md`](../../models/goldco
 ## Known limitations
 
 - **Realistic reservoir levels make pressure management the dominant gap.** With levels that match OSM:
-  - about 30% of night-time customer demand sees more than 80 m (32% near static);
-  - at peak hour, 9.7% (WNTR) and 10.6% (EPANET) of customer demand is below 22 m, and 19% on a design peak day
+  - about 25% of night-time customer demand sees more than 80 m (30% near static);
+  - at peak hour, 7.0% (WNTR) and 7.9% (EPANET) of customer demand is below 22 m, and 17% on a design peak day
     (peak day = 1.82 x average day, from the SEQ Design Criteria Gold Coast column);
   - against the Gold Coast column of the SEQ WS&S D&C Code Design Criteria v3.0 (Table 4.1; `[check.design]`):
-    25% of demand is below 22 m at design peak hour (4.65 x average day, reservoirs 30% down, design C), 66% sees
+    23% of demand is below 22 m at design peak hour (4.65 x average day, reservoirs 30% down, design C), 66% sees
     more than the 55 m target maximum at near-static conditions, and 8 of 20 hydrants deliver the 15 L/s design fire
     flow with 12 m residual.
 

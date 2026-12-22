@@ -196,3 +196,49 @@ def test_in_zone_valve_opens_only_if_it_strands_a_source_or_separates_nothing():
 def test_other_closed_valves_never_open():
     closed, rep = _in_zone([(X0 + 300, Y0)])  # strands R too, but is not an in-zone valve
     assert closed == {"P2"} and rep is None
+
+
+def _levels(sources, closed=(), ground=lambda xy: 10.0, **opts):
+    """A 3 km main in zone AA_LLZ, 1 km pipes; -> (builder, {source id: head})."""
+    pipes = [_pipe(i + 1, (X0 + 1000 * i, Y0), (X0 + 1000 * (i + 1), Y0), "AA_LLZ") for i in range(3)]
+    inp = CityInput(pipes=pipes, sources=sources, closed_valves=list(closed),
+                    customers=[dict(xy=(X0 + 500, Y0 + 2), cls="RES")])
+    city = City("toy", ROOT)
+    city.build = dict(city.build, zone_design_sources=True, zone_source_min_km=0.5, design_node_min_mm=225,
+                      zone_head_rule="highest_trunk_raw", zone_label_pattern="[A-Z]+_[A-Z]+", design_min_pressure=22.0,
+                      design_max_static=80.0, **opts)
+    b = Builder(city, inp, ground).run()
+    return b, {n["id"]: n["elev"] for n in b.nodes if n["kind"] == "reservoir"}
+
+
+def test_cut_off_fragment_takes_the_level_of_the_zones_reservoir():
+    res = [((X0 - 5, Y0), "RES", ("RESERVOIR", "R", "T"), 60.0)]
+    cut = [(X0 + 1500, Y0)]  # mid-pipe on P2
+    _, h = _levels(res, cut)
+    assert h["ZS_AALLZ"] != 60.0
+    b, h = _levels(res, cut, zone_levels_from_sources=True)
+    assert h["RES_R"] == h["ZS_AALLZ"] == 60.0 and b.report["zone_levels"]["from_reservoirs"] == {"AA_LLZ": 60.0}
+
+
+def test_merged_bulk_points_get_the_level_of_the_zone_they_feed():
+    # ground 40 m at the far end sets the zone level; the bulk points are low
+    def ground(xy):
+        return 40.0 if xy[0] > X0 + 2500 else 10.0
+    bulk = [((X0 - 5, Y0 + d), "RES", ("BULK", f"B{d}", "S"), "zone") for d in (0, 2)]
+    _, before = _levels(bulk, ground=ground)
+    b, after = _levels(bulk, ground=ground, zone_levels_from_sources=True)
+    level = 40.0 + b.C["reservoir_level"]
+    assert before["RES_B0"] < level and after["RES_B0"] == level
+    assert b.report["reservoirs"]["RES_B0"]["head"] == level
+
+
+def test_zone_head_floor_only_where_one_level_can_serve_the_zone():
+    def zone_level(high):
+        b, _ = _levels([((X0 - 5, Y0), "RES", ("BULK", "B", "S"), "zone")], zone_levels_from_sources=True,
+                       zone_head_floor=True)
+        for i, n in enumerate(sorted(b._zone_nodes()["AA_LLZ"])):
+            b.nodes[n]["elev"] = high if i else 0.0
+        b._zh = {"AA_LLZ": 20.0}
+        return b.zone_head("AA_LLZ")
+    assert zone_level(30.0) == 52.0   # p90 ground 30 + 22
+    assert zone_level(100.0) == 20.0  # 122 m would put the low ground above 80 m

@@ -337,7 +337,7 @@
    "ground": 16.42
   },
   "RES_B762533": {
-   "head": 17.9,
+   "head": 70.53,
    "ground": 12.9
   },
   "RES_B762535": {
@@ -349,7 +349,7 @@
    "ground": 40.27
   },
   "RES_B762539": {
-   "head": 67.45,
+   "head": 73.06,
    "ground": 62.45
   },
   "RES_B762542": {
@@ -923,6 +923,76 @@
    }
   ]
  },
+ "zone_levels": {
+  "from_reservoirs": {
+   "CURR_HLZ": 75.46,
+   "MOLE_LLZ": 73.06,
+   "ROBI_LLZ": 80.3
+  },
+  "bulk_points": [
+   {
+    "source": "RES_B762533",
+    "zone": "RECK_LLZ",
+    "head_before": 17.9,
+    "head": 70.53
+   },
+   {
+    "source": "RES_B762539",
+    "zone": "MOLE_LLZ",
+    "head_before": 67.45,
+    "head": 73.06
+   }
+  ],
+  "unlabelled_bulk_points": [
+   "RES_B762535"
+  ]
+ },
+ "zone_levels_raised": {
+  "ELAN_LLZ": [
+   8.85,
+   28.77
+  ],
+  "PRRD_LLZ": [
+   55.96,
+   81.43
+  ],
+  "HOIS_LLZ": [
+   14.55,
+   29.0
+  ],
+  "PKLK_HLZ": [
+   79.21,
+   96.59
+  ],
+  "COCR_HLZ": [
+   37.91,
+   85.16
+  ],
+  "BANN_HLZ": [
+   39.78,
+   56.78
+  ],
+  "SKTC_HLZ": [
+   83.63,
+   93.39
+  ],
+  "SULL_HLZ": [
+   55.86,
+   74.04
+  ],
+  "SFDR_HLZ": [
+   118.84,
+   138.68
+  ],
+  "HIPK_HLZ": [
+   165.26,
+   181.33
+  ],
+  "KERD_HLZ": [
+   74.32,
+   82.63
+  ]
+ },
  "zone_design_sources": [
   [
    "ZS_COPMLLZ",
@@ -964,7 +1034,7 @@
    "ELAN_LLZ",
    13.2,
    2.17,
-   8.85
+   28.77
   ],
   [
    "ZS_ROBILLZ",
@@ -1006,7 +1076,7 @@
    "MOLE_LLZ",
    20.7,
    9.78,
-   137.35
+   73.06
   ],
   [
    "ZS_GAVNHLZ_2",
@@ -1027,7 +1097,7 @@
    "MOLE_LLZ",
    44.5,
    20.28,
-   137.35
+   73.06
   ],
   [
    "ZS_CLWTLLZ",
@@ -1048,7 +1118,7 @@
    "PRRD_LLZ",
    8.2,
    50.96,
-   55.96
+   81.43
   ],
   [
    "ZS_WOROLLZ_2",
@@ -1069,7 +1139,7 @@
    "MOLE_LLZ",
    4.5,
    19.69,
-   137.35
+   73.06
   ],
   [
    "ZS_COPMLLZ_3",
@@ -1082,8 +1152,8 @@
    "ZS_ELANLLZ_2",
    "ELAN_LLZ",
    6.8,
-   3.58,
-   8.85
+   15.54,
+   28.77
   ],
   [
    "ZS_TALLLLZ_2",
@@ -1167,7 +1237,7 @@
    "HOIS_LLZ",
    6.1,
    9.55,
-   14.55
+   29.0
   ],
   [
    "ZS_CANOHLZ",
@@ -1188,7 +1258,7 @@
    "PKLK_HLZ",
    5.7,
    74.21,
-   79.21
+   96.59
   ],
   [
    "ZS_ARUNHLZ",
@@ -1222,15 +1292,15 @@
    "ZS_COCRHLZ",
    "COCR_HLZ",
    8.3,
-   32.47,
-   37.91
+   67.4,
+   85.16
   ],
   [
    "ZS_BANNHLZ",
    "BANN_HLZ",
    2.2,
    34.78,
-   39.78
+   56.78
   ],
   [
    "ZS_SPWTLLZ_5",
@@ -1335,7 +1405,7 @@
    "SKTC_HLZ",
    4.4,
    78.63,
-   83.63
+   93.39
   ],
   [
    "ZS_TALLLLZ_3",
@@ -1349,14 +1419,14 @@
    "ELAN_LLZ",
    34.2,
    3.61,
-   8.85
+   28.77
   ],
   [
    "ZS_ELANLLZ_4",
    "ELAN_LLZ",
    17.7,
    3.38,
-   8.85
+   28.77
   ],
   [
    "ZS_TALLLLZ_4",
@@ -1390,15 +1460,15 @@
    "ZS_SULLHLZ",
    "SULL_HLZ",
    3.3,
-   50.3,
-   55.86
+   52.04,
+   74.04
   ],
   [
    "ZS_ELANLLZ_5",
    "ELAN_LLZ",
    12.0,
-   3.36,
-   8.85
+   18.17,
+   28.77
   ],
   [
    "ZS_SIMPHLZ",
@@ -1468,7 +1538,7 @@
    "MOLE_LLZ",
    22.9,
    5.8,
-   137.35
+   73.06
   ],
   [
    "ZS_WOROLLZ_7",
@@ -1495,8 +1565,8 @@
    "ZS_SFDRHLZ",
    "SFDR_HLZ",
    5.4,
-   96.84,
-   118.84
+   115.09,
+   138.68
   ],
   [
    "ZS_HIPKILZ",
@@ -1509,8 +1579,8 @@
    "ZS_HIPKHLZ",
    "HIPK_HLZ",
    2.0,
-   155.98,
-   165.26
+   161.41,
+   181.33
   ],
   [
    "ZS_NESHLLZ_3",
@@ -1524,28 +1594,28 @@
    "MOLE_LLZ",
    4.4,
    4.61,
-   137.35
+   73.06
   ],
   [
    "ZS_MOLELLZ_6",
    "MOLE_LLZ",
    17.5,
    12.26,
-   137.35
+   73.06
   ],
   [
    "ZS_MOLELLZ_7",
    "MOLE_LLZ",
    20.4,
    14.17,
-   137.35
+   73.06
   ],
   [
    "ZS_MOLELLZ_8",
    "MOLE_LLZ",
    2.6,
    4.02,
-   137.35
+   73.06
   ],
   [
    "ZS_ARUNHLZ_2",
@@ -1622,7 +1692,7 @@
    "KERD_HLZ",
    4.0,
    46.95,
-   74.32
+   82.63
   ],
   [
    "ZS_NESHLLZ_6",
@@ -2733,6 +2803,9 @@
   "zone_design_sources": true,
   "zone_source_min_km": 2.0,
   "zone_head_rule": "highest_trunk_raw",
+  "zone_label_pattern": "[A-Z0-9]+_[A-Z]+",
+  "zone_levels_from_sources": true,
+  "zone_head_floor": true,
   "design_node_min_mm": 225,
   "design_min_pressure": 22.0,
   "design_max_raise": 30.0,

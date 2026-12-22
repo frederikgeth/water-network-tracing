@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Gold Coast: one level per pressure zone (`zone_levels_from_sources`, `zone_head_floor`, #12). Cut-off parts of a zone take
+  the level of its located reservoir, merged bulk supply points that of the zone they feed, and zones one level
+  can serve lie no lower than 22 m of pressure needs. Demand below 22 m falls from 10.8% to 8.0%, below 0 m from 3.9%
+  to 3.8%, above 80 m from 28.6% to 24.0%. Townsville and Logan are unchanged.
 - Gold Coast: Seqwater-owned pipes within 60 m of a bulk supply point are now in the model (`bulk_pipe_radius`, #12). The
   council marks them out of service because they are not its own, so they were dropped, which cut council mains
   off at supply points.

@@ -84,18 +84,18 @@
   "pumps_lift_assessed": 8,
   "pumps_below_static_lift": [
    {
+    "pump": "PU_W7",
+    "static_lift_m": 93.4,
+    "shutoff_m": 40.0
+   },
+   {
     "pump": "PU_MU1",
     "static_lift_m": 73.9,
     "shutoff_m": 40.0
    },
    {
-    "pump": "PU_W7",
-    "static_lift_m": 73.6,
-    "shutoff_m": 40.0
-   },
-   {
     "pump": "PU_SS6",
-    "static_lift_m": 60.2,
+    "static_lift_m": 69.9,
     "shutoff_m": 40.0
    }
   ],
@@ -1015,71 +1015,71 @@
   ]
  },
  "static": {
-  "customer_p05_m": 16.5,
-  "customer_p50_m": 68.6,
-  "customer_p95_m": 135.3,
-  "share_customer_demand_below_22m": 0.0664,
-  "share_customer_demand_below_0m": 0.0191,
-  "share_customer_demand_above_80m": 0.3231,
-  "share_customer_demand_above_target_max": 0.6624,
+  "customer_p05_m": 27.1,
+  "customer_p50_m": 67.8,
+  "customer_p95_m": 125.9,
+  "share_customer_demand_below_22m": 0.0371,
+  "share_customer_demand_below_0m": 0.0174,
+  "share_customer_demand_above_80m": 0.3039,
+  "share_customer_demand_above_target_max": 0.6636,
   "share_pipe_length_v_above_2.0": 0.0,
   "share_pipe_length_v_above_2.5": 0.0,
   "share_trunk_length_headloss_above_5m_per_km": 0.0,
   "reservoir_net_supply_Lps": 27.9,
   "reservoir_gross_inflow_Lps": 0.0,
-  "prv_closed": 85,
+  "prv_closed": 87,
   "prv_active": 36,
   "pumps_open": 54
  },
  "avg_day_night": {
-  "customer_p05_m": 13.2,
-  "customer_p50_m": 65.8,
-  "customer_p95_m": 133.6,
-  "share_customer_demand_below_22m": 0.0702,
-  "share_customer_demand_below_0m": 0.022,
-  "share_customer_demand_above_80m": 0.2982,
-  "share_customer_demand_above_target_max": 0.6277,
+  "customer_p05_m": 26.6,
+  "customer_p50_m": 66.9,
+  "customer_p95_m": 105.3,
+  "share_customer_demand_below_22m": 0.0393,
+  "share_customer_demand_below_0m": 0.0199,
+  "share_customer_demand_above_80m": 0.2543,
+  "share_customer_demand_above_target_max": 0.6517,
   "share_pipe_length_v_above_2.0": 0.0002,
   "share_pipe_length_v_above_2.5": 0.0002,
   "share_trunk_length_headloss_above_5m_per_km": 0.0,
   "reservoir_net_supply_Lps": 558.7,
   "reservoir_gross_inflow_Lps": 0.0,
-  "prv_closed": 83,
+  "prv_closed": 85,
   "prv_active": 32,
   "pumps_open": 54
  },
  "avg_day_peak_hour": {
-  "customer_p05_m": 6.5,
-  "customer_p50_m": 57.8,
-  "customer_p95_m": 124.6,
-  "share_customer_demand_below_22m": 0.097,
-  "share_customer_demand_below_0m": 0.0383,
-  "share_customer_demand_above_80m": 0.1432,
-  "share_customer_demand_above_target_max": 0.5111,
-  "share_pipe_length_v_above_2.0": 0.0015,
+  "customer_p05_m": 16.1,
+  "customer_p50_m": 57.4,
+  "customer_p95_m": 89.6,
+  "share_customer_demand_below_22m": 0.0698,
+  "share_customer_demand_below_0m": 0.036,
+  "share_customer_demand_above_80m": 0.0961,
+  "share_customer_demand_above_target_max": 0.5084,
+  "share_pipe_length_v_above_2.0": 0.0017,
   "share_pipe_length_v_above_2.5": 0.0008,
   "share_trunk_length_headloss_above_5m_per_km": 0.0105,
   "reservoir_net_supply_Lps": 4106.7,
   "reservoir_gross_inflow_Lps": 0.0,
-  "prv_closed": 72,
+  "prv_closed": 73,
   "prv_active": 35,
   "pumps_open": 54
  },
  "peak_day_peak_hour": {
-  "customer_p05_m": -7.9,
-  "customer_p50_m": 47.2,
-  "customer_p95_m": 115.3,
-  "share_customer_demand_below_22m": 0.192,
-  "share_customer_demand_below_0m": 0.0811,
-  "share_customer_demand_above_80m": 0.1015,
-  "share_customer_demand_above_target_max": 0.3338,
-  "share_pipe_length_v_above_2.0": 0.006,
+  "customer_p05_m": -7.3,
+  "customer_p50_m": 47.1,
+  "customer_p95_m": 82.0,
+  "share_customer_demand_below_22m": 0.1665,
+  "share_customer_demand_below_0m": 0.0766,
+  "share_customer_demand_above_80m": 0.0545,
+  "share_customer_demand_above_target_max": 0.3189,
+  "share_pipe_length_v_above_2.0": 0.0062,
   "share_pipe_length_v_above_2.5": 0.0027,
   "share_trunk_length_headloss_above_5m_per_km": 0.033,
   "reservoir_net_supply_Lps": 7474.3,
   "reservoir_gross_inflow_Lps": 0.0,
-  "prv_closed": 64,
-  "prv_active": 32,
+  "prv_closed": 66,
+  "prv_active": 31,
   "pumps_open": 54
  },
  "fire_flow": {
@@ -1096,33 +1096,33 @@
    23.8,
    24.8,
    28.5,
+   30.9,
    40.4,
-   56.4,
+   56.5,
    56.8,
-   56.8,
+   57.1,
    59.1,
    60.7,
    73.6,
    80.5,
-   81.6,
-   95.2
+   81.6
   ]
  },
  "design_peak_hour": {
-  "customer_p05_m": -34.7,
+  "customer_p05_m": -34.5,
   "customer_p50_m": 39.2,
-  "customer_p95_m": 107.5,
-  "share_customer_demand_below_22m": 0.2498,
-  "share_customer_demand_below_0m": 0.1448,
-  "share_customer_demand_above_80m": 0.0914,
-  "share_customer_demand_above_target_max": 0.2589,
+  "customer_p95_m": 77.9,
+  "share_customer_demand_below_22m": 0.2298,
+  "share_customer_demand_below_0m": 0.1366,
+  "share_customer_demand_above_80m": 0.0444,
+  "share_customer_demand_above_target_max": 0.2416,
   "share_pipe_length_v_above_2.0": 0.0052,
   "share_pipe_length_v_above_2.5": 0.0026,
   "share_trunk_length_headloss_above_5m_per_km": 0.0577,
   "reservoir_net_supply_Lps": 7824.8,
   "reservoir_gross_inflow_Lps": 0.0,
-  "prv_closed": 57,
-  "prv_active": 26,
+  "prv_closed": 58,
+  "prv_active": 27,
   "pumps_open": 54
  },
  "design_fire_flow": {
@@ -1147,8 +1147,8 @@
    31.0,
    36.4,
    40.3,
-   49.6,
-   105.0
+   40.8,
+   49.6
   ],
   "hydrants_used": {
    "1": 20
@@ -1158,80 +1158,80 @@
   "ok": true,
   "timesteps": 25,
   "customer_junctions_below_0m_by_hour": [
-   889,
-   885,
-   884,
-   887,
-   892,
-   933,
-   1470,
-   1534,
-   1538,
-   1504,
-   1471,
-   1456,
-   1438,
-   1422,
-   1265,
-   1429,
-   1456,
-   1468,
-   1455,
-   1332,
-   1108,
-   941,
-   917,
-   892,
-   889
+   829,
+   825,
+   824,
+   827,
+   832,
+   873,
+   1397,
+   1448,
+   1452,
+   1427,
+   1399,
+   1386,
+   1371,
+   1358,
+   1200,
+   1364,
+   1385,
+   1395,
+   1383,
+   1268,
+   1047,
+   881,
+   857,
+   832,
+   829
   ],
-  "share_customer_demand_ever_below_0m": 0.0393,
+  "share_customer_demand_ever_below_0m": 0.0375,
   "median_customer_p_by_hour": [
-   65.3,
-   65.4,
-   65.4,
-   65.3,
-   65.3,
-   64.8,
-   57.9,
-   55.6,
-   55.6,
-   56.3,
-   57.1,
-   58.0,
-   59.1,
-   59.9,
-   61.2,
-   59.8,
-   58.1,
-   57.3,
-   58.6,
-   61.2,
-   63.9,
+   64.6,
    64.7,
-   65.0,
-   65.3,
-   65.3
+   64.7,
+   64.6,
+   64.6,
+   64.1,
+   57.6,
+   55.4,
+   55.3,
+   56.1,
+   56.9,
+   57.8,
+   58.8,
+   59.7,
+   60.8,
+   59.5,
+   57.9,
+   57.0,
+   58.3,
+   60.8,
+   63.4,
+   64.0,
+   64.3,
+   64.5,
+   64.6
   ],
-  "share_customer_demand_below_22m_peak": 0.1064,
+  "share_customer_demand_below_22m_peak": 0.0793,
   "warnings": {
    "WARNING: Negative pressures": 25,
-   "WARNING: Pump X closed because cannot deliver head": 112
+   "WARNING: Pump X closed because cannot deliver head": 125
   }
  },
  "low_pressure_diagnosis": {
   "share_of_customer_demand_below": {
    "0m": {
-    "source_too_low": 0.002,
-    "prv_setting": 0.0057,
-    "head_loss": 0.0316
+    "source_too_low": 0.0011,
+    "prv_setting": 0.0054,
+    "head_loss": 0.031
    },
    "22m": {
-    "source_too_low": 0.0323,
-    "prv_setting": 0.0113,
-    "head_loss": 0.0639
+    "source_too_low": 0.0049,
+    "prv_setting": 0.0104,
+    "head_loss": 0.065
    }
   },
-  "zones_with_low_pressure": 63,
+  "zones_with_low_pressure": 61,
   "zones": [
    {
     "sources": [
@@ -1239,7 +1239,7 @@
     ],
     "node": "J57163",
     "customer_demand_Lps": 89.34,
-    "lowest_pressure_m": -66.6,
+    "lowest_pressure_m": -66.5,
     "below_0m_Lps": {
      "prv_setting": 0.73,
      "head_loss": 28.0
@@ -1274,10 +1274,10 @@
     "customer_demand_Lps": 165.0,
     "lowest_pressure_m": -260.2,
     "below_0m_Lps": {
-     "head_loss": 11.34
+     "head_loss": 11.21
     },
     "below_22m_Lps": {
-     "prv_setting": 0.02,
+     "source_too_low": 0.02,
      "head_loss": 11.55
     }
    },
@@ -1309,21 +1309,6 @@
     },
     "below_22m_Lps": {
      "head_loss": 4.15
-    }
-   },
-   {
-    "sources": [
-     "ZS_ELANLLZ_3"
-    ],
-    "node": "J93064",
-    "customer_demand_Lps": 29.32,
-    "lowest_pressure_m": -11.3,
-    "below_0m_Lps": {
-     "source_too_low": 0.74,
-     "head_loss": 0.83
-    },
-    "below_22m_Lps": {
-     "source_too_low": 29.32
     }
    },
    {
@@ -1362,40 +1347,12 @@
     ],
     "node": "J21179",
     "customer_demand_Lps": 31.99,
-    "lowest_pressure_m": -13.6,
+    "lowest_pressure_m": -13.5,
     "below_0m_Lps": {
      "head_loss": 0.62
     },
     "below_22m_Lps": {
      "head_loss": 5.09
-    }
-   },
-   {
-    "sources": [
-     "ZS_ELANLLZ_2"
-    ],
-    "node": "J35121",
-    "customer_demand_Lps": 1.38,
-    "lowest_pressure_m": -47.7,
-    "below_0m_Lps": {
-     "source_too_low": 0.49
-    },
-    "below_22m_Lps": {
-     "source_too_low": 1.38
-    }
-   },
-   {
-    "sources": [
-     "ZS_ELANLLZ_5"
-    ],
-    "node": "J92614",
-    "customer_demand_Lps": 0.88,
-    "lowest_pressure_m": -58.3,
-    "below_0m_Lps": {
-     "source_too_low": 0.49
-    },
-    "below_22m_Lps": {
-     "source_too_low": 0.88
     }
    },
    {
@@ -1423,21 +1380,6 @@
     },
     "below_22m_Lps": {
      "source_too_low": 0.47
-    }
-   },
-   {
-    "sources": [
-     "ZS_PKLKHLZ"
-    ],
-    "node": "J84619",
-    "customer_demand_Lps": 3.99,
-    "lowest_pressure_m": -6.4,
-    "below_0m_Lps": {
-     "prv_setting": 0.42
-    },
-    "below_22m_Lps": {
-     "prv_setting": 1.66,
-     "head_loss": 0.03
     }
    },
    {
@@ -1486,48 +1428,104 @@
     }
    },
    {
-    "sources": [],
-    "node": "J90107",
-    "customer_demand_Lps": 0.34,
-    "lowest_pressure_m": -11.7,
+    "sources": [
+     "ZS_ELANLLZ_2"
+    ],
+    "node": "J35121",
+    "customer_demand_Lps": 1.38,
+    "lowest_pressure_m": -27.7,
+    "below_0m_Lps": {
+     "source_too_low": 0.23
+    },
+    "below_22m_Lps": {
+     "source_too_low": 0.49
+    }
+   },
+   {
+    "sources": [
+     "ZS_ELANLLZ_5"
+    ],
+    "node": "J92614",
+    "customer_demand_Lps": 0.88,
+    "lowest_pressure_m": -38.4,
     "below_0m_Lps": {
      "source_too_low": 0.22
     },
     "below_22m_Lps": {
-     "source_too_low": 0.34
+     "source_too_low": 0.49
     }
    },
    {
     "sources": [
-     "ZS_HIPKHLZ"
+     "ZS_GRTRHLZ"
     ],
-    "node": "J49547",
-    "customer_demand_Lps": 1.42,
-    "lowest_pressure_m": -9.7,
+    "node": "J41997",
+    "customer_demand_Lps": 1.04,
+    "lowest_pressure_m": -25.6,
     "below_0m_Lps": {
-     "prv_setting": 0.17
+     "head_loss": 0.16
     },
     "below_22m_Lps": {
-     "prv_setting": 0.99,
-     "head_loss": 0.31
+     "head_loss": 0.19
+    }
+   },
+   {
+    "sources": [],
+    "node": "J94276",
+    "customer_demand_Lps": 1.02,
+    "lowest_pressure_m": -9.0,
+    "below_0m_Lps": {
+     "head_loss": 0.13
+    },
+    "below_22m_Lps": {
+     "head_loss": 0.56
     }
    },
    {
     "sources": [
-     "ZS_ELANLLZ_4"
+     "ZS_SFDRHLZ"
     ],
-    "node": "J93373",
-    "customer_demand_Lps": 13.18,
-    "lowest_pressure_m": -10.5,
+    "node": "J94253",
+    "customer_demand_Lps": 1.3,
+    "lowest_pressure_m": -13.7,
     "below_0m_Lps": {
-     "source_too_low": 0.17
+     "head_loss": 0.12
     },
     "below_22m_Lps": {
-     "source_too_low": 13.18
+     "source_too_low": 0.11,
+     "head_loss": 0.01
+    }
+   },
+   {
+    "sources": [],
+    "node": "J94363",
+    "customer_demand_Lps": 0.12,
+    "lowest_pressure_m": -89.8,
+    "below_0m_Lps": {
+     "source_too_low": 0.05,
+     "head_loss": 0.07
+    },
+    "below_22m_Lps": {
+     "source_too_low": 0.05,
+     "head_loss": 0.07
+    }
+   },
+   {
+    "sources": [
+     "ZS_CLWTLLZ"
+    ],
+    "node": "J23060",
+    "customer_demand_Lps": 12.47,
+    "lowest_pressure_m": -20.4,
+    "below_0m_Lps": {
+     "head_loss": 0.1
+    },
+    "below_22m_Lps": {
+     "head_loss": 0.27
     }
    }
   ],
-  "bottleneck_count": 112,
+  "bottleneck_count": 109,
   "bottlenecks": [
    {
     "score": 3089.4,
@@ -1554,23 +1552,24 @@
     ]
    },
    {
-    "score": 1227.9,
+    "score": 1246.9,
     "low_demand_behind_Lps": 11.8,
-    "head_loss_m": 104.3,
+    "head_loss_m": 106.7,
     "peak_flow_Lps": 65.7,
     "v_max": 33.4,
-    "length_m": 59.5,
+    "length_m": 337.4,
     "diameters_mm": [
      50.0,
-     225.0
+     225.0,
+     300.0
     ],
-    "pipe_count": 16,
+    "pipe_count": 23,
     "pipes": [
      "P99401",
      "P99399",
      "P99400",
      "P99402",
-     "P47737"
+     "P45941"
     ]
    },
    {
@@ -1595,10 +1594,10 @@
     ]
    },
    {
-    "score": 309.6,
+    "score": 310.4,
     "low_demand_behind_Lps": 24.96,
-    "head_loss_m": 16.7,
-    "peak_flow_Lps": 35.5,
+    "head_loss_m": 16.8,
+    "peak_flow_Lps": 35.6,
     "v_max": 2.0,
     "length_m": 863.2,
     "diameters_mm": [
@@ -1677,7 +1676,7 @@
     ]
    },
    {
-    "score": 147.9,
+    "score": 147.8,
     "low_demand_behind_Lps": 5.75,
     "head_loss_m": 28.4,
     "peak_flow_Lps": 77.0,
@@ -1695,6 +1694,27 @@
      "P53754",
      "P87463",
      "P59446"
+    ]
+   },
+   {
+    "score": 133.0,
+    "low_demand_behind_Lps": 12.29,
+    "head_loss_m": 14.4,
+    "peak_flow_Lps": 39.7,
+    "v_max": 4.6,
+    "length_m": 806.3,
+    "diameters_mm": [
+     100.0,
+     150.0,
+     200.0
+    ],
+    "pipe_count": 29,
+    "pipes": [
+     "P46920",
+     "P47698",
+     "P48067",
+     "P47589",
+     "P46015"
     ]
    },
    {
@@ -1736,7 +1756,27 @@
     ]
    },
    {
-    "score": 70.8,
+    "score": 79.6,
+    "low_demand_behind_Lps": 11.8,
+    "head_loss_m": 8.7,
+    "peak_flow_Lps": 36.4,
+    "v_max": 2.1,
+    "length_m": 389.0,
+    "diameters_mm": [
+     150.0,
+     200.0
+    ],
+    "pipe_count": 16,
+    "pipes": [
+     "P46963",
+     "P46195",
+     "P47685",
+     "P46206",
+     "P48868"
+    ]
+   },
+   {
+    "score": 71.0,
     "low_demand_behind_Lps": 5.3,
     "head_loss_m": 16.2,
     "peak_flow_Lps": 23.5,
@@ -1795,26 +1835,6 @@
     ]
    },
    {
-    "score": 17.9,
-    "low_demand_behind_Lps": 11.8,
-    "head_loss_m": 2.4,
-    "peak_flow_Lps": 65.7,
-    "v_max": 1.7,
-    "length_m": 277.7,
-    "diameters_mm": [
-     225.0,
-     300.0
-    ],
-    "pipe_count": 6,
-    "pipes": [
-     "P45941",
-     "P47482",
-     "P46229",
-     "P47799",
-     "P47800"
-    ]
-   },
-   {
     "score": 16.8,
     "low_demand_behind_Lps": 0.49,
     "head_loss_m": 34.7,
@@ -1832,25 +1852,6 @@
      "B837",
      "P99637",
      "P99639"
-    ]
-   },
-   {
-    "score": 7.5,
-    "low_demand_behind_Lps": 1.3,
-    "head_loss_m": 9.0,
-    "peak_flow_Lps": 33.9,
-    "v_max": 1.9,
-    "length_m": 635.6,
-    "diameters_mm": [
-     150.0
-    ],
-    "pipe_count": 16,
-    "pipes": [
-     "P46920",
-     "P47698",
-     "P48067",
-     "P46015",
-     "P47373"
     ]
    },
    {
