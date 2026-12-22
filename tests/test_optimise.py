@@ -304,3 +304,35 @@ def test_leakage_moves_to_the_nearest_customer_within_its_zone():
     assert demand == dict(R=0, A=1.3, B=0, C=0, D=1.3, E=0.4, F=0.5)  # E and F: behind a PRV, without customers
     assert (r["junctions"], r["Lps"], r["left"], r["distance_m"]["max"]) == (2, 0.5, 2, 50)
     assert sum(n["demand"] for n in b.nodes) == pytest.approx(before)
+
+
+def test_demandless_junctions_go_and_heads_stay():
+    b = net({"A": (1, 0), "B": (0, 0), "C": (0, 0), "D": (2, 0), "E": (0, 0), "F": (0, 0), "G": (1, 0), "H": (0, 0),
+             "X": (0, 0), "Y": (0, 0)}, {"R": 50},
+            [("L", "PIPE", "R", "A"), ("P1", "PIPE", "A", "B", dict(length=300.0)),
+             ("P2", "PIPE", "C", "B", dict(diam=150.0)), ("P3", "PIPE", "C", "D"),  # A-B-C-D becomes one pipe
+             ("S1", "PIPE", "D", "E"), ("S2", "PIPE", "E", "F"),  # dead ends without demand
+             ("V", "PRV", "D", "H"), ("P4", "PIPE", "H", "G"),  # H is at a PRV
+             ("O1", "PIPE", "G", "X"), ("O2", "PIPE", "X", "Y"), ("O3", "PIPE", "Y", "X")])  # a loop on a stub
+    before = sum(opt._resistance(l) for l in b.KL if l["id"] in ("P1", "P2", "P3"))
+    r = opt.simplify_demandless(b)
+    assert (r["merged"], r["dead_ends"]) == (3, 3)  # E merges into its stub first
+    assert link_ids(b) == ["L", "P1", "V", "P4"] and node_ids(b) == ["R", "A", "D", "G", "H"]
+    p = next(l for l in b.KL if l["id"] == "P1")
+    assert {p["n1"], p["n2"]} == {n for n in b.K if b.nodes[n]["id"] in "AD"}
+    assert opt._resistance(p) == pytest.approx(before, rel=1e-5) and p["length"] == 400
+    assert p["coords"][0] == b.nodes[p["n1"]]["xy"] and p["coords"][-1] == b.nodes[p["n2"]]["xy"]
+
+
+def test_pipes_of_very_different_diameter_do_not_merge():
+    b = net({"A": (1, 0), "B": (0, 0), "C": (1, 0)}, {"R": 50},
+            [("L", "PIPE", "R", "A"), ("P1", "PIPE", "A", "B", dict(diam=600.0)), ("P2", "PIPE", "B", "C", dict(diam=50.0))])
+    assert opt.simplify_demandless(b)["merged"] == 0 and link_ids(b) == ["L", "P1", "P2"]
+
+
+def test_idle_sources_go_unless_they_feed_another_area():
+    b = net({"A": (1, 0), "B": (0, 0), "C": (0, 0), "D": (1, 0)}, {"R": 50, "S": 60, "T": 70},
+            [("L1", "PIPE", "R", "A"), ("L2", "PIPE", "S", "B", dict(cv=True)), ("L3", "PIPE", "T", "C", dict(cv=True)),
+             ("V", "PRV", "C", "D"), ("Z", "PIPE", "A", "B", dict(closed=True))])
+    assert opt.drop_idle_sources(b) == [(1, ["S"])]
+    assert link_ids(b) == ["L1", "L3", "V"] and "S" not in node_ids(b) and len(b.sources) == 2

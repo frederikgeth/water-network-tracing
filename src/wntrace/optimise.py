@@ -478,6 +478,105 @@ def drop_idle_zones(b):
     return out
 
 
+def drop_idle_sources(b):
+    """Remove areas without demand that have a source of their own and feed no other area, with that source.
+
+    Nothing flows out of such a source, and as its link is a check valve, the heads behind it are undetermined.
+    Returns [(nodes, [source ids])].
+    """
+    nodes, parent = b.nodes, {n: n for n in b.K}
+
+    def find(n):
+        while parent[n] != n:
+            parent[n] = parent[parent[n]]
+            n = parent[n]
+        return n
+    fixed = {n for n in b.K if nodes[n]["kind"] != "junction"}
+    for l in b.KL:
+        if l["kind"] == "PIPE" and not l.get("closed") and not l.get("cv") and not {l["n1"], l["n2"]} & fixed:
+            parent[find(l["n1"])] = find(l["n2"])
+    busy = {find(n) for n in b.K if nodes[n]["demand"] > 0}
+    busy |= {find(l["n1"]) for l in b.KL if l["n1"] not in fixed and not l.get("closed")
+             and (l["kind"] in DEVICES or l.get("cv"))}
+    supply = collections.defaultdict(set)
+    for l in b.KL:
+        for n, m in ((l["n1"], l["n2"]), (l["n2"], l["n1"])):
+            if n in fixed and m not in fixed:
+                supply[find(m)].add(n)
+    idle = {z for z in supply if z not in busy}
+    others = {n for z, s in supply.items() if z not in idle for n in s}  # a source that also feeds an area in use
+    size = collections.Counter(find(n) for n in b.K if n not in fixed)
+    _drop_links(b, [l for l in b.KL if any(n not in fixed and find(n) in idle for n in (l["n1"], l["n2"]))])
+    kept = set(b.K)
+    b.sources = [n for n in b.sources if n in kept]
+    return [(size[z], sorted(nodes[n]["id"] for n in supply[z] - others)) for z in sorted(idle)]
+
+
+def _resistance(l):
+    """Hazen-Williams head loss (m) at 1 m3/s."""
+    return 10.667 * l["length"] / (l["C"] ** 1.852 * (l["diam"] / 1000) ** 4.871)
+
+
+def simplify_demandless(b, c_range=(40.0, 200.0)):
+    """Remove junctions without demand where that leaves every other head and flow as it was.
+
+    - A dead end without demand carries nothing: its junction and pipe go.
+    - A junction without demand between two open pipes: the pipes become one, with their total length, the diameter of
+      the longer and the roughness that gives the same head loss at every flow. Left alone if that roughness would fall
+      outside c_range (pipes of very different diameter).
+    - A pipe from a node to itself, which this can leave behind, carries nothing and goes.
+    Pipes with exactly zero flow are hard for solvers with tight tolerances: head loss has no slope there. Junctions at
+    a closed pipe, a check valve, a pump or a PRV stay. Returns {dead_ends, merged, km_removed}.
+    """
+    nodes, at = b.nodes, collections.defaultdict(dict)
+    for l in b.KL:
+        at[l["n1"]][id(l)] = at[l["n2"]][id(l)] = l
+    gone, dead, merged, km = [], 0, 0, 0.0
+
+    def plain(l):
+        return l["kind"] == "PIPE" and not l.get("closed") and not l.get("cv")
+
+    def drop(l):
+        gone.append(l)
+        for n in {l["n1"], l["n2"]}:
+            del at[n][id(l)]
+    todo = sorted(b.K, reverse=True)
+    while todo:
+        n = todo.pop()
+        ls = list(at[n].values())
+        if nodes[n]["kind"] != "junction" or nodes[n]["demand"] > 0 or not ls or not all(plain(l) for l in ls):
+            continue
+        ends = [l["n2"] if l["n1"] == n else l["n1"] for l in ls]
+        if len(ls) == 1:
+            km += ls[0]["length"] / 1000
+            dead += 1
+            drop(ls[0])
+            todo.append(ends[0])
+        elif len(ls) == 2 and ends[0] == ends[1]:  # a loop back to one node
+            km += sum(l["length"] for l in ls) / 1000
+            dead += 1
+            for l in ls:
+                drop(l)
+            todo.append(ends[0])
+        elif len(ls) == 2:
+            keep, other = sorted(ls, key=lambda l: (-l["length"], l["id"]))
+            length = keep["length"] + other["length"]
+            c = (10.667 * length / ((_resistance(keep) + _resistance(other)) * (keep["diam"] / 1000) ** 4.871)) ** (1 / 1.852)
+            if not c_range[0] <= c <= c_range[1]:
+                continue
+            # coordinates run n1 -> n2: first pipe towards n, second away from it
+            first = keep["coords"] if keep["n2"] == n else keep["coords"][::-1]
+            second = other["coords"] if other["n1"] == n else other["coords"][::-1]
+            a, z = ends[ls.index(keep)], ends[ls.index(other)]
+            drop(other)
+            del at[n][id(keep)], at[a][id(keep)]
+            keep.update(n1=a, n2=z, coords=list(first) + list(second)[1:], length=length, C=round(c, 4))
+            at[a][id(keep)] = at[z][id(keep)] = keep
+            merged += 1
+    _drop_links(b, gone)
+    return dict(dead_ends=dead, merged=merged, km_removed=round(km, 2))
+
+
 def add_tanks(b, flows, o, measured=None):
     """Turn service reservoirs into tanks that a pump fills from one bulk supply. All sizes are ASSUMPTIONS, except the
     footprints in `measured` ({asset id: area_m2, depth_m, subtype}, from LiDAR).
@@ -561,6 +660,9 @@ def make_variant(b, o):
     if "demand" in o:
         rep["low_demand_moved"] = move_low_demand(b, o["demand"])
         rep["idle_zones_removed"] = drop_idle_zones(b)
+    if o.get("simplify_demandless", False):
+        rep["idle_sources_removed"] = drop_idle_sources(b)
+        rep["demandless_junctions_removed"] = simplify_demandless(b)
     if "tanks" in o:
         path = b.city.out_dir / "tank_heights_lidar.json"
         measured = json.loads(path.read_text())["reservoirs"] if path.exists() else None
