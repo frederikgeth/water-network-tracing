@@ -211,8 +211,6 @@ def drop_device_stubs(b, max_nodes):
             _move_demand(b, n, down)
         stay, go = (first, second) if first["kind"] == "PUMP" else (second, first)
         stay.update(n1=up, n2=down, coords=[nodes[up]["xy"], nodes[down]["xy"]])
-        if stay["kind"] == "PUMP":
-            stay["outlet_setting"] = second["setting"]
         joined.append(dict(kept=stay["id"], removed=go["id"], **rec))
         _drop_links(b, [l for l in inside if l is not stay])
 
@@ -231,7 +229,7 @@ def simulate_day(b):
         wn = wntr.network.WaterNetworkModel(path)
         try:
             res = wntr.sim.EpanetSimulator(wn).run_sim(file_prefix=os.path.join(tmp, "ep"))
-        except Exception:  # noqa: BLE001 - library missing for this platform
+        except OSError:  # no EPANET library for this platform (a file that EPANET rejects must raise)
             pat = b.city.patterns["residential"]
             wn.options.time.duration = 0
             wn.options.time.pattern_start = 3600 * pat.index(max(pat))
