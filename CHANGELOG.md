@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Gold Coast: the main causes of low pressure behind real supplies are repaired (#12). Two high zones that hung off low
+  ones through three small pipes are separated and get a source (`high_system_max_joints`); a trunk valve that left 23 km
+  of main on one DN50 pipe is opened (`starved_area_min_mm`); two PRVs that opposed each other point the same way
+  (`align_opposing_prvs`), which lets bulk point `B762535` have the level of its zone (23 to 71 m). Demand below 0 m
+  falls from 3.8% to 0.8%, below 22 m from 8.0% to 3.9%; above 80 m rises from 24.0% to 25.5%. `_opt` gets a
+  `damp_limit`. Townsville and Logan are unchanged.
 - Gold Coast: one level per pressure zone (`zone_levels_from_sources`, `zone_head_floor`, #12). Cut-off parts of a zone take
   the level of its located reservoir, merged bulk supply points that of the zone they feed, and zones one level
   can serve lie no lower than 22 m of pressure needs. Demand below 22 m falls from 10.8% to 8.0%, below 0 m from 3.9%

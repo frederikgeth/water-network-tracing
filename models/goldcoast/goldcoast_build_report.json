@@ -341,7 +341,7 @@
    "ground": 12.9
   },
   "RES_B762535": {
-   "head": 23.45,
+   "head": 70.53,
    "ground": 17.7
   },
   "RES_B762536": {
@@ -920,6 +920,15 @@
      528720.4,
      6920303.3
     ]
+   },
+   {
+    "pipe": "P71976",
+    "diameter_mm": 450.0,
+    "why": "starves an area",
+    "valve_xy": [
+     533554.5,
+     6904600.7
+    ]
    }
   ]
  },
@@ -937,14 +946,68 @@
     "head": 70.53
    },
    {
+    "source": "RES_B762535",
+    "zone": "RECK_LLZ",
+    "head_before": 23.45,
+    "head": 70.53
+   },
+   {
     "source": "RES_B762539",
     "zone": "MOLE_LLZ",
     "head_before": 67.45,
     "head": 73.06
    }
+  ]
+ },
+ "high_systems": {
+  "separated": [
+   {
+    "top": [
+     531429.9,
+     6910116.9
+    ],
+    "ground": 128.7,
+    "trunk_km": 9.4,
+    "best_source": 81.7,
+    "closed": [
+     "P51135",
+     "P58042"
+    ]
+   },
+   {
+    "top": [
+     538132.5,
+     6889119.9
+    ],
+    "ground": 141.7,
+    "trunk_km": 5.6,
+    "best_source": 95.0,
+    "closed": [
+     "P88751"
+    ]
+   }
   ],
-  "unlabelled_bulk_points": [
-   "RES_B762535"
+  "left": [
+   {
+    "top": [
+     532695.2,
+     6897901.6
+    ],
+    "ground": 113.8,
+    "trunk_km": 40.6,
+    "best_source": 45.3,
+    "why": "a source feeds the system itself"
+   },
+   {
+    "top": [
+     544066.1,
+     6892344.7
+    ],
+    "ground": 71.9,
+    "trunk_km": 5.6,
+    "best_source": 70.5,
+    "why": "a source feeds the system itself"
+   }
   ]
  },
  "zone_levels_raised": {
@@ -1324,6 +1387,13 @@
    116.44
   ],
   [
+   "ZS_RECKHLZ",
+   "RECK_HLZ",
+   18.5,
+   141.66,
+   146.66
+  ],
+  [
    "ZS_RECKLLZ",
    "RECK_LLZ",
    14.9,
@@ -1611,6 +1681,13 @@
    73.06
   ],
   [
+   "ZS_GAVNHLZ_5",
+   "GAVN_HLZ",
+   66.2,
+   126.79,
+   131.95
+  ],
+  [
    "ZS_MOLELLZ_8",
    "MOLE_LLZ",
    2.6,
@@ -1702,14 +1779,7 @@
    165.36
   ]
  ],
- "zone_separation_closures": [
-  [
-   "RES_B762532",
-   "RES_B762535",
-   "P38343",
-   8.2
-  ]
- ],
+ "zone_separation_closures": [],
  "closed_pipes_reopened_to_avoid_orphans": [
   "P2793",
   "P3814",
@@ -1792,6 +1862,9 @@
   "PRV_00661987",
   "PRV_00679450"
  ],
+ "opposing_prvs_flipped": [
+  "PRV_00324252"
+ ],
  "prvs_replaced_as_stub": [
   "PRV_00029097",
   "PRV_00034055",
@@ -1821,9 +1894,9 @@
  ],
  "model": {
   "junctions": 93781,
-  "reservoirs": 120,
-  "pipes": 98630,
-  "closed_pipes": 554,
+  "reservoirs": 122,
+  "pipes": 98632,
+  "closed_pipes": 555,
   "pumps": 54,
   "prvs": 144,
   "pipe_km": 3435.0,
@@ -2751,6 +2824,7 @@
   "sources_outflow_only": true,
   "orient_prvs_by_flow": true,
   "flip_devices_into_dead_pockets": true,
+  "align_opposing_prvs": true,
   "prv_stub_max_nodes": 5,
   "wtp_pump_radius": 500.0,
   "infer_zone_boundaries": true,
@@ -2796,6 +2870,8 @@
   ],
   "zone_edge_tol": 30.0,
   "stranded_source_km": 1.0,
+  "starved_area_min_mm": 100,
+  "high_system_max_joints": 3,
   "zone_boundary_valve_uses": [],
   "res_trunk_min_mm": 225,
   "res_deadend_clearance": 2.0,

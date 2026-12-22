@@ -1,5 +1,6 @@
 """Build a city's model end to end: adapter -> Builder -> PRV pre-solve -> .inp, GeoJSON, build report."""
 import json
+import math
 import os
 import warnings
 
@@ -106,6 +107,44 @@ def flip_devices_into_dead_pockets(b, rounds=5):
     return flipped
 
 
+def align_opposing_prvs(b):
+    """Turn PRVs that join two areas of the same level in opposite directions the same way. Returns the flipped ids.
+
+    An area is a set of nodes joined by open pipes; its level is that of its highest source. Between areas of the same
+    level the pre-solve flow through a PRV is close to zero and its sign says nothing, and solvers keep switching an
+    opposing pair. Both are pointed at the smaller area, since a PRV supplies a part of a zone. Pairs between areas of
+    different levels keep their directions.
+    """
+    nodes, KL = b.nodes, b.KL
+    parent = list(range(len(nodes)))
+
+    def find(n):
+        while parent[n] != n:
+            parent[n] = parent[parent[n]]
+            n = parent[n]
+        return n
+    for l in KL:
+        if l["kind"] == "PIPE" and not l.get("closed"):
+            parent[find(l["n1"])] = find(l["n2"])
+    level, size = {}, {}
+    for n in b.sources:
+        if not nodes[n].get("inactive"):
+            level[find(n)] = max(level.get(find(n), -math.inf), nodes[n]["elev"])
+    for n in range(len(nodes)):
+        size[find(n)] = size.get(find(n), 0) + 1
+    ways = {(find(l["n1"]), find(l["n2"])) for l in KL if l["kind"] == "PRV"}
+    flipped = []
+    for l in KL:
+        up, down = find(l["n1"]), find(l["n2"])
+        if l["kind"] != "PRV" or up == down or (down, up) not in ways:
+            continue
+        if up in level and level[up] == level.get(down) and (size[down], down) > (size[up], up):
+            l["n1"], l["n2"] = l["n2"], l["n1"]
+            l["coords"] = l["coords"][::-1]
+            flipped.append(l["id"])
+    return flipped
+
+
 def build_city(city, verbose=True):
     inp = city.adapter().load(city)
     dem = DEM(city.dem_path, city.epsg, city.dem_epsg)
@@ -115,6 +154,8 @@ def build_city(city, verbose=True):
         b.report["prvs_flipped_by_presolve"] = orient_prvs_by_flow(b)
     if city.build.get("flip_devices_into_dead_pockets"):
         b.report["devices_flipped_into_dead_pockets"] = flip_devices_into_dead_pockets(b)
+    if city.build.get("align_opposing_prvs"):
+        b.report["opposing_prvs_flipped"] = align_opposing_prvs(b)
     if city.build.get("prv_stub_max_nodes", 0):
         b.report["prvs_replaced_as_stub"] = replace_stub_prvs(b, city.build["prv_stub_max_nodes"])
     if city.build.get("prv_setting_from_zone", False):

@@ -500,7 +500,7 @@ def build_variant(b):
     before = b.model_summary()
     rep = make_variant(b, city.opt)
     write_inp(b, city.out("_opt.inp"), title="Optimisation variant of the model; see README.md, 'Optimisation variant'",
-              energy=city.opt.get("energy"))
+              energy=city.opt.get("energy"), damp_limit=city.opt.get("damp_limit"))
     rep["model_base"], rep["model"] = before, b.model_summary()
     rep["structural_checks"] = structural_checks(Net.from_inp(city.out("_opt.inp")))
     rep["config"] = city.opt

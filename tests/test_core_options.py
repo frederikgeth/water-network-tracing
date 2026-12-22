@@ -242,3 +242,61 @@ def test_zone_head_floor_only_where_one_level_can_serve_the_zone():
         return b.zone_head("AA_LLZ")
     assert zone_level(30.0) == 52.0   # p90 ground 30 + 22
     assert zone_level(100.0) == 20.0  # 122 m would put the low ground above 80 m
+
+
+def _trunk(i, a, b, diam, zone="AA_LLZ"):
+    return dict(_pipe(i, (X0 + a[0], Y0 + a[1]), (X0 + b[0], Y0 + b[1]), zone), diam=diam)
+
+
+def test_trunk_valve_that_starves_an_area_opens():
+    # source R - 1.5 km - small pipe P2 - 1.5 km (the area) - closed trunk valve on P4 - 1.5 km - source R2
+    def opened(small, **opts):
+        xs = [0, 1500, 1600, 3100, 3200, 4700]
+        pipes = [_trunk(i + 1, (a, 0), (b, 0), small if i == 1 else 300) for i, (a, b) in enumerate(zip(xs, xs[1:]))]
+        inp = CityInput(pipes=pipes, closed_valves=[dict(xy=(X0 + 3150, Y0), in_zone=True)],
+                        sources=[((X0 - 5, Y0), "RES", ("RESERVOIR", "R", "T")),
+                                 ((X0 + 4705, Y0), "RES", ("RESERVOIR", "R2", "T"))],
+                        customers=[dict(xy=(X0 + x, Y0 + 2), cls="RES") for x in (300, 2500, 4000)])
+        b = _build(inp, stranded_source_km=1.0, design_node_min_mm=225, **opts)
+        return [(o["pipe"], o["why"]) for o in b.report["in_zone_valves"]["opened"]]
+    assert opened(50) == []  # separates two supplied areas: a boundary, as far as the older rules can tell
+    assert opened(50, starved_area_min_mm=100) == [("P4", "starves an area")]
+    assert opened(150, starved_area_min_mm=100) == []  # supplied well enough
+
+
+def test_opposing_prvs_between_areas_of_one_level_turn_the_same_way():
+    from types import SimpleNamespace
+
+    from wntrace.pipeline import align_opposing_prvs
+
+    def run(level_b):
+        # area A = nodes 0-2 (source 0), area B = nodes 3-4 (source 3); PRV_1 A -> B, PRV_2 B -> A
+        nodes = [dict(elev=60.0), dict(elev=1), dict(elev=1), dict(elev=level_b), dict(elev=1)]
+        KL = [dict(id=f"P{a}", kind="PIPE", n1=a, n2=b, coords=[(a, 0), (b, 0)]) for a, b in ((0, 1), (1, 2), (3, 4))]
+        KL += [dict(id="PRV_1", kind="PRV", n1=1, n2=4, coords=[(1, 0), (4, 0)]),
+               dict(id="PRV_2", kind="PRV", n1=4, n2=2, coords=[(4, 0), (2, 0)])]
+        b = SimpleNamespace(nodes=nodes, KL=KL, sources=[0, 3])
+        return align_opposing_prvs(b), KL[-1]
+    flipped, prv = run(60.0)  # into the smaller area B
+    assert flipped == ["PRV_2"] and (prv["n1"], prv["n2"]) == (2, 4) and prv["coords"][0] == (2, 0)
+    assert run(50.0)[0] == []  # different levels: the direction has a meaning
+
+
+def test_high_trunk_system_is_cut_off_the_low_zone():
+    # low main (ground 10 m, source at 15 m) - a joint - 2.5 km of high trunk main (ground 100 m)
+    def run(joint, **opts):
+        pipes = [_trunk(1, (0, 0), (1000, 0), 300), _trunk(2, (1000, 0), (1000, 500), joint),
+                 _trunk(3, (1000, 500), (3500, 500), 300, "BB_HLZ")]
+        inp = CityInput(pipes=pipes, sources=[((X0 - 5, Y0), "RES", ("RESERVOIR", "R", "T"))],
+                        customers=[dict(xy=(X0 + 500, Y0 + 2), cls="RES"), dict(xy=(X0 + 2500, Y0 + 502), cls="RES")])
+        city = City("toy", ROOT)
+        city.build = dict(city.build, design_node_min_mm=225, zone_design_sources=True, zone_source_min_km=2.0,
+                          zone_head_rule="highest_trunk_raw", infer_zone_boundaries=False, **opts)
+        b = Builder(city, inp, lambda xy: 100.0 if xy[1] > Y0 + 250 else 10.0).run()
+        return {b.nodes[n]["id"] for n in b.sources}, b.report.get("high_systems")
+    assert run(150) == ({"RES_R"}, None)
+    sources, rep = run(150, high_system_max_joints=3)
+    assert sources == {"RES_R", "ZS_BBHLZ"} and rep["separated"][0]["closed"] == ["P2"]
+    # joined by a trunk main: one system with its own source, left alone
+    sources, rep = run(300, high_system_max_joints=3)
+    assert sources == {"RES_R"} and rep["separated"] == [] and len(rep["left"]) == 1

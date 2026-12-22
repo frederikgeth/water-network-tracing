@@ -8,6 +8,8 @@ import heapq
 import math
 import re
 
+import networkx as nx
+
 from .geom import SegIndex, UF, cluster_points, endpoint_degree, plen, split_polylines
 from .roughness import hw_c
 
@@ -115,6 +117,8 @@ class Builder:
         self.open_idle_in_zone_valves()
         if self.C.get("zone_levels_from_sources", False):
             self.level_zone_sources()
+        if self.C.get("high_system_max_joints", 0) > 0:
+            self.separate_high_systems()
         if self.C.get("zone_design_sources", False):
             self.zone_design_sources()
         if self.C.get("infer_band_zones", False):
@@ -685,7 +689,10 @@ class Builder:
     #   sides. Whether it is normally open is not in the data. It stays closed where it separates two supplied areas. It
     #   is opened where it cannot be a boundary:
     #     strands a source: a source's area, cut off by such valves, has less than stranded_source_km of main;
-    #     separates nothing: open pipe already joins its two sides.
+    #     separates nothing: open pipe already joins its two sides;
+    #     starves an area (option starved_area_min_mm): the valve is on a trunk main (design_node_min_mm) into an area
+    #       of at least stranded_source_km that has no source, pump or PRV and is supplied only through pipes smaller
+    #       than starved_area_min_mm. (An area cut off completely gets its own source in zone_design_sources.)
     def open_idle_in_zone_valves(self):
         if not self.in_zone_closed:
             return
@@ -730,7 +737,101 @@ class Builder:
         for li in list(order):
             if find(links[li]["n1"]) == find(links[li]["n2"]):
                 reopen(li, "separates nothing")
+        while self.C.get("starved_area_min_mm"):
+            li = self._starving_valve(order, {n for n in range(len(nodes)) if find(n) in supplied})
+            if li is None:
+                break
+            reopen(li, "starves an area")
         self.report["in_zone_valves"] = dict(closed=len(self.in_zone_closed), opened=opened)
+
+    def _starving_valve(self, closed, supplied):
+        """The largest trunk main of `closed` (link indices, largest first) into a starved area, or None. `supplied`:
+        nodes that a source reaches through open pipe of any size."""
+        C, nodes, links = self.C, self.nodes, self.links
+        parent = list(range(len(nodes)))
+
+        def find(n):
+            while parent[n] != n:
+                parent[n] = parent[parent[n]]
+                n = parent[n]
+            return n
+        mains = [l for l in links if l["kind"] == "PIPE" and not l.get("closed")
+                 and (l.get("synthetic") or l["diam"] >= C["starved_area_min_mm"])]
+        for l in mains:
+            parent[find(l["n1"])] = find(l["n2"])
+        km = collections.Counter()
+        for l in mains:
+            if not l.get("synthetic"):
+                km[find(l["n1"])] += l["length"] / 1000
+        fed = {find(n) for n in self.sources if not nodes[n]["inactive"]}
+        fed |= {find(l["n2"]) for l in links if l["kind"] != "PIPE" and not l.get("closed")}
+        for li in closed:
+            a, b = find(links[li]["n1"]), find(links[li]["n2"])
+            if links[li]["diam"] >= C["design_node_min_mm"] and any(
+                    x not in fed and y in fed and n in supplied and km[x] >= C["stranded_source_km"]
+                    for x, y, n in ((a, b, links[li]["n1"]), (b, a, links[li]["n2"]))):
+                return li
+        return None
+
+    # 9a-'. (option high_system_max_joints) high zones left joined to a low one. A connected system of trunk mains
+    #   (>= design_node_min_mm, at least zone_source_min_km) whose highest point is above the level of every source that
+    #   reaches it through open pipe cannot be filled by them, so it belongs to a higher zone. If at most
+    #   high_system_max_joints pipes, all smaller than a trunk main, join it to those sources (smallest cut, weighted by
+    #   diameter), they are closed. zone_design_sources then gives the system its own source, like any cut-off fragment.
+    def separate_high_systems(self):
+        C, nodes, links = self.C, self.nodes, self.links
+        adj, sources = self.adjacency(), set(self.sources)
+        done, rejected = [], []
+
+        def components(ok):
+            g = nx.Graph()
+            for li, l in enumerate(links):
+                if l["kind"] == "PIPE" and not l.get("closed") and ok(l):
+                    g.add_edge(l["n1"], l["n2"])
+            return [sorted(c) for c in nx.connected_components(g)]
+        km = collections.Counter()
+        systems = components(lambda l: not l.get("synthetic") and l["diam"] >= C["design_node_min_mm"])
+        of = {n: i for i, c in enumerate(systems) for n in c}
+        for l in links:
+            if l["kind"] == "PIPE" and not l.get("closed") and not l.get("synthetic")                     and l["diam"] >= C["design_node_min_mm"]:
+                km[of[l["n1"]]] += l["length"] / 1000
+        for i in sorted(range(len(systems)), key=lambda i: (-km[i], i)):
+            if km[i] < C["zone_source_min_km"]:
+                break
+            top = max(systems[i], key=lambda n: (nodes[n]["elev"], -n))
+            area = set(next(c for c in components(lambda l: True) if top in c))
+            reach = [s for s in self.sources if s in area and not nodes[s]["inactive"]]
+            if not reach or nodes[top]["elev"] <= max(nodes[s]["elev"] for s in reach):
+                continue
+            g = nx.Graph()
+            for li, l in enumerate(links):
+                if l["kind"] == "PIPE" and not l.get("closed") and l["n1"] in area and l["n1"] != l["n2"]:
+                    a, b = l["n1"], l["n2"]
+                    e = g[a][b] if g.has_edge(a, b) else None
+                    cap = math.inf if a in sources or b in sources else l["diam"]
+                    if e is None:
+                        g.add_edge(a, b, capacity=cap)
+                    else:
+                        e["capacity"] += cap
+            for s in reach:
+                g.add_edge("sources", s)  # no capacity = unlimited
+            for n in systems[i]:
+                g.add_edge("system", n)
+            row = dict(top=[round(v, 1) for v in nodes[top]["xy"]], ground=round(float(nodes[top]["elev"]), 1),
+                       trunk_km=round(km[i], 1), best_source=round(float(max(nodes[s]["elev"] for s in reach)), 1))
+            if any(of.get(links[li]["n2"]) == i for s in reach for li in adj[s]):
+                rejected.append(dict(row, why="a source feeds the system itself"))
+                continue
+            side = nx.minimum_cut(g, "system", "sources")[1][0]
+            joints = [l for l in links if l["kind"] == "PIPE" and not l.get("closed")
+                      and (l["n1"] in side) != (l["n2"] in side) and l["n1"] in area]
+            if len(joints) > C["high_system_max_joints"] or any(l["diam"] >= C["design_node_min_mm"] for l in joints):
+                rejected.append(dict(row, why=f"{len(joints)} joints"))
+                continue
+            for l in joints:
+                l["closed"] = True
+            done.append(dict(row, closed=[l["id"] for l in joints]))
+        self.report["high_systems"] = dict(separated=done, left=rejected)
 
     # 9a'. (option) pressure zones inferred from sources, boosters, PRVs and terrain, for GIS without valve status.
     #   Each node is claimed by the nearest (network distance) supply whose head keeps it within the pressure band
@@ -1212,9 +1313,9 @@ class Builder:
     # 9a-. (option zone_levels_from_sources) one level per zone:
     #   a zone with a located reservoir (not a bulk point, whose own level is unknown) that feeds at least
     #     stranded_source_km of main has that reservoir's level, also in its cut-off fragments;
-    #   a merged site of bulk points (add_sources gives it ground + reservoir_level) gets the level of the zone with
-    #     most main in the area it feeds, at least its ground + reservoir_level.
-    #   A bulk point whose pipes carry only a site code keeps its level; it is listed in the report (unlabelled).
+    #   a bulk point, or merged site of bulk points, that could not be given a zone's level (its pipes carry only a site
+    #     code, or the site merges several points) gets that of the zone with most main in the area it feeds, at least
+    #     its ground + reservoir_level.
     def level_zone_sources(self):
         C, nodes, links = self.C, self.nodes, self.links
         adj = self.adjacency()
@@ -1234,16 +1335,14 @@ class Builder:
                         seen.add(m)
                         stack.append(m)
             return length
-        known, bulk, unlabelled = collections.defaultdict(list), [], []
+        known, bulk = collections.defaultdict(list), []
         for s in self.sources:
             at = next(links[li]["n2"] for li in adj[s])
             z, points = self.node_zone(adj, at), nodes[s]["src"]
             if any(len(p) < 5 or p[4] != "zone" for p in points):
                 if self.is_zone(z) and sum(fed(at).values()) >= 1000 * C.get("stranded_source_km", 0):
                     known[z].append(nodes[s]["elev"])
-            elif not self.is_zone(z):
-                unlabelled.append(nodes[s]["id"])
-            elif len(points) > 1:
+            elif not self.is_zone(z) or len(points) > 1:
                 bulk.append((s, at))
         self._known_levels = {z: max(v) for z, v in known.items()}
         moved = []
@@ -1259,7 +1358,7 @@ class Builder:
                 nodes[s]["elev"] = head
                 self.report["reservoirs"][nodes[s]["id"]]["head"] = head
         self.report["zone_levels"] = dict(from_reservoirs={z: float(h) for z, h in sorted(self._known_levels.items())},
-                                          bulk_points=moved, unlabelled_bulk_points=unlabelled)
+                                          bulk_points=moved)
 
     def zone_head(self, z):
         """Level of zone z: that of its located reservoir if known (level_zone_sources), else the design head, raised
