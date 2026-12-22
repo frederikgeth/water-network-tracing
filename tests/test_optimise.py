@@ -1,8 +1,11 @@
 """Optimisation variant: each step on a small hand-made network."""
 from types import SimpleNamespace
 
+import pytest
+
 from wntrace import optimise as opt
 from wntrace.structure import Net, structural_checks
+from wntrace.write import write_inp
 
 
 def net(junctions, reservoirs, links):
@@ -110,3 +113,61 @@ def test_contraction_respects_span_and_devices():
     b = net({"A": (1, 0), "B": (1, 0), "C": (1, 0)}, {"R": 50}, links("PRV"))
     assert opt.contract_short_pipes(b, 1.0, 1000.0)["nodes_merged"] == 1  # the PRV keeps two distinct ends
     assert all(l["n1"] != l["n2"] for l in b.KL)
+
+
+DEV = dict(peak_factor=3.0, service_head=27.0, max_head=80.0, pump_margin=5.0, pump_min_head=10.0, pump_min_flow=1.0,
+           pump_velocity=1.0, min_suction=10.0, prv_bounds=[15.0, 80.0], prv_clearance=5.0)
+ENERGY = dict(price=0.2, tariff=[1.0] * 16 + [2.0] * 5 + [1.0] * 3, efficiency=[[0.5, 60.0], [1.0, 75.0], [1.5, 60.0]])
+
+
+def test_booster_is_sized_from_the_zones_it_feeds():
+    # R (60) - A =PU=> B - C (hill 40 m) =PRV=> D; D's demand is carried by the pump too
+    b = net({"A": (1, 0), "B": (2, 0), "C": (2, 0), "D": (1, 1)}, {"R": 60},
+            [("L", "PIPE", "R", "A"), ("PU", "PUMP", "A", "B"), ("P", "PIPE", "B", "C"), ("PRV", "PRV", "C", "D")])
+    b.nodes[3]["elev"] = 40.0
+    heads = {n: (58.0, 59.0, 60.0) for n in b.K}
+    heads[3] = (70.0, 71.0, 72.0)
+    r = opt.size_devices(b, heads, {}, DEV)
+    # target level 40 + 27 = 67; lift 67 - 58 + 5 = 14; flow 3 x (2 + 2 + 2)
+    assert r["PU"] == dict(design_flow_Lps=18.0, design_head_m=14.0)
+    assert b.KL[1]["points"] == [[0.0, 17.5], [18.0, 14.0], [27.0, 9.1]]
+    assert r["PRV"] == dict(setting_m=27.0)  # D: ground 10 + 27 = 37
+
+
+def test_pump_into_a_zone_with_reservoirs_lifts_to_its_highest_level_within_the_main():
+    b = net({"A": (1, 0), "B": (500, 0)}, {"R": 30, "S": 80},
+            [("L", "PIPE", "R", "A"), ("PU", "PUMP", "A", "B"), ("L2", "PIPE", "S", "B")])
+    r = opt.size_devices(b, {n: (-200.0, 0.0, 80.0) for n in b.K}, {}, DEV)
+    # suction zone fails in the base model (-200 m): 10 m of suction pressure is assumed instead -> 80 - 20 + 5
+    assert r["PU"] == dict(design_flow_Lps=17.7, design_head_m=65.0)  # DN150 at 1 m/s
+
+
+def test_prv_between_reservoir_zones_keeps_its_duty_clear_of_the_edge():
+    b = net({"A": (1, 0), "B": (1, 0)}, {"R": 80, "S": 60},
+            [("L", "PIPE", "R", "A"), ("SHUT", "PRV", "A", "B"), ("REDUCES", "PRV", "A", "B"), ("L2", "PIPE", "S", "B")])
+    heads = {0: (80,) * 3, 1: (60,) * 3, 2: (80,) * 3, 3: (60,) * 3}
+    r = opt.size_devices(b, heads, {"SHUT": 0.0, "REDUCES": 5.0}, DEV)
+    assert r == dict(SHUT=dict(setting_m=45.0), REDUCES=dict(setting_m=40.0))
+    heads[2] = (60.2,) * 3
+    assert opt.size_devices(b, heads, {"SHUT": 5.0, "REDUCES": 5.0}, DEV)["SHUT"] == dict(setting_m=55.0)
+
+
+def test_energy_section_is_read_by_epanet(tmp_path):
+    toolkit = pytest.importorskip("wntr.epanet.toolkit")
+    b = net({"A": (1, 0), "B": (10, 0)}, {"R": 60}, [("L", "PIPE", "R", "A"), ("PU", "PUMP", "A", "B")])
+    for l in b.KL:
+        l.setdefault("mat", None)
+    for n in b.nodes:
+        n.update(ground=n["elev"], src=[("T", "R", "")])
+    opt.size_devices(b, {n: (60.0,) * 3 for n in b.K}, {}, DEV)
+    b.city = SimpleNamespace(output=dict(title_lines=["t"]), crs_label="", patterns=dict(residential=[1.0] * 24,
+                                                                                        nonresidential=[1.0] * 24))
+    write_inp(b, tmp_path / "n.inp", energy=ENERGY)
+    text = (tmp_path / "n.inp").read_text()
+    assert "Pump\tPU\tEfficiency\tE_PU" in text and "Global Pattern\tTARIFF" in text
+    try:
+        en = toolkit.ENepanet()
+    except Exception as e:  # noqa: BLE001 - no EPANET library for this platform
+        pytest.skip(str(e))
+    en.ENopen(str(tmp_path / "n.inp"), str(tmp_path / "n.rpt"), str(tmp_path / "n.bin"))  # raises on input errors
+    en.ENclose()

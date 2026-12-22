@@ -8,6 +8,9 @@ import collections
 import heapq
 import json
 import math
+import os
+import tempfile
+import warnings
 
 from .structure import Net, structural_checks
 from .write import write_inp
@@ -214,6 +217,118 @@ def drop_device_stubs(b, max_nodes):
         _drop_links(b, [l for l in inside if l is not stay])
 
 
+def simulate_day(b):
+    """The network as it stands over a day: {node index: (lowest, mean, highest head, m)}, {link id: mean flow, L/s}.
+
+    EPANET takes seconds; WNTR's own solver, used where the EPANET library does not load, takes minutes and solves the
+    hour of highest demand only.
+    """
+    import wntr
+    with tempfile.TemporaryDirectory(prefix="wntrace_") as tmp, warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        path = os.path.join(tmp, "net.inp")
+        write_inp(b, path)
+        wn = wntr.network.WaterNetworkModel(path)
+        try:
+            res = wntr.sim.EpanetSimulator(wn).run_sim(file_prefix=os.path.join(tmp, "ep"))
+        except Exception:  # noqa: BLE001 - library missing for this platform
+            pat = b.city.patterns["residential"]
+            wn.options.time.duration = 0
+            wn.options.time.pattern_start = 3600 * pat.index(max(pat))
+            res = wntr.sim.WNTRSimulator(wn).run_sim()
+        head, flow = res.node["head"], res.link["flowrate"].mean() * 1000
+        lo, mean, hi = head.min(), head.mean(), head.max()
+    return ({n: tuple(float(s[b.nodes[n]["id"]]) for s in (lo, mean, hi)) for n in b.K},
+            {i: float(q) for i, q in flow.items()})
+
+
+def pump_points(q, h):
+    """Three points of a pump curve with design point (q, h): shutoff at 1.25 h, 0.65 h at 1.5 q."""
+    return [[0.0, round(1.25 * h, 1)], [q, h], [round(1.5 * q, 2), round(0.65 * h, 1)]]
+
+
+def size_devices(b, heads, flows, o):
+    """Give every pump a curve and every PRV a setting that follow from the zones it joins. All are ASSUMPTIONS.
+
+    Flow of a pump: `peak_factor` x the demand it has to carry, i.e. of the zone it feeds and of the zones without a
+    reservoir fed from there, shared equally between parallel devices; into a zone with reservoirs at most
+    `pump_velocity` in the adjoining main. Never below `pump_min_flow`.
+
+    Head: a zone without a reservoir gets a target level, its high customer ground (quantile 0.98) + `service_head`,
+    capped at its low customer ground + `max_head`. The pump lifts from the lowest suction head of the day to that
+    level; into a zone with reservoirs, to the highest level there. `pump_margin` is added for losses. A pump inside
+    one zone (bypassed by a long loop) keeps its design point.
+
+    PRV setting: the target level minus the elevation. Between two zones with reservoirs a PRV keeps its present duty:
+    one that reduces keeps its setting; one that is fully open or shut is set `prv_clearance` m above or below the level
+    it sees, as a setting on that level leaves its status undecided.
+    """
+    nodes, KL = b.nodes, b.KL
+    zone = Net.from_builder(b).zones()
+    zn = {n: zone[nodes[n]["id"]] for n in b.K}
+    top = {}  # highest reservoir of each zone that has one
+    for n in b.K:
+        if nodes[n]["kind"] == "reservoir":
+            top[zn[n]] = max(nodes[n]["elev"], top.get(zn[n], -math.inf))
+    held = set(top)
+    demand, ground = collections.Counter(), collections.defaultdict(list)
+    for n in b.K:
+        if nodes[n]["kind"] == "junction":
+            demand[zn[n]] += nodes[n]["demand"]
+            if _customers(nodes[n]) > 0:
+                ground[zn[n]].append(nodes[n]["elev"])
+    devices = [l for l in KL if l["kind"] in DEVICES and zn[l["n1"]] != zn[l["n2"]]]
+    feeds, onward = collections.Counter(zn[l["n2"]] for l in devices), collections.defaultdict(list)
+    for l in devices:
+        onward[zn[l["n1"]]].append(zn[l["n2"]])
+
+    def carried(z, seen=()):  # demand of zone z and, for its share, of the reservoir-less zones fed from it
+        return demand[z] + sum(carried(m, (*seen, z)) / feeds[m] for m in onward[z] if m not in held and m not in (*seen, z))
+
+    def target(z):
+        g = sorted(ground[z])
+        if not g:
+            return None
+        return min(g[int(0.98 * (len(g) - 1) + 0.5)] + o["service_head"], g[0] + o["max_head"])
+    main = collections.defaultdict(list)
+    for l in KL:
+        if l["kind"] == "PIPE" and not l.get("closed"):
+            main[l["n1"]].append(l["diam"])
+            main[l["n2"]].append(l["diam"])
+    out = {}
+    for l in KL:
+        if l["kind"] not in DEVICES:
+            continue
+        n1, n2 = l["n1"], l["n2"]
+        z, inside = zn[n2], zn[n1] == zn[n2]
+        level = None if z in held else target(z)
+        if l["kind"] == "PRV":
+            lo, hi = o["prv_bounds"]
+            now = heads[n2][1] - nodes[n2]["elev"]
+            if level is not None:
+                l["setting"] = round(min(hi, max(lo, min(level, heads[n1][1] - 1.0) - nodes[n2]["elev"])), 1)
+            elif flows[l["id"]] < 0.01:
+                l["setting"] = round(min(hi, max(1.0, now - o["prv_clearance"])), 1)
+            elif heads[n1][1] - heads[n2][1] < 0.5:
+                l["setting"] = round(max(lo, now + o["prv_clearance"]), 1)
+            out[l["id"]] = dict(setting_m=l["setting"])
+            continue
+        q = o["peak_factor"] * carried(z) / max(1, feeds[z])
+        if z in held:
+            d = min(max(main[n] or [100.0]) for n in (n1, n2)) / 1000
+            q = min(q, o["pump_velocity"] * math.pi * d * d / 4 * 1000)
+        q = max(o["pump_min_flow"], round(q, 1))
+        if inside:
+            q, h = map(float, l["curve"])
+        else:  # a suction zone that fails in the base model must not size the pump
+            suction = max(heads[n1][0], min(nodes[n1]["elev"] + o["min_suction"], top.get(zn[n1], math.inf)))
+            h = (heads[n2][2] if level is None else level) - suction + o["pump_margin"]
+        h = float(round(max(o["pump_min_head"], h), 1))
+        l["curve"], l["points"] = [q, h], pump_points(q, h)
+        out[l["id"]] = dict(design_flow_Lps=q, design_head_m=h)
+    return out
+
+
 def make_variant(b, o):
     """Apply the steps to Builder `b` in place. o: the `[opt]` table. Returns the report."""
     rep = collections.OrderedDict()
@@ -224,6 +339,8 @@ def make_variant(b, o):
     if o.get("short_pipe_m", 0) > 0:
         rep["short_pipes_contracted"] = contract_short_pipes(b, o["short_pipe_m"], o.get("short_pipe_span_m", 5.0))
     rep["device_stubs_removed"], rep["devices_in_series_joined"] = drop_device_stubs(b, o.get("stub_max_nodes", 5))
+    if "devices" in o:
+        rep["devices_sized"] = size_devices(b, *simulate_day(b), o["devices"])
     return rep
 
 
@@ -232,7 +349,8 @@ def build_variant(b):
     city = b.city
     before = b.model_summary()
     rep = make_variant(b, city.opt)
-    write_inp(b, city.out("_opt.inp"), title="Optimisation variant of the model; see README.md, 'Optimisation variant'")
+    write_inp(b, city.out("_opt.inp"), title="Optimisation variant of the model; see README.md, 'Optimisation variant'",
+              energy=city.opt.get("energy"))
     rep["model_base"], rep["model"] = before, b.model_summary()
     rep["structural_checks"] = structural_checks(Net.from_inp(city.out("_opt.inp")))
     rep["config"] = city.opt

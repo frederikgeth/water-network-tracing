@@ -158,6 +158,13 @@ an optimisation test case, where every device should carry a decision and every 
 - customerless dead ends of at most `stub_max_nodes` nodes behind a single device are removed with the device, and two
   devices in series with only such a stub between them become one. A booster with an outlet PRV becomes the booster.
 
+With `[opt.devices]`, pumps and PRVs get sizes that follow from the zones they join (`size_devices`): a pump carries
+`peak_factor` × the demand behind it and lifts it from its lowest suction level to 27 m above the zone's high customers,
+or to the zone's highest reservoir; curves have three points. PRV settings follow from the zone they feed. With
+`[opt.energy]` the file gets a pump efficiency curve, a price and a time-of-use tariff in `[ENERGY]`. **All of these are
+assumptions**, documented in `city.toml`: use them to compare methods, not to conclude anything about the real pumps.
+WNTR's own simulator does not support efficiency curves; EPANET does.
+
 The base build report lists every zone without a reservoir with the devices feeding it (`zones_without_reservoir`), as
 its head is undetermined when they all close.
 

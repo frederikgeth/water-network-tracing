@@ -144,9 +144,27 @@ res_mb_categories = ["Residential", "Primary Production"]
 
 [opt]                             # optimisation variant <city>_opt.inp (README.md, "Optimisation variant")
 bypass_max_m = 100.0              # m, pumps and PRVs with an open bypass up to this long are removed
-stub_max_nodes = 5                # nodes, customerless dead ends behind one device are removed with it
+stub_max_nodes = 30               # nodes, customerless dead ends behind one device are removed with it
 short_pipe_m = 1.0                # m, open pipes shorter than this are contracted to one node
 short_pipe_span_m = 5.0           # m, largest extent of the nodes merged into one
+
+[opt.devices]                     # sizes of pumps and PRVs, from the zones they join (all ASSUMPTIONS)
+peak_factor = 3.0                 # pump design flow / average demand carried (about peak day 1.8 x peak hour 1.7)
+service_head = 27.0               # m above the high customers of a zone (22 m service + 5 m headloss allowance)
+max_head = 80.0                   # m, at the lowest customer of a zone
+pump_margin = 5.0                 # m, added to the lift for losses
+pump_min_head = 10.0              # m
+pump_min_flow = 1.0               # L/s
+pump_velocity = 1.0               # m/s, limits the flow of a pump into a zone with reservoirs
+min_suction = 10.0                # m, suction pressure assumed where the base model gives less
+prv_bounds = [15.0, 80.0]         # m, range of PRV settings
+prv_clearance = 5.0               # m, keeps PRVs between zones with reservoirs clearly open or shut
+
+[opt.energy]                      # [ENERGY] section (all ASSUMPTIONS, not a published tariff)
+price = 0.20                      # AUD/kWh, multiplied by the hourly tariff
+tariff = [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1.1, 1.1, 1.1, 0.6, 0.6, 0.6,
+          0.6, 0.6, 0.6, 0.6, 2.0, 2.0, 2.0, 2.0, 2.0, 1.1, 1.1, 1.1]  # night, morning, solar, evening peak, late
+efficiency = [[0.5, 60.0], [1.0, 75.0], [1.5, 60.0]]  # share of design flow, wire-to-water efficiency (%)
 
 [roughness]                       # Hazen-Williams C: [new C, loss per year of age, floor]
 default = [120, 0.3, 90]

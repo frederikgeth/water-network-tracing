@@ -62,7 +62,7 @@ class Net:
         head = {nid[n]: b.nodes[n]["elev"] for n in b.K if b.nodes[n]["kind"] == "reservoir"}
         links = [dict(id=l["id"], kind=l["kind"], n1=nid[l["n1"]], n2=nid[l["n2"]], closed=bool(l.get("closed")),
                       cv=bool(l.get("cv")), length=l.get("length"),
-                      shutoff=shutoff_head([l["curve"]]) if l["kind"] == "PUMP" else None) for l in b.KL]
+                      shutoff=shutoff_head(l.get("points") or [l["curve"]]) if l["kind"] == "PUMP" else None) for l in b.KL]
         return cls(demand, head, links)
 
     def zones(self):
