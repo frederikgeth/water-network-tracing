@@ -137,8 +137,6 @@ def drop_device_stubs(b, max_nodes):
             _move_demand(b, n, down)
         stay, go = (first, second) if first["kind"] == "PUMP" else (second, first)
         stay.update(n1=up, n2=down, coords=[nodes[up]["xy"], nodes[down]["xy"]])
-        if stay["kind"] == "PUMP":
-            stay["outlet_setting"] = second["setting"]
         joined.append(dict(kept=stay["id"], removed=go["id"], **rec))
         _drop_links(b, [l for l in inside if l is not stay])
 

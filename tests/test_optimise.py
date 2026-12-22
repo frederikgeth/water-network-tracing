@@ -65,7 +65,7 @@ def test_booster_and_outlet_prv_become_the_booster():
     dropped, joined = opt.drop_device_stubs(b, 5)
     assert dropped == [] and joined == [dict(kept="PU", removed="PC", nodes=["MID"], leakage_Lps=0.001)]
     pu = b.KL[1]
-    assert (b.nodes[pu["n1"]]["id"], b.nodes[pu["n2"]]["id"], pu["outlet_setting"]) == ("A", "Z", 33.0)
+    assert (b.nodes[pu["n1"]]["id"], b.nodes[pu["n2"]]["id"]) == ("A", "Z")
     assert b.nodes[pu["n2"]]["demand"] == 2.001  # the stub's leakage moved
     t = structural_checks(Net.from_builder(b))
     assert t["zones_without_reservoir_or_demand"] == 0 and t["unfeedable_demand_Lps"] == 0
