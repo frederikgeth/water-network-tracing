@@ -279,3 +279,28 @@ def test_idle_zones_go_unless_they_feed_another():
              ("V4", "PRV", "D", "E"), ("ZB", "PIPE", "E", "A", dict(closed=True))])
     assert [z["nodes"] for z in opt.drop_idle_zones(b)] == [["D"], ["E"]]
     assert link_ids(b) == ["L", "V1", "V2"] and node_ids(b) == ["R", "A", "B", "C"]
+
+
+def test_small_dead_ends_fold_with_their_demand_and_through_routes_stay():
+    small = dict(diam=40.0)
+    b = net({"A": (1, 0), "B": (0, 0.1), "C": (2, 0), "D": (1, 0), "E": (1, 0), "F": (1, 0), "G": (1, 0)}, {"R": 50},
+            [("L", "PIPE", "R", "A"), ("S1", "PIPE", "A", "B", small), ("S2", "PIPE", "C", "B", small),
+             ("BIG", "PIPE", "A", "D"), ("T1", "PIPE", "A", "E", small), ("T2", "PIPE", "E", "D", small),
+             ("S3", "PIPE", "D", "F", small), ("SHUT", "PIPE", "F", "G", dict(closed=True))])
+    r = opt.fold_small_dead_ends(b, 40)
+    assert (r["pipes"], r["km"], r["moves"]) == (2, 0.1, {"C": "A", "B": "A"})  # C onto B, then both onto A
+    assert link_ids(b) == ["L", "BIG", "T1", "T2", "S3", "SHUT"]  # T1-T2 is a loop; F still has the closed pipe
+    a = b.nodes[b.K[1]]
+    assert a["demand"] == pytest.approx(3.1) and a["dem"]["RES"] == 3 and a["dem"]["LOSS"] == pytest.approx(0.1)
+
+
+def test_leakage_moves_to_the_nearest_customer_within_its_zone():
+    b = net({"A": (1, 0.1), "B": (0, 0.2), "C": (0, 0.3), "D": (1, 0), "E": (0, 0.4), "F": (0, 0.5)}, {"R": 50},
+            [("L", "PIPE", "R", "A"), ("P1", "PIPE", "A", "B"), ("P2", "PIPE", "B", "C"),
+             ("P3", "PIPE", "C", "D", dict(length=20.0)), ("V", "PRV", "D", "E"), ("P4", "PIPE", "E", "F")])
+    before = sum(n["demand"] for n in b.nodes)
+    r = opt.move_leakage(b)
+    demand = {n["id"]: round(n["demand"], 3) for n in b.nodes}
+    assert demand == dict(R=0, A=1.3, B=0, C=0, D=1.3, E=0.4, F=0.5)  # E and F: behind a PRV, without customers
+    assert (r["junctions"], r["Lps"], r["left"], r["distance_m"]["max"]) == (2, 0.5, 2, 50)
+    assert sum(n["demand"] for n in b.nodes) == pytest.approx(before)

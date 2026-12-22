@@ -147,6 +147,8 @@ bypass_max_m = 100.0              # m, pumps and PRVs with an open bypass up to 
 stub_max_nodes = 30               # nodes, customerless dead ends behind one device are removed with it
 short_pipe_m = 1.0                # m, open pipes shorter than this are contracted to one node
 short_pipe_span_m = 5.0           # m, largest extent of the nodes merged into one
+fold_dead_end_mm = 40             # mm, dead-end pipes up to this size are folded into the node they hang from
+leakage_to_customers = true       # leakage of junctions without customers moves to the nearest customer junction
 
 [opt.devices]                     # sizes of pumps and PRVs, from the zones they join (all ASSUMPTIONS)
 peak_factor = 3.0                 # pump design flow / average demand carried (about peak day 1.8 x peak hour 1.7)

@@ -91,6 +91,8 @@ Optional builder features, all off by default and set in `[build]`, used by Gold
 - `zone_levels_from_sources`: a zone's fragments take the level of its located reservoir; bulk points without a usable
   zone label take that of the zone they feed (`zone_label_pattern` tells zones from site codes).
 - `zone_head_floor`: zone level at least p90 ground + `design_min_pressure`, where one level can serve the zone.
+- `losses_iwa = [18, 0.8]`: leakage in proportion to km of main and number of connections (weights of the IWA formula
+  for unavoidable losses) instead of km of main only. No city uses it.
 - `prv_setting_from_zone`: PRV settings from the downstream zone head.
 - `prv_stub_max_nodes`: a PRV bordering a dead pocket (at most this many nodes, no source, no other PRV or pump) becomes
   a short open pipe. Such PRVs carry no through-flow, and EPANET flips their status every trial and never balances.
@@ -173,6 +175,10 @@ an optimisation test case, where every device should carry a decision and every 
   steps leave in;
 - of pipes drawn twice along the same line, the widest stays; open pipes shorter than `short_pipe_m` are contracted to
   one node, within `short_pipe_span_m`;
+- dead-end pipes of at most `fold_dead_end_mm` are folded into the node they hang from, with their demand;
+- leakage of junctions without customers moves to the nearest customer junction along open pipe
+  (`leakage_to_customers`), so that fewer junctions carry demand. It does not cross pumps, PRVs or closed pipes. On a long main without
+  customers it can move far (Townsville: up to 11.8 km; median 23 m);
 - customerless dead ends of at most `stub_max_nodes` nodes behind a single device are removed with the device, and two
   devices in series with only such a stub between them become one. A booster with an outlet PRV becomes the booster.
 

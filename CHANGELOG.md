@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Optimisation variants of all cities (#12): dead-end pipes of 40 mm or less are folded into the node they hang from
+  (`fold_dead_end_mm`), and leakage of junctions without customers moves to the nearest customer junction
+  (`leakage_to_customers`). Junctions with demand: Gold Coast 69,502 to 42,202, Logan 85,986 to 54,759, Townsville
+  22,729 to 17,639. Total demand is unchanged, and no customer's lowest pressure in 72 h moves by more than 0.5 m. The
+  base models are unchanged. New option `losses_iwa` weights leakage by connections; no city uses it.
 - Gold Coast: the main causes of low pressure behind real supplies are repaired (#12). Two high zones that hung off low
   ones through three small pipes are separated and get a source (`high_system_max_joints`); a trunk valve that left 23 km
   of main on one DN50 pipe is opened (`starved_area_min_mm`); two PRVs that opposed each other point the same way
