@@ -54,6 +54,9 @@ gap_bridge_tol = 2.0              # m, join facing dangling ends this close (pip
 bulk_pipe_radius = 60.0           # m, Seqwater-owned pipes this close to a bulk supply point are in the model (0 = none)
 valve_junction_rule = "zone_minority"  # boundary valve at a junction: close the pipes of the smaller zone group
 closed_valve_uses = ["RESERVOIR ZONE", "DMA BOUNDARY"]  # WATER_VALVE_USE values treated as normally closed
+in_zone_valve_uses = ["RESERVOIR ZONE"]  # of these, valves inside one mapped zone open if they strand a source or separate nothing
+zone_edge_tol = 30.0              # m, a valve this close to a mapped zone's edge is a zone boundary and stays closed
+stranded_source_km = 1.0          # km, a source whose area has less main than this is cut off, not a zone of its own
 zone_boundary_valve_uses = []  # (option) uses closed only where the pipes on either side are in different pressure zones
 res_trunk_min_mm = 225            # reservoir inference: minimum trunk main diameter at the dead end
 res_deadend_clearance = 2.0       # m, an end within this distance of another pipe is a gap, not a dead end

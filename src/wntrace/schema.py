@@ -17,6 +17,7 @@ class CityInput:
     sources: list = field(default_factory=list)
     # Normally-closed valve points: xy, or dict(xy=..., zone_boundary_only=True) to close only where the incident
     # pipes' zone labels differ (e.g. district-metered-area boundaries inside one pressure zone are skipped).
+    # dict(xy=..., in_zone=True): closed, unless Builder.open_idle_in_zone_valves shows it cannot be a boundary.
     closed_valves: list = field(default_factory=list)
     # Customers in source order: dict(xy, cls "RES" | "NR"[, w]) or dict(skip="reason") for skipped records. Optional
     # weight w (default 1): a class's volume is shared in proportion to w (e.g. service size for non-residential).

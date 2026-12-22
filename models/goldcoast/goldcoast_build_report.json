@@ -378,6 +378,551 @@
   "closed smallest pipe at node (valve at junction)": 579,
   "closed pipe (valve mid-pipe)": 1
  },
+ "in_zone_valves": {
+  "closed": 175,
+  "opened": [
+   {
+    "pipe": "P48761",
+    "diameter_mm": 660.0,
+    "why": "strands a source",
+    "valve_xy": [
+     533981.5,
+     6897270.6
+    ]
+   },
+   {
+    "pipe": "B455",
+    "diameter_mm": 600.0,
+    "why": "strands a source",
+    "valve_xy": [
+     534224.2,
+     6897239.7
+    ]
+   },
+   {
+    "pipe": "P38360",
+    "diameter_mm": 450.0,
+    "why": "strands a source",
+    "valve_xy": [
+     544593.4,
+     6887877.8
+    ]
+   },
+   {
+    "pipe": "P71614",
+    "diameter_mm": 750.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     532171.6,
+     6910721.9
+    ]
+   },
+   {
+    "pipe": "P1551",
+    "diameter_mm": 600.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520889.6,
+     6929604.9
+    ]
+   },
+   {
+    "pipe": "P71666",
+    "diameter_mm": 600.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     531803.8,
+     6911351.0
+    ]
+   },
+   {
+    "pipe": "P71894",
+    "diameter_mm": 500.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     531960.3,
+     6910991.5
+    ]
+   },
+   {
+    "pipe": "P1379",
+    "diameter_mm": 450.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520897.5,
+     6929601.4
+    ]
+   },
+   {
+    "pipe": "P1505",
+    "diameter_mm": 450.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520897.8,
+     6929594.0
+    ]
+   },
+   {
+    "pipe": "P2420",
+    "diameter_mm": 450.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     530802.4,
+     6917085.3
+    ]
+   },
+   {
+    "pipe": "P30854",
+    "diameter_mm": 450.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     539842.7,
+     6890873.8
+    ]
+   },
+   {
+    "pipe": "P10140",
+    "diameter_mm": 300.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520339.9,
+     6929785.2
+    ]
+   },
+   {
+    "pipe": "P23400",
+    "diameter_mm": 300.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     539767.1,
+     6891128.8
+    ]
+   },
+   {
+    "pipe": "P55800",
+    "diameter_mm": 300.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     535552.2,
+     6908471.0
+    ]
+   },
+   {
+    "pipe": "P60292",
+    "diameter_mm": 300.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     532394.0,
+     6909544.7
+    ]
+   },
+   {
+    "pipe": "P8495",
+    "diameter_mm": 300.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     519544.6,
+     6929846.2
+    ]
+   },
+   {
+    "pipe": "B454",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     534217.1,
+     6897258.5
+    ]
+   },
+   {
+    "pipe": "P1566",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     527630.1,
+     6915225.0
+    ]
+   },
+   {
+    "pipe": "P18026",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     527786.9,
+     6914307.3
+    ]
+   },
+   {
+    "pipe": "P23158",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     538159.1,
+     6890193.4
+    ]
+   },
+   {
+    "pipe": "P4479",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     531454.3,
+     6913284.5
+    ]
+   },
+   {
+    "pipe": "P51850",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     531506.1,
+     6910169.7
+    ]
+   },
+   {
+    "pipe": "P7427",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528210.4,
+     6919596.5
+    ]
+   },
+   {
+    "pipe": "P7546",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528349.9,
+     6919775.1
+    ]
+   },
+   {
+    "pipe": "P2615",
+    "diameter_mm": 200.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     526677.2,
+     6909070.4
+    ]
+   },
+   {
+    "pipe": "P34138",
+    "diameter_mm": 200.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     543747.3,
+     6885314.8
+    ]
+   },
+   {
+    "pipe": "P51852",
+    "diameter_mm": 200.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     532094.4,
+     6910451.4
+    ]
+   },
+   {
+    "pipe": "P24270",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     534224.9,
+     6887904.8
+    ]
+   },
+   {
+    "pipe": "P24883",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     540469.6,
+     6885738.7
+    ]
+   },
+   {
+    "pipe": "P2666",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     526677.7,
+     6909071.2
+    ]
+   },
+   {
+    "pipe": "P34330",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     543567.3,
+     6884345.8
+    ]
+   },
+   {
+    "pipe": "P35386",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     547682.9,
+     6888207.9
+    ]
+   },
+   {
+    "pipe": "P51135",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     530301.2,
+     6911807.3
+    ]
+   },
+   {
+    "pipe": "P53491",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     535378.2,
+     6908114.5
+    ]
+   },
+   {
+    "pipe": "P56677",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     529036.8,
+     6901808.2
+    ]
+   },
+   {
+    "pipe": "P58234",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     532599.3,
+     6909145.3
+    ]
+   },
+   {
+    "pipe": "P5954",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528769.6,
+     6920362.1
+    ]
+   },
+   {
+    "pipe": "P60742",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     533645.6,
+     6906246.8
+    ]
+   },
+   {
+    "pipe": "P61661",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     535212.4,
+     6907771.7
+    ]
+   },
+   {
+    "pipe": "P61780",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     535221.7,
+     6907769.5
+    ]
+   },
+   {
+    "pipe": "P70318",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     535900.1,
+     6905524.4
+    ]
+   },
+   {
+    "pipe": "P70825",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     534804.6,
+     6905937.0
+    ]
+   },
+   {
+    "pipe": "P7542",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528282.4,
+     6919668.7
+    ]
+   },
+   {
+    "pipe": "P76432",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     533128.4,
+     6910278.9
+    ]
+   },
+   {
+    "pipe": "P10093",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520889.2,
+     6929605.3
+    ]
+   },
+   {
+    "pipe": "P11611",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520907.9,
+     6929592.0
+    ]
+   },
+   {
+    "pipe": "P15842",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528360.2,
+     6919882.2
+    ]
+   },
+   {
+    "pipe": "P17991",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     527904.3,
+     6913773.2
+    ]
+   },
+   {
+    "pipe": "P19285",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     527543.9,
+     6914866.9
+    ]
+   },
+   {
+    "pipe": "P2730",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     527561.5,
+     6915149.9
+    ]
+   },
+   {
+    "pipe": "P3306",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528644.3,
+     6920207.2
+    ]
+   },
+   {
+    "pipe": "P34003",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     541721.8,
+     6888782.0
+    ]
+   },
+   {
+    "pipe": "P4131",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     527533.5,
+     6915021.7
+    ]
+   },
+   {
+    "pipe": "P60562",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     532414.6,
+     6909770.4
+    ]
+   },
+   {
+    "pipe": "P7404",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528462.0,
+     6919952.5
+    ]
+   },
+   {
+    "pipe": "P7574",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528349.7,
+     6919787.6
+    ]
+   },
+   {
+    "pipe": "P7780",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528609.5,
+     6920110.6
+    ]
+   },
+   {
+    "pipe": "P8172",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520898.2,
+     6929593.5
+    ]
+   },
+   {
+    "pipe": "P83515",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     544592.7,
+     6887877.1
+    ]
+   },
+   {
+    "pipe": "P86371",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528720.4,
+     6920303.3
+    ]
+   }
+  ]
+ },
  "zone_design_sources": [
   [
    "ZS_COPMLLZ",
@@ -392,13 +937,6 @@
    196.2,
    48.95,
    53.95
-  ],
-  [
-   "ZS_WOROLLZ",
-   "WORO_LLZ",
-   154.5,
-   35.9,
-   40.9
   ],
   [
    "ZS_TALLLLZ",
@@ -457,7 +995,7 @@
    75.47
   ],
   [
-   "ZS_WOROLLZ_2",
+   "ZS_WOROLLZ",
    "WORO_LLZ",
    40.2,
    4.88,
@@ -513,7 +1051,7 @@
    55.96
   ],
   [
-   "ZS_WOROLLZ_3",
+   "ZS_WOROLLZ_2",
    "WORO_LLZ",
    5.7,
    20.94,
@@ -569,7 +1107,7 @@
    74.65
   ],
   [
-   "ZS_WOROLLZ_4",
+   "ZS_WOROLLZ_3",
    "WORO_LLZ",
    24.2,
    7.77,
@@ -779,7 +1317,7 @@
    74.65
   ],
   [
-   "ZS_WOROLLZ_5",
+   "ZS_WOROLLZ_4",
    "WORO_LLZ",
    3.8,
    2.34,
@@ -884,7 +1422,7 @@
    80.3
   ],
   [
-   "ZS_WOROLLZ_6",
+   "ZS_WOROLLZ_5",
    "WORO_LLZ",
    10.0,
    10.0,
@@ -898,7 +1436,7 @@
    83.63
   ],
   [
-   "ZS_WOROLLZ_7",
+   "ZS_WOROLLZ_6",
    "WORO_LLZ",
    8.1,
    15.61,
@@ -933,21 +1471,21 @@
    137.35
   ],
   [
-   "ZS_WOROLLZ_8",
+   "ZS_WOROLLZ_7",
    "WORO_LLZ",
    8.8,
    5.01,
    40.9
   ],
   [
-   "ZS_WOROLLZ_9",
+   "ZS_WOROLLZ_8",
    "WORO_LLZ",
    7.5,
    3.5,
    40.9
   ],
   [
-   "ZS_WOROLLZ_10",
+   "ZS_WOROLLZ_9",
    "WORO_LLZ",
    7.6,
    7.66,
@@ -1122,7 +1660,6 @@
   "P37358",
   "P38484",
   "P43056",
-  "P48761",
   "P55294",
   "P57084",
   "P57272",
@@ -1171,7 +1708,7 @@
   "losses_L_per_km_per_s": 0.0626
  },
  "total_base_demand_Lps": 2090.3,
- "prvs_flipped_by_presolve": 49,
+ "prvs_flipped_by_presolve": 50,
  "devices_flipped_into_dead_pockets": [
   "PU_MU7",
   "PU_MO1",
@@ -1214,9 +1751,9 @@
  ],
  "model": {
   "junctions": 93781,
-  "reservoirs": 121,
-  "pipes": 98631,
-  "closed_pipes": 613,
+  "reservoirs": 120,
+  "pipes": 98630,
+  "closed_pipes": 554,
   "pumps": 54,
   "prvs": 144,
   "pipe_km": 3435.0,
@@ -2184,6 +2721,11 @@
    "RESERVOIR ZONE",
    "DMA BOUNDARY"
   ],
+  "in_zone_valve_uses": [
+   "RESERVOIR ZONE"
+  ],
+  "zone_edge_tol": 30.0,
+  "stranded_source_km": 1.0,
   "zone_boundary_valve_uses": [],
   "res_trunk_min_mm": 225,
   "res_deadend_clearance": 2.0,

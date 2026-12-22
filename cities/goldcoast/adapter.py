@@ -58,6 +58,17 @@ def _in_service(p):
     return ("INSV" in s or "SPLT" in s) and "OTSV" not in s
 
 
+def _zone_edges(city):
+    """The outlines of the council's mapped reservoir zones, as an index of polylines."""
+    rings = []
+    for f in _load(city, "Functional_Location_Water_Supply"):
+        g = f["geometry"]
+        if g and f["properties"].get("CLASS") == "ZONE":
+            for poly in [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]:
+                rings += [[tuple(x[:2]) for x in ring] for ring in poly]
+    return SegIndex(rings)
+
+
 def _bulk_owned(p):
     """Seqwater's mains. The council marks them out of service ("OTSV;ASBS;NONM") because they are not its own; they are
     not abandoned ("ABND")."""
@@ -201,11 +212,13 @@ def load(city):
               if f["geometry"] and _potable(f["properties"]) and _in_service(f["properties"])]
     prvs = [(_xy(f), ("PRESSURE_REDUCING", f["properties"].get("SAPOBJECTID", "")[-8:]))
             for f in valves if f["properties"].get("WATER_VALVE_USE") == "PRESSURE REDUCING"]
-    closed_valves = []
+    closed_valves, in_zone_uses = [], city.build.get("in_zone_valve_uses", [])
+    zone_edges = _zone_edges(city) if in_zone_uses else None
     for f in valves:
         use = f["properties"].get("WATER_VALVE_USE")
         if use in city.build["closed_valve_uses"]:
-            closed_valves.append(_xy(f))
+            in_zone = use in in_zone_uses and not zone_edges.nearest(_xy(f), city.build["zone_edge_tol"])
+            closed_valves.append(dict(xy=_xy(f), in_zone=True) if in_zone else _xy(f))
         elif use in city.build["zone_boundary_valve_uses"]:
             closed_valves.append(dict(xy=_xy(f), zone_boundary_only=True))
     pumps = [(_xy(f), ("PUMP_STATION", f["properties"].get("WATERPUMP"))) for f in _load(city, "Works_Water_Pump")

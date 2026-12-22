@@ -165,3 +165,34 @@ def test_band_supply_hints_assign_nodes_to_hinted_reservoir():
     b = Builder(city, inp, lambda xy: 10.0).run()
     assert zone_at(b, 300) == "RES_B" and zone_at(b, 700) == "RES_B" and zone_at(b, 0) == "RES_A"
     assert b.report["band_zones"]["hinted_nodes"] > 0
+
+
+def _in_zone(valves, km=1.0, extra=()):
+    """Main along y = 0 from source R (west) to source R2 (east), with a customer mid-way. -> (closed pipe ids, report)."""
+    xs = [0, 100, 600, 1100, 3000]
+    pipes = [_pipe(i + 1, (X0 + a, Y0), (X0 + b, Y0), "A") for i, (a, b) in enumerate(zip(xs, xs[1:]))]
+    src = [((X0 - 5, Y0), "RES", ("RESERVOIR", "R", "T")), ((X0 + 3005, Y0), "RES", ("RESERVOIR", "R2", "T"))]
+    inp = CityInput(pipes=pipes + list(extra), sources=src, closed_valves=valves,
+                    customers=[dict(xy=(X0 + 300, Y0 + 2), cls="RES")])
+    b = _build(inp, stranded_source_km=km)
+    return {l["id"] for l in b.links if l["kind"] == "PIPE" and l.get("closed")}, b.report.get("in_zone_valves")
+
+
+def test_in_zone_valve_opens_only_if_it_strands_a_source_or_separates_nothing():
+    near, mid = (X0 + 300, Y0), (X0 + 850, Y0)  # mid-pipe on P2 and P3
+    # P2 closed leaves R with 100 m of main: stranded
+    closed, rep = _in_zone([dict(xy=near, in_zone=True)])
+    assert closed == set() and [o["why"] for o in rep["opened"]] == ["strands a source"]
+    # P3 closed splits the main into two areas of 600 m and 1.9 km, each with a source: a boundary
+    closed, rep = _in_zone([dict(xy=mid, in_zone=True)], km=0.5)
+    assert closed == {"P3"} and rep["opened"] == []
+    # the same valve with open pipe around it separates nothing
+    way_round = _pipe(9, (X0 + 600, Y0), (X0 + 1100, Y0), "A")
+    way_round["coords"] = [(X0 + 600, Y0), (X0 + 600, Y0 + 80), (X0 + 1100, Y0 + 80), (X0 + 1100, Y0)]
+    closed, rep = _in_zone([dict(xy=mid, in_zone=True)], km=0.5, extra=[way_round])
+    assert closed == set() and [o["why"] for o in rep["opened"]] == ["separates nothing"]
+
+
+def test_other_closed_valves_never_open():
+    closed, rep = _in_zone([(X0 + 300, Y0)])  # strands R too, but is not an in-zone valve
+    assert closed == {"P2"} and rep is None
