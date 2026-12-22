@@ -9,6 +9,7 @@ import heapq
 import json
 import math
 import os
+import re
 import tempfile
 import warnings
 
@@ -224,7 +225,8 @@ def drop_device_stubs(b, max_nodes, keep=()):
 
 
 def simulate_day(b):
-    """The network as it stands over a day: {node index: (lowest, mean, highest head, m)}, {link id: mean flow, L/s}.
+    """The network as it stands over a day: {node index: (lowest, mean, highest head, m)}, {link id: mean flow, L/s},
+    [hours EPANET could not balance]. Those hours are left out: their heads and flows are not a solution.
 
     EPANET takes seconds; WNTR's own solver, used where the EPANET library does not load, takes minutes and solves the
     hour of highest demand only.
@@ -232,20 +234,26 @@ def simulate_day(b):
     import wntr
     with tempfile.TemporaryDirectory(prefix="wntrace_") as tmp, warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        path = os.path.join(tmp, "net.inp")
+        path, unbalanced = os.path.join(tmp, "net.inp"), []
         write_inp(b, path)
         wn = wntr.network.WaterNetworkModel(path)
         try:
             res = wntr.sim.EpanetSimulator(wn).run_sim(file_prefix=os.path.join(tmp, "ep"))
+            with open(os.path.join(tmp, "ep.rpt")) as f:
+                times = re.findall(r"System unbalanced at (\d+):(\d+):(\d+)", f.read())
+            unbalanced = sorted({int(h) * 3600 + int(m) * 60 + int(s) for h, m, s in times})
         except OSError:  # no EPANET library for this platform (a file that EPANET rejects must raise)
             pat = b.city.patterns["residential"]
             wn.options.time.duration = 0
             wn.options.time.pattern_start = 3600 * pat.index(max(pat))
             res = wntr.sim.WNTRSimulator(wn).run_sim()
-        head, flow = res.node["head"], res.link["flowrate"].mean() * 1000
+        ok = ~res.node["head"].index.isin(unbalanced)
+        if not ok.any():
+            raise ValueError("EPANET balanced the network in no hour of the day")
+        head, flow = res.node["head"][ok], res.link["flowrate"][ok].mean() * 1000
         lo, mean, hi = head.min(), head.mean(), head.max()
     return ({n: tuple(float(s[b.nodes[n]["id"]]) for s in (lo, mean, hi)) for n in b.K},
-            {i: float(q) for i, q in flow.items()})
+            {i: float(q) for i, q in flow.items()}, [round(t / 3600, 2) for t in unbalanced])
 
 
 def pump_points(q, h):
@@ -253,7 +261,7 @@ def pump_points(q, h):
     return [[0.0, round(1.25 * h, 1)], [q, h], [round(1.5 * q, 2), round(0.65 * h, 1)]]
 
 
-def size_devices(b, heads, flows, o):
+def size_devices(b, heads, flows, o, keep=()):
     """Give every pump a curve and every PRV a setting that follow from the zones it joins. All are ASSUMPTIONS.
 
     Flow of a pump: `peak_factor` x the demand it has to carry, i.e. of the zone it feeds and of the zones without a
@@ -267,7 +275,7 @@ def size_devices(b, heads, flows, o):
 
     PRV setting: the target level minus the elevation. Between two zones with reservoirs, one that reduces keeps its
     setting. One that is shut all day, or open without reducing, makes no decision, and solvers flip its status: it
-    becomes a closed or an open pipe.
+    becomes a closed or an open pipe, unless it is in `keep`.
     """
     nodes, KL = b.nodes, b.KL
     zone = Net.from_builder(b).zones()
@@ -312,7 +320,7 @@ def size_devices(b, heads, flows, o):
             lo, hi = o["prv_bounds"]
             if level is not None:
                 l["setting"] = round(min(hi, max(lo, min(level, heads[n1][1] - 1.0) - nodes[n2]["elev"])), 1)
-            elif flows[l["id"]] < 0.01 or heads[n1][1] - heads[n2][1] < 0.5:
+            elif z in held and l["id"] not in keep and (flows[l["id"]] < 0.01 or heads[n1][1] - heads[n2][1] < 0.5):
                 shut = flows[l["id"]] < 0.01
                 l.update(kind="PIPE", length=1.0, C=140, closed=shut, mat="PRV (never reduces, replaced)", synthetic=True)
                 out[l["id"]] = dict(replaced_by="closed pipe" if shut else "open pipe")
@@ -354,7 +362,9 @@ def make_variant(b, o):
     rep["device_stubs_removed"], rep["devices_in_series_joined"] = drop_device_stubs(b, o.get("stub_max_nodes", 5), keep)
     drop_bypassed()
     if "devices" in o:
-        rep["devices_sized"] = size_devices(b, *simulate_day(b), o["devices"])
+        heads, flows, rep["unbalanced_hours_left_out"] = simulate_day(b)
+        rep["devices_sized"] = size_devices(b, heads, flows, o["devices"], keep)
+        drop_bypassed()
     return rep
 
 

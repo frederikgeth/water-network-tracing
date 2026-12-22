@@ -165,6 +165,35 @@ def test_prv_between_reservoir_zones_stays_only_if_it_reduces():
     assert (b.KL[2]["kind"], b.KL[2]["closed"]) == ("PIPE", False)
 
 
+def test_prv_is_not_shut_if_kept_or_the_only_feed():
+    b = net({"A": (1, 0), "Z": (0, 0.005)}, {"R": 80}, [("L", "PIPE", "R", "A"), ("FEED", "PRV", "A", "Z")])
+    heads = {0: (80,) * 3, 1: (80,) * 3, 2: (50,) * 3}
+    assert opt.size_devices(b, heads, {"FEED": 0.005}, DEV) == dict(FEED=dict(setting_m=40.0))  # leakage only, no customer
+    b = net({"A": (1, 0), "B": (1, 0)}, {"R": 80, "S": 60},
+            [("L", "PIPE", "R", "A"), ("SHUT", "PRV", "A", "B"), ("L2", "PIPE", "S", "B")])
+    heads = {0: (80,) * 3, 1: (60,) * 3, 2: (80,) * 3, 3: (60,) * 3}
+    assert opt.size_devices(b, heads, {"SHUT": 0.0}, DEV, keep=["SHUT"]) == dict(SHUT=dict(setting_m=40.0))
+
+
+def test_unbalanced_hours_are_left_out(monkeypatch):
+    pd, wntr = pytest.importorskip("pandas"), pytest.importorskip("wntr")
+    b = net({"A": (1, 0)}, {"R": 60}, [("L", "PIPE", "R", "A")])
+    for n in b.nodes:
+        n.update(ground=n["elev"], src=[("T", "R", "")])
+    b.city = SimpleNamespace(output=dict(title_lines=["t"]), crs_label="", patterns=dict(residential=[1.0] * 24,
+                                                                                        nonresidential=[1.0] * 24))
+
+    def run_sim(self, file_prefix):
+        with open(file_prefix + ".rpt", "w") as f:
+            f.write("  WARNING: System unbalanced at 1:00:00 hrs.\n")
+        t = [0, 3600, 7200]
+        return SimpleNamespace(node={"head": pd.DataFrame({"R": [60.0] * 3, "A": [58.0, -9e5, 56.0]}, index=t)},
+                               link={"flowrate": pd.DataFrame({"L": [0.001, 250.0, 0.003]}, index=t)})
+    monkeypatch.setattr(wntr.sim.EpanetSimulator, "run_sim", run_sim)
+    heads, flows, hours = opt.simulate_day(b)
+    assert heads[1] == (56.0, 57.0, 58.0) and flows["L"] == pytest.approx(2.0) and hours == [1.0]
+
+
 def test_energy_section_is_read_by_epanet(tmp_path):
     toolkit = pytest.importorskip("wntr.epanet.toolkit")
     b = net({"A": (1, 0), "B": (10, 0)}, {"R": 60}, [("L", "PIPE", "R", "A"), ("PU", "PUMP", "A", "B")])
