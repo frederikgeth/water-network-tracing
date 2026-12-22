@@ -7,6 +7,7 @@ step by step; every change is listed in `<city>_opt_report.json`. The base model
 import collections
 import heapq
 import json
+import math
 
 from .structure import Net, structural_checks
 from .write import write_inp
@@ -72,22 +73,99 @@ def drop_bypassed_devices(b, max_bypass, keep=()):
 
     Such a pump only drives water round the bypass, and such a PRV cannot hold its setting. The ends stay joined by
     the bypass, so nothing is cut off. `keep`: ids to leave in, e.g. where the bypass will be closed by hand.
-    A device joined only through a longer loop stays: a pump there does raise the pressure around it.
-    Returns two dicts {id: length of the shortest bypass, m}: removed and left in.
+    With a longer loop, a pump stays, as it does raise the pressure around it. A PRV becomes a short open pipe: it does
+    carry flow, but cannot separate two pressures, and solvers flip its status without settling.
+    Returns three dicts {id: length of the shortest bypass, m}: removed, PRVs made pipes, and left in.
     """
-    adj, removed, left, gone = _open_adjacency(b), {}, {}, []
+    adj, removed, piped, left, gone = _open_adjacency(b), {}, {}, {}, []
     for l in b.KL:
         if l["kind"] in DEVICES:
             d = _path_length(adj, l["n1"], l["n2"])
             if d is None:
                 continue
-            if d <= max_bypass and l["id"] not in keep:
+            if l["id"] in keep:
+                left[l["id"]] = round(d, 1)
+            elif d <= max_bypass:
                 removed[l["id"]] = round(d, 1)
                 gone.append(l)
+            elif l["kind"] == "PRV":
+                piped[l["id"]] = round(d, 1)
+                l.update(kind="PIPE", length=1.0, C=140, closed=False, mat="PRV (bypassed, replaced)",
+                         synthetic=True)
             else:
                 left[l["id"]] = round(d, 1)
     _drop_links(b, gone)
-    return removed, left
+    return removed, piped, left
+
+
+def drop_duplicate_pipes(b, tol=0.05):
+    """Of open pipes drawn along the same line between the same two nodes, keep the widest.
+
+    Every vertex must agree within `tol` m. Parallel pipes on different lines are real and stay.
+    """
+    seen, gone, out = collections.defaultdict(list), [], []
+    pipes = [l for l in b.KL if l["kind"] == "PIPE" and not l.get("closed")]
+    for l in sorted(pipes, key=lambda l: -l["diam"]):  # stable: first in the model wins among equals
+        line = l["coords"] if l["n1"] < l["n2"] else l["coords"][::-1]
+        same = seen[frozenset((l["n1"], l["n2"]))]
+        twin = next((k for k, other in same if len(other) == len(line)
+                     and all(math.dist(p, q) <= tol for p, q in zip(line, other))), None)
+        if twin is None:
+            same.append((l, line))
+        else:
+            gone.append(l)
+            out.append(dict(removed=l["id"], diam=l["diam"], kept=twin["id"], kept_diam=twin["diam"]))
+    _drop_links(b, gone)
+    return out
+
+
+def contract_short_pipes(b, max_length, max_span):
+    """Merge the end nodes of open pipes shorter than `max_length` m.
+
+    Their head loss is negligible, but they stretch the range of resistances over many orders of magnitude. The merged
+    nodes lie within a box of `max_span` m a side, so a chain of short pipes cannot swallow a street. Reservoir links and
+    check valves are not contracted, and a merged node touches at most one device end (EPANET rejects PRVs that share a
+    downstream node or follow each other directly). The node with the most customer demand stays and takes
+    the demand of the others; pipes that then start and end at it carry no flow and go.
+    """
+    nodes = b.nodes
+    parent = {n: n for n in b.K}
+    box = {n: (*nodes[n]["xy"], *nodes[n]["xy"]) for n in b.K}
+    at_device = {n for l in b.KL if l["kind"] in DEVICES for n in (l["n1"], l["n2"])}
+
+    def find(n):
+        while parent[n] != n:
+            parent[n] = parent[parent[n]]
+            n = parent[n]
+        return n
+    before = sum(l["kind"] == "PIPE" for l in b.KL)
+    short = [l for l in b.KL if l["kind"] == "PIPE" and not l.get("closed") and not l.get("cv")
+             and l["length"] < max_length and all(nodes[n]["kind"] == "junction" for n in (l["n1"], l["n2"]))]
+    for l in sorted(short, key=lambda l: l["length"]):
+        a, z = find(l["n1"]), find(l["n2"])
+        if a == z or (a in at_device and z in at_device):
+            continue
+        p, q = box[a], box[z]
+        u = (min(p[0], q[0]), min(p[1], q[1]), max(p[2], q[2]), max(p[3], q[3]))
+        if max(u[2] - u[0], u[3] - u[1]) > max_span:
+            continue
+        if (_customers(nodes[z]), nodes[z]["demand"]) > (_customers(nodes[a]), nodes[a]["demand"]):
+            a, z = z, a
+        parent[z], box[a] = a, u
+        if z in at_device:
+            at_device.add(a)
+        _move_demand(b, z, a)
+    merged = sum(find(n) != n for n in b.K)
+    for l in b.KL:
+        for end, i in (("n1", 0), ("n2", -1)):
+            n = find(l[end])
+            if n != l[end]:
+                l[end] = n
+                l["coords"] = list(l["coords"])
+                l["coords"][i] = nodes[n]["xy"]
+    _drop_links(b, [l for l in b.KL if l["n1"] == l["n2"]])
+    return dict(nodes_merged=merged, pipes_removed=before - sum(l["kind"] == "PIPE" for l in b.KL),
+                pipes_under_max_length_left=sum(l["kind"] == "PIPE" and l["length"] < max_length for l in b.KL))
 
 
 def drop_device_stubs(b, max_nodes):
@@ -140,8 +218,11 @@ def make_variant(b, o):
     """Apply the steps to Builder `b` in place. o: the `[opt]` table. Returns the report."""
     rep = collections.OrderedDict()
     rep["closed_devices_removed"] = drop_closed_devices(b)
-    rep["bypassed_devices_removed"], rep["bypassed_devices_left"] = drop_bypassed_devices(
+    rep["bypassed_devices_removed"], rep["bypassed_prvs_made_pipes"], rep["bypassed_devices_left"] = drop_bypassed_devices(
         b, o.get("bypass_max_m", 100.0), o.get("keep_devices", ()))
+    rep["duplicate_pipes_removed"] = drop_duplicate_pipes(b)
+    if o.get("short_pipe_m", 0) > 0:
+        rep["short_pipes_contracted"] = contract_short_pipes(b, o["short_pipe_m"], o.get("short_pipe_span_m", 5.0))
     rep["device_stubs_removed"], rep["devices_in_series_joined"] = drop_device_stubs(b, o.get("stub_max_nodes", 5))
     return rep
 

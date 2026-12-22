@@ -145,6 +145,8 @@ res_mb_categories = ["Residential", "Primary Production"]
 [opt]                             # optimisation variant <city>_opt.inp (README.md, "Optimisation variant")
 bypass_max_m = 100.0              # m, pumps and PRVs with an open bypass up to this long are removed
 stub_max_nodes = 5                # nodes, customerless dead ends behind one device are removed with it
+short_pipe_m = 1.0                # m, open pipes shorter than this are contracted to one node
+short_pipe_span_m = 5.0           # m, largest extent of the nodes merged into one
 
 [roughness]                       # Hazen-Williams C: [new C, loss per year of age, floor]
 default = [120, 0.3, 90]
