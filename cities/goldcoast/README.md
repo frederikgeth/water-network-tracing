@@ -15,7 +15,7 @@ Approximate model of the City of Gold Coast drinking-water network.
 - **Attribution:** [`ATTRIBUTION.md`](../../ATTRIBUTION.md)
 
 ```bash
-wntrace all goldcoast      # fetch (~400 MB) + build (~2 min) + check (~15 min)
+wntrace all goldcoast      # fetch (~400 MB) + build (~2 min) + check (15 min to 1.5 h)
 ```
 
 ## Data sources
@@ -37,21 +37,38 @@ facility's code instead (`...-RESVR-RC01` for a reservoir, `...-WPUMP-PN2` for a
    service and supply most of the connecting pieces: without them the network falls into about 3,600 fragments.
    Result: 98,927 pipes, 3,435 km (KPI 3,593 km). Diameter, material and lining are complete. Roughness comes from
    material, lining (DI/MS/CI with cement or epoxy lining use the lined values) and install year.
-2. **Topology:** 2,237 T-junction repairs (0.5 m). **875 gap bridges**: the GIS breaks pipes at valves and fittings,
+2. **Topology:** 2,237 T-junction repairs (0.5 m). **876 gap bridges**: the GIS breaks pipes at valves and fittings,
    leaving facing dangling ends up to about 2 m apart, which are joined by short pipes. 15 connected components with a
    source are kept; 5.2 km of orphans are dropped.
+   - **Seqwater's pipes at the supply points:** the data also holds 229 bulk mains owned by Seqwater (`GIS_OWNER` =
+     `SEQW`, 21 km). Their status `OTSV;ASBS;NONM` reads as out of service, but they are only not the council's. The 42
+     within 60 m of a bulk supply point (`bulk_pipe_radius`) are in the model, as they join the council's mains there.
+     The rest stay out, since each supply point is already a source. They have no say in the pressure zones.
+   - **Other broken-looking trunk mains are left alone.** Of 606 dead ends of mains >= 225 mm, half carry an end cap or
+     dead plate, and most gaps that face each other lie at a pump, where a join would short-circuit it.
 3. **Sources** (no reservoirs are published). Every source supplies through a check valve (no inflow), as for
    Townsville.
    - **4 from facility codes** (`RC01`, `RC02`, `RUC3`, `RBM2`): reservoir sites whose pipework is tagged. Level is
      DEM ground + 5 m.
    - **5 inferred** (Molendinar, Coomera/Pimpama, Robina, Tallebudgera, Currumbin HLZ): the highest dead-ending trunk
      main (≥ 225 mm) in the zone, at least 17 m above the zone's 90th-percentile ground. Level is ground + 5 m.
-   - **16 Seqwater bulk supply points** (`SEQ WATER SUPPLY` valves) feed their zone at the zone head.
-   - **102 zone sources**, added by the core `zone_design_sources` step after valve closures. Every connected zone
+   - **16 Seqwater bulk supply points** (`SEQ WATER SUPPLY` valves) feed their zone at the zone head. Where
+     several points are merged into one site, that is the zone with most main in the area they feed.
+     - **Known issue:** the pipes at `B762535` carry only the code of a control-valve site, so it has 23.45 m where the
+       zone it feeds (Reedy Creek) has 70.5 m. With 70.5 m the low-demand WNTR snapshots do not converge: the PRVs
+       around Tallebudgera keep switching.
+   - **101 zone sources**, added by the core `zone_design_sources` step after valve closures. Every connected zone
      fragment with at least 2 km of main and no source gets one. PRVs and pumps count as separations.
      - **Zone head** = the zone's highest trunk-main node (≥ 225 mm, else ≥ 150 mm) + 5 m. Of the generic rules
        tried, this matched OpenStreetMap reservoir levels best (see [OSM validation](#osm-validation)).
-     - The source sits at the fragment's highest trunk node below that level.
+     - **A zone with a located reservoir has that reservoir's level** (`zone_levels_from_sources`: Molendinar, Robina,
+       Currumbin HLZ), if that reservoir feeds at least 1 km of main. A single high trunk node had put cut-off parts
+       of Molendinar at 137 m, against 73 m at its reservoir.
+     - **At least 22 m of pressure at the zone's 90th-percentile ground** (`zone_head_floor`), as the council's published
+       minimum is 220 kPa. It raises 11 zones, mostly small ones without a trunk main on high ground; Elanora (9 to 29 m)
+       is the largest. Zones too hilly for one level (that would put low ground above 80 m) are left as they are.
+     - The source sits at the fragment's highest trunk node below that level. Moving sources to a main large enough for
+       the fragment's peak flow was tried and rejected: it did not reduce demand below 22 m.
 
      **These locations and levels are inferred, not data.**
 4. **Zone boundaries:** 651 `RESERVOIR ZONE` and `DMA BOUNDARY` valves are closed:
@@ -59,7 +76,13 @@ facility's code instead (`...-RESVR-RC01` for a reservoir, `...-WPUMP-PN2` for a
    - otherwise the smallest incident pipe is closed.
 
    Zone codes rarely differ across a boundary valve in this data, so the valve itself carries the boundary. Opening
-   intra-zone DMA boundaries was tried and made pressures worse. Orphan reconnection reopens 39 closed pipes.
+   intra-zone DMA boundaries was tried and made pressures worse.
+   - **Reservoir-zone valves inside one zone:** the data does not say whether a valve is open or closed. 175 closed pipes
+     are due to a `RESERVOIR ZONE` valve more than 30 m from any edge of the council's mapped zones, with one zone code
+     on both sides. 60 of them are opened, because they cannot be a boundary: 3 cut a supply point off from all but
+     a few pipes, and 57 have both sides joined by open pipe already. The other 115 separate areas that each have a
+     supply, and stay closed. Opening all of them made pressures worse. The build report lists the opened ones
+     (`in_zone_valves`). **This is inferred, not recorded.** Orphan reconnection reopens 36 closed pipes.
 5. **PRVs (169) and pumps (54):** placed from `PRESSURE REDUCING` valves and Works Water Pump stations, with the
    same orientation rules and generic settings as Townsville (40 m downstream; 20 L/s @ 30 m). Zone-derived PRV
    settings (`prv_setting_from_zone`) are available but did not help. 25 PRVs that border a dead pocket of at most
@@ -84,10 +107,10 @@ Results for the committed model (31 OSM sites after 150 m clustering, 21 of them
 
 - **Locations:** a model source lies within 100 m of 8 of the 21 sites, within 300 m of 11, and within 1 km of 17.
   The facility-coded reservoirs match OSM within 25 m, and the Molendinar dead-end inference within 56 m.
-- **Levels:** for the 11 co-located sources, model head − (OSM site ground + 5 m) has a median of +6.5 m.
+- **Levels:** for the 11 co-located sources, model head − (OSM site ground + 5 m) has a median of +6.7 m.
 - **Rule choice:** per zone, "highest trunk node + 5 m" had a median error of 2 m against OSM levels (9 of 14 zones
   within 15 m). The service-standard design heads tried earlier were off by 16–19 m, mostly too low.
-- **Coverage:** 99 of 121 model sources are more than 1 km from any OSM site. OSM coverage of Gold Coast
+- **Coverage:** 98 of 120 model sources are more than 1 km from any OSM site. OSM coverage of Gold Coast
   reservoirs is incomplete, but this also suggests the fragment rule creates more sources than exist.
 
 OSM was used only to *choose* between generic rules, not as input, so the model stays CC BY 4.0.
@@ -110,12 +133,12 @@ Current results are in [`models/goldcoast/sanity_report.md`](../../models/goldco
 ## Known limitations
 
 - **Realistic reservoir levels make pressure management the dominant gap.** With levels that match OSM:
-  - about 30% of night-time customer demand sees more than 80 m (32% near static);
-  - at peak hour, 16.2% (WNTR) and 17.2% (EPANET) of customer demand is below 22 m, and 25% on a design peak day
+  - about 25% of night-time customer demand sees more than 80 m (30% near static);
+  - at peak hour, 7.0% (WNTR) and 7.9% (EPANET) of customer demand is below 22 m, and 17% on a design peak day
     (peak day = 1.82 x average day, from the SEQ Design Criteria Gold Coast column);
   - against the Gold Coast column of the SEQ WS&S D&C Code Design Criteria v3.0 (Table 4.1; `[check.design]`):
-    30% of demand is below 22 m at design peak hour (4.65 x average day, reservoirs 30% down, design C), 66% sees
-    more than the 55 m target maximum at near-static conditions, and 6 of 20 hydrants deliver the 15 L/s design fire
+    23% of demand is below 22 m at design peak hour (4.65 x average day, reservoirs 30% down, design C), 66% sees
+    more than the 55 m target maximum at near-static conditions, and 8 of 20 hydrants deliver the 15 L/s design fire
     flow with 12 m residual.
 
   See [`models/goldcoast/sanity_report.md`](../../models/goldcoast/sanity_report.md).

@@ -112,6 +112,9 @@ class Builder:
         self.place_devices()
         self.wtp_pressure_breaks()
         self.close_valves()
+        self.open_idle_in_zone_valves()
+        if self.C.get("zone_levels_from_sources", False):
+            self.level_zone_sources()
         if self.C.get("zone_design_sources", False):
             self.zone_design_sources()
         if self.C.get("infer_band_zones", False):
@@ -634,6 +637,7 @@ class Builder:
         net_idx = SegIndex([links[li]["coords"] for li in pipe_ids])
         adj = self.adjacency()
         vstat = collections.Counter()
+        self.in_zone_closed = {}  # link index -> valve point, for valves with in_zone=True (see open_idle_in_zone_valves)
         for v in self.inp.closed_valves:
             # entries: xy, or dict(xy=..., zone_boundary_only=True) = close only where incident pipes' zones differ
             xy, zb_only = (v["xy"], v.get("zone_boundary_only", False)) if isinstance(v, dict) else (v, False)
@@ -649,6 +653,8 @@ class Builder:
                 if zb_only:
                     vstat["skipped (zone-boundary-only valve inside one zone)"] += 1
                     continue
+                if isinstance(v, dict) and v.get("in_zone") and not links[li].get("closed"):
+                    self.in_zone_closed[li] = xy
                 links[li]["closed"] = True
                 vstat["closed pipe (valve mid-pipe)"] += 1
             else:
@@ -667,9 +673,64 @@ class Builder:
                     vstat["skipped (zone-boundary-only valve inside one zone)"] += 1
                 else:
                     x = min(cand, key=lambda x: (links[x]["diam"], links[x]["length"]))
+                    if not (isinstance(v, dict) and v.get("in_zone")):
+                        self.in_zone_closed.pop(x, None)  # another valve closes this pipe for good
+                    elif not links[x].get("closed"):
+                        self.in_zone_closed[x] = xy
                     links[x]["closed"] = True
                     vstat["closed smallest pipe at node (valve at junction)"] += 1
         self.report["closed_valves"] = dict(vstat)
+
+    # 9a''. valves given with in_zone=True: a boundary valve by name, but the published zones show the same zone on both
+    #   sides. Whether it is normally open is not in the data. It stays closed where it separates two supplied areas. It
+    #   is opened where it cannot be a boundary:
+    #     strands a source: a source's area, cut off by such valves, has less than stranded_source_km of main;
+    #     separates nothing: open pipe already joins its two sides.
+    def open_idle_in_zone_valves(self):
+        if not self.in_zone_closed:
+            return
+        nodes, links = self.nodes, self.links
+        parent = list(range(len(nodes)))
+
+        def find(n):
+            while parent[n] != n:
+                parent[n] = parent[parent[n]]
+                n = parent[n]
+            return n
+        for l in links:
+            if l["kind"] == "PIPE" and not l.get("closed"):
+                parent[find(l["n1"])] = find(l["n2"])
+        km = collections.Counter()
+        for l in links:
+            if l["kind"] == "PIPE" and not l.get("closed") and not l.get("synthetic"):
+                km[find(l["n1"])] += l["length"] / 1000
+        supplied = {find(n) for n in self.sources if not nodes[n]["inactive"]}
+        limit = self.C["stranded_source_km"]
+        order = sorted(self.in_zone_closed, key=lambda li: (-links[li]["diam"], links[li]["id"]))
+        opened = []
+
+        def reopen(li, why):
+            links[li]["closed"] = False
+            order.remove(li)
+            opened.append(dict(pipe=links[li]["id"], diameter_mm=links[li]["diam"], why=why,
+                               valve_xy=[round(v, 1) for v in self.in_zone_closed[li]]))
+        while True:
+            for li in order:
+                a, b = find(links[li]["n1"]), find(links[li]["n2"])
+                if a != b and any(s in supplied and km[s] < limit for s in (a, b)):
+                    break
+            else:
+                break
+            total = km[a] + km[b] + links[li]["length"] / 1000
+            parent[a] = b
+            km[b] = total
+            if a in supplied:
+                supplied.add(b)
+            reopen(li, "strands a source")
+        for li in list(order):
+            if find(links[li]["n1"]) == find(links[li]["n2"]):
+                reopen(li, "separates nothing")
+        self.report["in_zone_valves"] = dict(closed=len(self.in_zone_closed), opened=opened)
 
     # 9a'. (option) pressure zones inferred from sources, boosters, PRVs and terrain, for GIS without valve status.
     #   Each node is claimed by the nearest (network distance) supply whose head keeps it within the pressure band
@@ -1144,7 +1205,80 @@ class Builder:
                 return min(pts, key=lambda n: (self.nodes[n]["elev"], n))
         return None
 
+    def is_zone(self, z):
+        """Whether label z names a pressure zone, not e.g. the site code of a valve or pump station."""
+        return bool(z) and re.fullmatch(self.C.get("zone_label_pattern", ".*"), str(z)) is not None
+
+    # 9a-. (option zone_levels_from_sources) one level per zone:
+    #   a zone with a located reservoir (not a bulk point, whose own level is unknown) that feeds at least
+    #     stranded_source_km of main has that reservoir's level, also in its cut-off fragments;
+    #   a merged site of bulk points (add_sources gives it ground + reservoir_level) gets the level of the zone with
+    #     most main in the area it feeds, at least its ground + reservoir_level.
+    #   A bulk point whose pipes carry only a site code keeps its level; it is listed in the report (unlabelled).
+    def level_zone_sources(self):
+        C, nodes, links = self.C, self.nodes, self.links
+        adj = self.adjacency()
+
+        def fed(at):
+            """{zone: m of main} of the area around node `at`, over open pipes; None for pipes without a zone."""
+            length, seen, stack = collections.Counter(), {at}, [at]
+            while stack:
+                n = stack.pop()
+                for li in adj[n]:
+                    l = links[li]
+                    if l.get("closed") or l["kind"] != "PIPE" or l.get("synthetic"):
+                        continue
+                    length[l["zone"] if self.is_zone(l.get("zone")) else None] += l["length"] / 2  # seen from both ends
+                    m = l["n2"] if l["n1"] == n else l["n1"]
+                    if m not in seen:
+                        seen.add(m)
+                        stack.append(m)
+            return length
+        known, bulk, unlabelled = collections.defaultdict(list), [], []
+        for s in self.sources:
+            at = next(links[li]["n2"] for li in adj[s])
+            z, points = self.node_zone(adj, at), nodes[s]["src"]
+            if any(len(p) < 5 or p[4] != "zone" for p in points):
+                if self.is_zone(z) and sum(fed(at).values()) >= 1000 * C.get("stranded_source_km", 0):
+                    known[z].append(nodes[s]["elev"])
+            elif not self.is_zone(z):
+                unlabelled.append(nodes[s]["id"])
+            elif len(points) > 1:
+                bulk.append((s, at))
+        self._known_levels = {z: max(v) for z, v in known.items()}
+        moved = []
+        for s, at in bulk:
+            km = {k: v for k, v in fed(at).items() if k}
+            z = min(km, key=lambda k: (-km[k], k)) if km else None
+            h = self.zone_head(z)
+            if h is None:
+                continue
+            head = round(float(max(h, nodes[s]["ground"] + C["reservoir_level"])), 2)
+            if head != nodes[s]["elev"]:
+                moved.append(dict(source=nodes[s]["id"], zone=z, head_before=float(nodes[s]["elev"]), head=head))
+                nodes[s]["elev"] = head
+                self.report["reservoirs"][nodes[s]["id"]]["head"] = head
+        self.report["zone_levels"] = dict(from_reservoirs={z: float(h) for z, h in sorted(self._known_levels.items())},
+                                          bulk_points=moved, unlabelled_bulk_points=unlabelled)
+
     def zone_head(self, z):
+        """Level of zone z: that of its located reservoir if known (level_zone_sources), else the design head, raised
+        with zone_head_floor to give the zone's p90 ground design_min_pressure. The floor is only used where one level
+        can serve the zone, i.e. does not put its p10 ground above design_max_static."""
+        known = getattr(self, "_known_levels", None)
+        if known and z in known:
+            return known[z]
+        h = self.zone_design_level(z)
+        if h is None or known is None or not self.C.get("zone_head_floor", False) or not self.is_zone(z):
+            return h
+        C, zs = self.C, sorted(self.nodes[n]["elev"] for n in self._zone_nodes().get(z, ()))
+        lo = zs[int(0.9 * (len(zs) - 1))] + C["design_min_pressure"]
+        if h < lo <= zs[int(0.1 * (len(zs) - 1))] + C["design_max_static"]:
+            self.report.setdefault("zone_levels_raised", {})[z] = [round(float(h), 2), round(float(lo), 2)]
+            return round(lo, 2)
+        return h
+
+    def zone_design_level(self, z):
         """Design head of zone z, evaluated at the zone's highest trunk node (used for bulk points and PRVs)."""
         if z is None:
             return None

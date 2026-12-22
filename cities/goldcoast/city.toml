@@ -51,8 +51,12 @@ min_length = 0.1                  # m
 keep_only_sourced_components = true
 # Gold Coast specific
 gap_bridge_tol = 2.0              # m, join facing dangling ends this close (pipes broken at valves/fittings)
+bulk_pipe_radius = 60.0           # m, Seqwater-owned pipes this close to a bulk supply point are in the model (0 = none)
 valve_junction_rule = "zone_minority"  # boundary valve at a junction: close the pipes of the smaller zone group
 closed_valve_uses = ["RESERVOIR ZONE", "DMA BOUNDARY"]  # WATER_VALVE_USE values treated as normally closed
+in_zone_valve_uses = ["RESERVOIR ZONE"]  # of these, valves inside one mapped zone open if they strand a source or separate nothing
+zone_edge_tol = 30.0              # m, a valve this close to a mapped zone's edge is a zone boundary and stays closed
+stranded_source_km = 1.0          # km, a source whose area has less main than this is cut off, not a zone of its own
 zone_boundary_valve_uses = []  # (option) uses closed only where the pipes on either side are in different pressure zones
 res_trunk_min_mm = 225            # reservoir inference: minimum trunk main diameter at the dead end
 res_deadend_clearance = 2.0       # m, an end within this distance of another pipe is a gap, not a dead end
@@ -61,8 +65,11 @@ zone_design_sources = true        # add a design-head source to every unsupplied
 zone_source_min_km = 2.0          # km of main a fragment needs to get its own source
 zone_head_rule = "highest_trunk_raw"  # zone head = highest trunk node + reservoir_level (best match to OSM
                                   # reservoir levels, validation only: median error 2 m); fragment sources sit below it
+zone_label_pattern = "[A-Z0-9]+_[A-Z]+"  # labels that name a pressure zone; others are site codes (valves, pumps)
+zone_levels_from_sources = true   # a zone has the level of its located reservoir; merged bulk points that of the zone they feed
+zone_head_floor = true            # zone level at least p90 ground + design_min_pressure, where one level can serve the zone
 design_node_min_mm = 225          # design source sits at the fragment's highest node on a main >= this (else >= 150)
-# the next three are used by the other zone_head_rule options ("highest_trunk", "design_hgl")
+# design_min_pressure and design_max_static also bound zone_head_floor; the next three are used by the other rules ("highest_trunk", "design_hgl")
 design_min_pressure = 22.0        # m, design head = ground + reservoir_level, raised to give zone p90 ground this
 design_max_raise = 30.0           # m, cap on that raise
 design_max_static = 80.0          # m, design head lowered so the zone's p10 ground sees at most this static pressure

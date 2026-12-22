@@ -165,3 +165,80 @@ def test_band_supply_hints_assign_nodes_to_hinted_reservoir():
     b = Builder(city, inp, lambda xy: 10.0).run()
     assert zone_at(b, 300) == "RES_B" and zone_at(b, 700) == "RES_B" and zone_at(b, 0) == "RES_A"
     assert b.report["band_zones"]["hinted_nodes"] > 0
+
+
+def _in_zone(valves, km=1.0, extra=()):
+    """Main along y = 0 from source R (west) to source R2 (east), with a customer mid-way. -> (closed pipe ids, report)."""
+    xs = [0, 100, 600, 1100, 3000]
+    pipes = [_pipe(i + 1, (X0 + a, Y0), (X0 + b, Y0), "A") for i, (a, b) in enumerate(zip(xs, xs[1:]))]
+    src = [((X0 - 5, Y0), "RES", ("RESERVOIR", "R", "T")), ((X0 + 3005, Y0), "RES", ("RESERVOIR", "R2", "T"))]
+    inp = CityInput(pipes=pipes + list(extra), sources=src, closed_valves=valves,
+                    customers=[dict(xy=(X0 + 300, Y0 + 2), cls="RES")])
+    b = _build(inp, stranded_source_km=km)
+    return {l["id"] for l in b.links if l["kind"] == "PIPE" and l.get("closed")}, b.report.get("in_zone_valves")
+
+
+def test_in_zone_valve_opens_only_if_it_strands_a_source_or_separates_nothing():
+    near, mid = (X0 + 300, Y0), (X0 + 850, Y0)  # mid-pipe on P2 and P3
+    # P2 closed leaves R with 100 m of main: stranded
+    closed, rep = _in_zone([dict(xy=near, in_zone=True)])
+    assert closed == set() and [o["why"] for o in rep["opened"]] == ["strands a source"]
+    # P3 closed splits the main into two areas of 600 m and 1.9 km, each with a source: a boundary
+    closed, rep = _in_zone([dict(xy=mid, in_zone=True)], km=0.5)
+    assert closed == {"P3"} and rep["opened"] == []
+    # the same valve with open pipe around it separates nothing
+    way_round = _pipe(9, (X0 + 600, Y0), (X0 + 1100, Y0), "A")
+    way_round["coords"] = [(X0 + 600, Y0), (X0 + 600, Y0 + 80), (X0 + 1100, Y0 + 80), (X0 + 1100, Y0)]
+    closed, rep = _in_zone([dict(xy=mid, in_zone=True)], km=0.5, extra=[way_round])
+    assert closed == set() and [o["why"] for o in rep["opened"]] == ["separates nothing"]
+
+
+def test_other_closed_valves_never_open():
+    closed, rep = _in_zone([(X0 + 300, Y0)])  # strands R too, but is not an in-zone valve
+    assert closed == {"P2"} and rep is None
+
+
+def _levels(sources, closed=(), ground=lambda xy: 10.0, **opts):
+    """A 3 km main in zone AA_LLZ, 1 km pipes; -> (builder, {source id: head})."""
+    pipes = [_pipe(i + 1, (X0 + 1000 * i, Y0), (X0 + 1000 * (i + 1), Y0), "AA_LLZ") for i in range(3)]
+    inp = CityInput(pipes=pipes, sources=sources, closed_valves=list(closed),
+                    customers=[dict(xy=(X0 + 500, Y0 + 2), cls="RES")])
+    city = City("toy", ROOT)
+    city.build = dict(city.build, zone_design_sources=True, zone_source_min_km=0.5, design_node_min_mm=225,
+                      zone_head_rule="highest_trunk_raw", zone_label_pattern="[A-Z]+_[A-Z]+", design_min_pressure=22.0,
+                      design_max_static=80.0, **opts)
+    b = Builder(city, inp, ground).run()
+    return b, {n["id"]: n["elev"] for n in b.nodes if n["kind"] == "reservoir"}
+
+
+def test_cut_off_fragment_takes_the_level_of_the_zones_reservoir():
+    res = [((X0 - 5, Y0), "RES", ("RESERVOIR", "R", "T"), 60.0)]
+    cut = [(X0 + 1500, Y0)]  # mid-pipe on P2
+    _, h = _levels(res, cut)
+    assert h["ZS_AALLZ"] != 60.0
+    b, h = _levels(res, cut, zone_levels_from_sources=True)
+    assert h["RES_R"] == h["ZS_AALLZ"] == 60.0 and b.report["zone_levels"]["from_reservoirs"] == {"AA_LLZ": 60.0}
+
+
+def test_merged_bulk_points_get_the_level_of_the_zone_they_feed():
+    # ground 40 m at the far end sets the zone level; the bulk points are low
+    def ground(xy):
+        return 40.0 if xy[0] > X0 + 2500 else 10.0
+    bulk = [((X0 - 5, Y0 + d), "RES", ("BULK", f"B{d}", "S"), "zone") for d in (0, 2)]
+    _, before = _levels(bulk, ground=ground)
+    b, after = _levels(bulk, ground=ground, zone_levels_from_sources=True)
+    level = 40.0 + b.C["reservoir_level"]
+    assert before["RES_B0"] < level and after["RES_B0"] == level
+    assert b.report["reservoirs"]["RES_B0"]["head"] == level
+
+
+def test_zone_head_floor_only_where_one_level_can_serve_the_zone():
+    def zone_level(high):
+        b, _ = _levels([((X0 - 5, Y0), "RES", ("BULK", "B", "S"), "zone")], zone_levels_from_sources=True,
+                       zone_head_floor=True)
+        for i, n in enumerate(sorted(b._zone_nodes()["AA_LLZ"])):
+            b.nodes[n]["elev"] = high if i else 0.0
+        b._zh = {"AA_LLZ": 20.0}
+        return b.zone_head("AA_LLZ")
+    assert zone_level(30.0) == 52.0   # p90 ground 30 + 22
+    assert zone_level(100.0) == 20.0  # 122 m would put the low ground above 80 m

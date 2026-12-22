@@ -1,8 +1,8 @@
 {
- "pipes_in": 98927,
+ "pipes_in": 98969,
  "pipes_skipped": {
   "not potable": 2,
-  "not in service": 1831,
+  "not in service": 1789,
   "scour/disused": 154
  },
  "diameter_flags": {},
@@ -223,10 +223,54 @@
    "00762543",
    "00762544"
   ],
-  "_format": "zone: [ground at dead end, zone p90 pipe ground] in m"
+  "_format": "zone: [ground at dead end, zone p90 pipe ground] in m",
+  "bulk_station_pipes": [
+   "P100694",
+   "P100707",
+   "P100711",
+   "P100712",
+   "P100713",
+   "P100732",
+   "P100765",
+   "P100812",
+   "P100813",
+   "P100817",
+   "P100818",
+   "P100820",
+   "P100821",
+   "P100822",
+   "P100823",
+   "P100825",
+   "P100827",
+   "P100830",
+   "P100831",
+   "P100833",
+   "P100834",
+   "P100836",
+   "P100844",
+   "P100854",
+   "P100859",
+   "P100862",
+   "P100863",
+   "P100871",
+   "P100874",
+   "P100878",
+   "P100880",
+   "P100881",
+   "P100883",
+   "P100887",
+   "P100888",
+   "P100889",
+   "P100892",
+   "P100893",
+   "P100895",
+   "P100896",
+   "P100905",
+   "P100906"
+  ]
  },
- "tjunction_repairs": 2237,
- "gap_bridges": 875,
+ "tjunction_repairs": 2242,
+ "gap_bridges": 876,
  "pump_points": 66,
  "pump_stations_after_clustering": 65,
  "prv_points": 176,
@@ -293,7 +337,7 @@
    "ground": 16.42
   },
   "RES_B762533": {
-   "head": 17.9,
+   "head": 70.53,
    "ground": 12.9
   },
   "RES_B762535": {
@@ -305,7 +349,7 @@
    "ground": 40.27
   },
   "RES_B762539": {
-   "head": 67.45,
+   "head": 73.06,
    "ground": 62.45
   },
   "RES_B762542": {
@@ -330,9 +374,624 @@
  "wtp_pressure_breaks": [],
  "closed_valves": {
   "closed valves": 651,
-  "closed minority-zone pipes at node (valve at zone boundary)": 69,
-  "closed smallest pipe at node (valve at junction)": 581,
+  "closed minority-zone pipes at node (valve at zone boundary)": 71,
+  "closed smallest pipe at node (valve at junction)": 579,
   "closed pipe (valve mid-pipe)": 1
+ },
+ "in_zone_valves": {
+  "closed": 175,
+  "opened": [
+   {
+    "pipe": "P48761",
+    "diameter_mm": 660.0,
+    "why": "strands a source",
+    "valve_xy": [
+     533981.5,
+     6897270.6
+    ]
+   },
+   {
+    "pipe": "B455",
+    "diameter_mm": 600.0,
+    "why": "strands a source",
+    "valve_xy": [
+     534224.2,
+     6897239.7
+    ]
+   },
+   {
+    "pipe": "P38360",
+    "diameter_mm": 450.0,
+    "why": "strands a source",
+    "valve_xy": [
+     544593.4,
+     6887877.8
+    ]
+   },
+   {
+    "pipe": "P71614",
+    "diameter_mm": 750.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     532171.6,
+     6910721.9
+    ]
+   },
+   {
+    "pipe": "P1551",
+    "diameter_mm": 600.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520889.6,
+     6929604.9
+    ]
+   },
+   {
+    "pipe": "P71666",
+    "diameter_mm": 600.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     531803.8,
+     6911351.0
+    ]
+   },
+   {
+    "pipe": "P71894",
+    "diameter_mm": 500.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     531960.3,
+     6910991.5
+    ]
+   },
+   {
+    "pipe": "P1379",
+    "diameter_mm": 450.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520897.5,
+     6929601.4
+    ]
+   },
+   {
+    "pipe": "P1505",
+    "diameter_mm": 450.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520897.8,
+     6929594.0
+    ]
+   },
+   {
+    "pipe": "P2420",
+    "diameter_mm": 450.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     530802.4,
+     6917085.3
+    ]
+   },
+   {
+    "pipe": "P30854",
+    "diameter_mm": 450.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     539842.7,
+     6890873.8
+    ]
+   },
+   {
+    "pipe": "P10140",
+    "diameter_mm": 300.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520339.9,
+     6929785.2
+    ]
+   },
+   {
+    "pipe": "P23400",
+    "diameter_mm": 300.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     539767.1,
+     6891128.8
+    ]
+   },
+   {
+    "pipe": "P55800",
+    "diameter_mm": 300.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     535552.2,
+     6908471.0
+    ]
+   },
+   {
+    "pipe": "P60292",
+    "diameter_mm": 300.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     532394.0,
+     6909544.7
+    ]
+   },
+   {
+    "pipe": "P8495",
+    "diameter_mm": 300.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     519544.6,
+     6929846.2
+    ]
+   },
+   {
+    "pipe": "B454",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     534217.1,
+     6897258.5
+    ]
+   },
+   {
+    "pipe": "P1566",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     527630.1,
+     6915225.0
+    ]
+   },
+   {
+    "pipe": "P18026",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     527786.9,
+     6914307.3
+    ]
+   },
+   {
+    "pipe": "P23158",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     538159.1,
+     6890193.4
+    ]
+   },
+   {
+    "pipe": "P4479",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     531454.3,
+     6913284.5
+    ]
+   },
+   {
+    "pipe": "P51850",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     531506.1,
+     6910169.7
+    ]
+   },
+   {
+    "pipe": "P7427",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528210.4,
+     6919596.5
+    ]
+   },
+   {
+    "pipe": "P7546",
+    "diameter_mm": 225.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528349.9,
+     6919775.1
+    ]
+   },
+   {
+    "pipe": "P2615",
+    "diameter_mm": 200.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     526677.2,
+     6909070.4
+    ]
+   },
+   {
+    "pipe": "P34138",
+    "diameter_mm": 200.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     543747.3,
+     6885314.8
+    ]
+   },
+   {
+    "pipe": "P51852",
+    "diameter_mm": 200.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     532094.4,
+     6910451.4
+    ]
+   },
+   {
+    "pipe": "P24270",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     534224.9,
+     6887904.8
+    ]
+   },
+   {
+    "pipe": "P24883",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     540469.6,
+     6885738.7
+    ]
+   },
+   {
+    "pipe": "P2666",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     526677.7,
+     6909071.2
+    ]
+   },
+   {
+    "pipe": "P34330",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     543567.3,
+     6884345.8
+    ]
+   },
+   {
+    "pipe": "P35386",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     547682.9,
+     6888207.9
+    ]
+   },
+   {
+    "pipe": "P51135",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     530301.2,
+     6911807.3
+    ]
+   },
+   {
+    "pipe": "P53491",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     535378.2,
+     6908114.5
+    ]
+   },
+   {
+    "pipe": "P56677",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     529036.8,
+     6901808.2
+    ]
+   },
+   {
+    "pipe": "P58234",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     532599.3,
+     6909145.3
+    ]
+   },
+   {
+    "pipe": "P5954",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528769.6,
+     6920362.1
+    ]
+   },
+   {
+    "pipe": "P60742",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     533645.6,
+     6906246.8
+    ]
+   },
+   {
+    "pipe": "P61661",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     535212.4,
+     6907771.7
+    ]
+   },
+   {
+    "pipe": "P61780",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     535221.7,
+     6907769.5
+    ]
+   },
+   {
+    "pipe": "P70318",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     535900.1,
+     6905524.4
+    ]
+   },
+   {
+    "pipe": "P70825",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     534804.6,
+     6905937.0
+    ]
+   },
+   {
+    "pipe": "P7542",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528282.4,
+     6919668.7
+    ]
+   },
+   {
+    "pipe": "P76432",
+    "diameter_mm": 150.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     533128.4,
+     6910278.9
+    ]
+   },
+   {
+    "pipe": "P10093",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520889.2,
+     6929605.3
+    ]
+   },
+   {
+    "pipe": "P11611",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520907.9,
+     6929592.0
+    ]
+   },
+   {
+    "pipe": "P15842",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528360.2,
+     6919882.2
+    ]
+   },
+   {
+    "pipe": "P17991",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     527904.3,
+     6913773.2
+    ]
+   },
+   {
+    "pipe": "P19285",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     527543.9,
+     6914866.9
+    ]
+   },
+   {
+    "pipe": "P2730",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     527561.5,
+     6915149.9
+    ]
+   },
+   {
+    "pipe": "P3306",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528644.3,
+     6920207.2
+    ]
+   },
+   {
+    "pipe": "P34003",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     541721.8,
+     6888782.0
+    ]
+   },
+   {
+    "pipe": "P4131",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     527533.5,
+     6915021.7
+    ]
+   },
+   {
+    "pipe": "P60562",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     532414.6,
+     6909770.4
+    ]
+   },
+   {
+    "pipe": "P7404",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528462.0,
+     6919952.5
+    ]
+   },
+   {
+    "pipe": "P7574",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528349.7,
+     6919787.6
+    ]
+   },
+   {
+    "pipe": "P7780",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528609.5,
+     6920110.6
+    ]
+   },
+   {
+    "pipe": "P8172",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     520898.2,
+     6929593.5
+    ]
+   },
+   {
+    "pipe": "P83515",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     544592.7,
+     6887877.1
+    ]
+   },
+   {
+    "pipe": "P86371",
+    "diameter_mm": 100.0,
+    "why": "separates nothing",
+    "valve_xy": [
+     528720.4,
+     6920303.3
+    ]
+   }
+  ]
+ },
+ "zone_levels": {
+  "from_reservoirs": {
+   "CURR_HLZ": 75.46,
+   "MOLE_LLZ": 73.06,
+   "ROBI_LLZ": 80.3
+  },
+  "bulk_points": [
+   {
+    "source": "RES_B762533",
+    "zone": "RECK_LLZ",
+    "head_before": 17.9,
+    "head": 70.53
+   },
+   {
+    "source": "RES_B762539",
+    "zone": "MOLE_LLZ",
+    "head_before": 67.45,
+    "head": 73.06
+   }
+  ],
+  "unlabelled_bulk_points": [
+   "RES_B762535"
+  ]
+ },
+ "zone_levels_raised": {
+  "ELAN_LLZ": [
+   8.85,
+   28.77
+  ],
+  "PRRD_LLZ": [
+   55.96,
+   81.43
+  ],
+  "HOIS_LLZ": [
+   14.55,
+   29.0
+  ],
+  "PKLK_HLZ": [
+   79.21,
+   96.59
+  ],
+  "COCR_HLZ": [
+   37.91,
+   85.16
+  ],
+  "BANN_HLZ": [
+   39.78,
+   56.78
+  ],
+  "SKTC_HLZ": [
+   83.63,
+   93.39
+  ],
+  "SULL_HLZ": [
+   55.86,
+   74.04
+  ],
+  "SFDR_HLZ": [
+   118.84,
+   138.68
+  ],
+  "HIPK_HLZ": [
+   165.26,
+   181.33
+  ],
+  "KERD_HLZ": [
+   74.32,
+   82.63
+  ]
  },
  "zone_design_sources": [
   [
@@ -348,13 +1007,6 @@
    196.2,
    48.95,
    53.95
-  ],
-  [
-   "ZS_WOROLLZ",
-   "WORO_LLZ",
-   154.5,
-   35.9,
-   40.9
   ],
   [
    "ZS_TALLLLZ",
@@ -382,7 +1034,7 @@
    "ELAN_LLZ",
    13.2,
    2.17,
-   8.85
+   28.77
   ],
   [
    "ZS_ROBILLZ",
@@ -413,7 +1065,7 @@
    75.47
   ],
   [
-   "ZS_WOROLLZ_2",
+   "ZS_WOROLLZ",
    "WORO_LLZ",
    40.2,
    4.88,
@@ -424,7 +1076,7 @@
    "MOLE_LLZ",
    20.7,
    9.78,
-   137.35
+   73.06
   ],
   [
    "ZS_GAVNHLZ_2",
@@ -445,7 +1097,7 @@
    "MOLE_LLZ",
    44.5,
    20.28,
-   137.35
+   73.06
   ],
   [
    "ZS_CLWTLLZ",
@@ -466,10 +1118,10 @@
    "PRRD_LLZ",
    8.2,
    50.96,
-   55.96
+   81.43
   ],
   [
-   "ZS_WOROLLZ_3",
+   "ZS_WOROLLZ_2",
    "WORO_LLZ",
    5.7,
    20.94,
@@ -478,7 +1130,7 @@
   [
    "ZS_NESHLLZ",
    "NESH_LLZ",
-   103.5,
+   103.7,
    160.36,
    165.36
   ],
@@ -487,7 +1139,7 @@
    "MOLE_LLZ",
    4.5,
    19.69,
-   137.35
+   73.06
   ],
   [
    "ZS_COPMLLZ_3",
@@ -500,8 +1152,8 @@
    "ZS_ELANLLZ_2",
    "ELAN_LLZ",
    6.8,
-   3.58,
-   8.85
+   15.54,
+   28.77
   ],
   [
    "ZS_TALLLLZ_2",
@@ -525,7 +1177,7 @@
    74.65
   ],
   [
-   "ZS_WOROLLZ_4",
+   "ZS_WOROLLZ_3",
    "WORO_LLZ",
    24.2,
    7.77,
@@ -585,7 +1237,7 @@
    "HOIS_LLZ",
    6.1,
    9.55,
-   14.55
+   29.0
   ],
   [
    "ZS_CANOHLZ",
@@ -606,7 +1258,7 @@
    "PKLK_HLZ",
    5.7,
    74.21,
-   79.21
+   96.59
   ],
   [
    "ZS_ARUNHLZ",
@@ -640,15 +1292,15 @@
    "ZS_COCRHLZ",
    "COCR_HLZ",
    8.3,
-   32.47,
-   37.91
+   67.4,
+   85.16
   ],
   [
    "ZS_BANNHLZ",
    "BANN_HLZ",
    2.2,
    34.78,
-   39.78
+   56.78
   ],
   [
    "ZS_SPWTLLZ_5",
@@ -735,7 +1387,7 @@
    74.65
   ],
   [
-   "ZS_WOROLLZ_5",
+   "ZS_WOROLLZ_4",
    "WORO_LLZ",
    3.8,
    2.34,
@@ -753,7 +1405,7 @@
    "SKTC_HLZ",
    4.4,
    78.63,
-   83.63
+   93.39
   ],
   [
    "ZS_TALLLLZ_3",
@@ -767,14 +1419,14 @@
    "ELAN_LLZ",
    34.2,
    3.61,
-   8.85
+   28.77
   ],
   [
    "ZS_ELANLLZ_4",
    "ELAN_LLZ",
    17.7,
    3.38,
-   8.85
+   28.77
   ],
   [
    "ZS_TALLLLZ_4",
@@ -808,15 +1460,15 @@
    "ZS_SULLHLZ",
    "SULL_HLZ",
    3.3,
-   50.3,
-   55.86
+   52.04,
+   74.04
   ],
   [
    "ZS_ELANLLZ_5",
    "ELAN_LLZ",
    12.0,
-   3.36,
-   8.85
+   18.17,
+   28.77
   ],
   [
    "ZS_SIMPHLZ",
@@ -840,7 +1492,7 @@
    80.3
   ],
   [
-   "ZS_WOROLLZ_6",
+   "ZS_WOROLLZ_5",
    "WORO_LLZ",
    10.0,
    10.0,
@@ -854,7 +1506,7 @@
    83.63
   ],
   [
-   "ZS_WOROLLZ_7",
+   "ZS_WOROLLZ_6",
    "WORO_LLZ",
    8.1,
    15.61,
@@ -886,24 +1538,24 @@
    "MOLE_LLZ",
    22.9,
    5.8,
-   137.35
+   73.06
   ],
   [
-   "ZS_WOROLLZ_8",
+   "ZS_WOROLLZ_7",
    "WORO_LLZ",
    8.8,
    5.01,
    40.9
   ],
   [
-   "ZS_WOROLLZ_9",
+   "ZS_WOROLLZ_8",
    "WORO_LLZ",
    7.5,
    3.5,
    40.9
   ],
   [
-   "ZS_WOROLLZ_10",
+   "ZS_WOROLLZ_9",
    "WORO_LLZ",
    7.6,
    7.66,
@@ -913,8 +1565,8 @@
    "ZS_SFDRHLZ",
    "SFDR_HLZ",
    5.4,
-   96.84,
-   118.84
+   115.09,
+   138.68
   ],
   [
    "ZS_HIPKILZ",
@@ -927,8 +1579,8 @@
    "ZS_HIPKHLZ",
    "HIPK_HLZ",
    2.0,
-   155.98,
-   165.26
+   161.41,
+   181.33
   ],
   [
    "ZS_NESHLLZ_3",
@@ -942,28 +1594,28 @@
    "MOLE_LLZ",
    4.4,
    4.61,
-   137.35
+   73.06
   ],
   [
    "ZS_MOLELLZ_6",
    "MOLE_LLZ",
    17.5,
    12.26,
-   137.35
+   73.06
   ],
   [
    "ZS_MOLELLZ_7",
    "MOLE_LLZ",
    20.4,
    14.17,
-   137.35
+   73.06
   ],
   [
    "ZS_MOLELLZ_8",
    "MOLE_LLZ",
    2.6,
    4.02,
-   137.35
+   73.06
   ],
   [
    "ZS_ARUNHLZ_2",
@@ -1040,7 +1692,7 @@
    "KERD_HLZ",
    4.0,
    46.95,
-   74.32
+   82.63
   ],
   [
    "ZS_NESHLLZ_6",
@@ -1078,8 +1730,6 @@
   "P37358",
   "P38484",
   "P43056",
-  "P48761",
-  "P48768",
   "P55294",
   "P57084",
   "P57272",
@@ -1089,7 +1739,6 @@
   "P71589",
   "P72506",
   "P72518",
-  "P72532",
   "P72740",
   "P74035",
   "P79651",
@@ -1099,9 +1748,10 @@
   "P83939",
   "P97818"
  ],
- "components_total": 189,
- "components_kept": 9,
+ "components_total": 192,
+ "components_kept": 8,
  "dropped_components_km_top10": [
+  0.91,
   0.82,
   0.59,
   0.57,
@@ -1109,11 +1759,10 @@
   0.25,
   0.22,
   0.2,
-  0.1,
-  0.09,
-  0.08
+  0.15,
+  0.1
  ],
- "dropped_km_total": 5.2,
+ "dropped_km_total": 6.3,
  "meters": {
   "skipped (not potable / not in service)": 9168,
   "allocated RES": 142305,
@@ -1129,7 +1778,7 @@
   "losses_L_per_km_per_s": 0.0626
  },
  "total_base_demand_Lps": 2090.3,
- "prvs_flipped_by_presolve": 49,
+ "prvs_flipped_by_presolve": 50,
  "devices_flipped_into_dead_pockets": [
   "PU_MU7",
   "PU_MO1",
@@ -1171,19 +1820,19 @@
   "PRV_00767904"
  ],
  "model": {
-  "junctions": 93747,
-  "reservoirs": 121,
-  "pipes": 98594,
-  "closed_pipes": 610,
+  "junctions": 93781,
+  "reservoirs": 120,
+  "pipes": 98630,
+  "closed_pipes": 554,
   "pumps": 54,
   "prvs": 144,
-  "pipe_km": 3434.5,
+  "pipe_km": 3435.0,
   "base_demand_Lps": 2090.3
  },
  "zones_without_reservoir": [
   {
    "junctions": 75,
-   "demand_Lps": 0.532173,
+   "demand_Lps": 0.532165,
    "fed_by": [
     "PRV_00719067",
     "PRV_00719071"
@@ -1203,7 +1852,7 @@
   },
   {
    "junctions": 63,
-   "demand_Lps": 0.806805,
+   "demand_Lps": 0.806789,
    "fed_by": [
     "PRV_00570922"
    ],
@@ -1222,7 +1871,7 @@
   },
   {
    "junctions": 56,
-   "demand_Lps": 0.393714,
+   "demand_Lps": 0.393707,
    "fed_by": [
     "PU_BU1"
    ],
@@ -1241,7 +1890,7 @@
   },
   {
    "junctions": 46,
-   "demand_Lps": 0.323613,
+   "demand_Lps": 0.323598,
    "fed_by": [
     "PRV_00120548",
     "PRV_00770983"
@@ -1261,7 +1910,7 @@
   },
   {
    "junctions": 43,
-   "demand_Lps": 0.126391,
+   "demand_Lps": 0.126381,
    "fed_by": [
     "PRV_00250705"
    ],
@@ -1280,7 +1929,7 @@
   },
   {
    "junctions": 42,
-   "demand_Lps": 1.250947,
+   "demand_Lps": 1.250931,
    "fed_by": [
     "PRV_00133055"
    ],
@@ -1299,7 +1948,7 @@
   },
   {
    "junctions": 41,
-   "demand_Lps": 1.006346,
+   "demand_Lps": 1.006334,
    "fed_by": [
     "PRV_00381115",
     "PRV_00381154"
@@ -1319,7 +1968,7 @@
   },
   {
    "junctions": 40,
-   "demand_Lps": 1.107488,
+   "demand_Lps": 1.107475,
    "fed_by": [
     "PRV_00072016",
     "PRV_00389830"
@@ -1339,7 +1988,7 @@
   },
   {
    "junctions": 35,
-   "demand_Lps": 0.73633,
+   "demand_Lps": 0.736313,
    "fed_by": [
     "PRV_00425448"
    ],
@@ -1358,7 +2007,7 @@
   },
   {
    "junctions": 30,
-   "demand_Lps": 0.572101,
+   "demand_Lps": 0.572082,
    "fed_by": [
     "PRV_00193295"
    ],
@@ -1396,7 +2045,7 @@
   },
   {
    "junctions": 27,
-   "demand_Lps": 0.404268,
+   "demand_Lps": 0.404254,
    "fed_by": [
     "PRV_00427080"
    ],
@@ -1415,7 +2064,7 @@
   },
   {
    "junctions": 27,
-   "demand_Lps": 0.133528,
+   "demand_Lps": 0.133524,
    "fed_by": [
     "PRV_00200625",
     "PRV_00436234"
@@ -1435,7 +2084,7 @@
   },
   {
    "junctions": 27,
-   "demand_Lps": 0.934272,
+   "demand_Lps": 0.934261,
    "fed_by": [
     "PRV_00321465"
    ],
@@ -1454,7 +2103,7 @@
   },
   {
    "junctions": 27,
-   "demand_Lps": 0.479949,
+   "demand_Lps": 0.479941,
    "fed_by": [
     "PRV_00323379"
    ],
@@ -1473,7 +2122,7 @@
   },
   {
    "junctions": 24,
-   "demand_Lps": 0.274653,
+   "demand_Lps": 0.274649,
    "fed_by": [
     "PRV_00675899"
    ],
@@ -1492,7 +2141,7 @@
   },
   {
    "junctions": 24,
-   "demand_Lps": 0.975627,
+   "demand_Lps": 0.975615,
    "fed_by": [
     "PRV_00349735"
    ],
@@ -1511,7 +2160,7 @@
   },
   {
    "junctions": 22,
-   "demand_Lps": 0.411016,
+   "demand_Lps": 0.411007,
    "fed_by": [
     "PRV_00248211"
    ],
@@ -1530,7 +2179,7 @@
   },
   {
    "junctions": 21,
-   "demand_Lps": 0.157087,
+   "demand_Lps": 0.157078,
    "fed_by": [
     "PRV_00511141"
    ],
@@ -1549,7 +2198,7 @@
   },
   {
    "junctions": 19,
-   "demand_Lps": 0.86141,
+   "demand_Lps": 0.861394,
    "fed_by": [
     "PRV_00375081"
    ],
@@ -1568,7 +2217,7 @@
   },
   {
    "junctions": 19,
-   "demand_Lps": 1.188444,
+   "demand_Lps": 1.188431,
    "fed_by": [
     "PRV_00607674"
    ],
@@ -1587,7 +2236,7 @@
   },
   {
    "junctions": 18,
-   "demand_Lps": 0.086135,
+   "demand_Lps": 0.086134,
    "fed_by": [
     "PRV_00679445"
    ],
@@ -1606,7 +2255,7 @@
   },
   {
    "junctions": 16,
-   "demand_Lps": 0.604324,
+   "demand_Lps": 0.604313,
    "fed_by": [
     "PRV_00430214"
    ],
@@ -1625,7 +2274,7 @@
   },
   {
    "junctions": 14,
-   "demand_Lps": 0.518701,
+   "demand_Lps": 0.51869,
    "fed_by": [
     "PRV_00428283"
    ],
@@ -1644,7 +2293,7 @@
   },
   {
    "junctions": 14,
-   "demand_Lps": 0.513683,
+   "demand_Lps": 0.513669,
    "fed_by": [
     "PRV_00428684"
    ],
@@ -1663,7 +2312,7 @@
   },
   {
    "junctions": 13,
-   "demand_Lps": 0.64188,
+   "demand_Lps": 0.641865,
    "fed_by": [
     "PRV_00086604",
     "PRV_00408693"
@@ -1683,26 +2332,26 @@
   },
   {
    "junctions": 12,
-   "demand_Lps": 0.005965,
+   "demand_Lps": 0.005964,
    "fed_by": [
     "PRV_00772771"
    ],
    "nodes": [
     "J41009",
     "J41010",
-    "J90950",
-    "J90951",
     "J90952",
     "J90953",
-    "J90984",
-    "J90985",
+    "J90954",
+    "J90955",
     "J90986",
-    "J90994"
+    "J90987",
+    "J90988",
+    "J90996"
    ]
   },
   {
    "junctions": 12,
-   "demand_Lps": 0.548691,
+   "demand_Lps": 0.548676,
    "fed_by": [
     "PRV_00132914"
    ],
@@ -1716,7 +2365,7 @@
     "J65099",
     "J66910",
     "J66973",
-    "J84662"
+    "J84663"
    ]
   },
   {
@@ -1740,7 +2389,7 @@
   },
   {
    "junctions": 11,
-   "demand_Lps": 0.405601,
+   "demand_Lps": 0.405591,
    "fed_by": [
     "PRV_00433323",
     "PRV_00433332"
@@ -1751,16 +2400,16 @@
     "J5087",
     "J5099",
     "J7333",
-    "J77602",
     "J77603",
+    "J77604",
     "J807",
     "J808",
-    "J94330"
+    "J94378"
    ]
   },
   {
    "junctions": 11,
-   "demand_Lps": 0.478798,
+   "demand_Lps": 0.478793,
    "fed_by": [
     "PRV_00153211"
    ],
@@ -1779,7 +2428,7 @@
   },
   {
    "junctions": 11,
-   "demand_Lps": 0.509866,
+   "demand_Lps": 0.509858,
    "fed_by": [
     "PRV_00418504"
    ],
@@ -1798,7 +2447,7 @@
   },
   {
    "junctions": 10,
-   "demand_Lps": 0.539858,
+   "demand_Lps": 0.53985,
    "fed_by": [
     "PRV_00628597"
    ],
@@ -1809,15 +2458,15 @@
     "J37292",
     "J37339",
     "J39545",
-    "J79270",
     "J79271",
-    "J88404",
-    "J94365"
+    "J79272",
+    "J88406",
+    "J94413"
    ]
   },
   {
    "junctions": 9,
-   "demand_Lps": 0.145192,
+   "demand_Lps": 0.145188,
    "fed_by": [
     "PRV_00408197"
    ],
@@ -1829,31 +2478,31 @@
     "J50522",
     "J51662",
     "J51663",
-    "J78515",
-    "J94315"
+    "J78516",
+    "J94363"
    ]
   },
   {
    "junctions": 9,
-   "demand_Lps": 0.000339,
+   "demand_Lps": 0.000338,
    "fed_by": [
     "PRV_00775865"
    ],
    "nodes": [
-    "J78400",
     "J78401",
     "J78402",
     "J78403",
     "J78404",
     "J78405",
     "J78406",
-    "J78670",
-    "J78671"
+    "J78407",
+    "J78671",
+    "J78672"
    ]
   },
   {
    "junctions": 8,
-   "demand_Lps": 0.323829,
+   "demand_Lps": 0.323822,
    "fed_by": [
     "PRV_00392379"
    ],
@@ -1865,7 +2514,7 @@
     "J14777",
     "J18184",
     "J22494",
-    "J94311"
+    "J94359"
    ]
   },
   {
@@ -1887,7 +2536,7 @@
   },
   {
    "junctions": 7,
-   "demand_Lps": 0.122389,
+   "demand_Lps": 0.122387,
    "fed_by": [
     "PRV_00570925"
    ],
@@ -1903,7 +2552,7 @@
   },
   {
    "junctions": 7,
-   "demand_Lps": 0.201416,
+   "demand_Lps": 0.20141,
    "fed_by": [
     "PRV_00426229"
    ],
@@ -1913,13 +2562,13 @@
     "J26050",
     "J26118",
     "J26154",
-    "J77295",
-    "J94321"
+    "J77296",
+    "J94369"
    ]
   },
   {
    "junctions": 6,
-   "demand_Lps": 0.097079,
+   "demand_Lps": 0.097076,
    "fed_by": [
     "PU_MU7"
    ],
@@ -1929,12 +2578,12 @@
     "J25097",
     "J26435",
     "J26436",
-    "J94162"
+    "J94210"
    ]
   },
   {
    "junctions": 6,
-   "demand_Lps": 0.311814,
+   "demand_Lps": 0.311811,
    "fed_by": [
     "PRV_00316582"
    ],
@@ -1944,7 +2593,7 @@
     "J36747",
     "J37010",
     "J37011",
-    "J94281"
+    "J94329"
    ]
   },
   {
@@ -1957,8 +2606,8 @@
     "J53889",
     "J53890",
     "J60409",
-    "J85368",
-    "J94192"
+    "J85370",
+    "J94240"
    ]
   },
   {
@@ -1971,8 +2620,8 @@
     "J68492",
     "J68493",
     "J69030",
-    "J85394",
-    "J94174"
+    "J85396",
+    "J94222"
    ]
   },
   {
@@ -1982,9 +2631,9 @@
     "PU_MU14"
    ],
    "nodes": [
-    "J84851",
     "J84852",
-    "J85389"
+    "J84853",
+    "J85391"
    ]
   },
   {
@@ -1994,8 +2643,8 @@
     "PU_CU2"
    ],
    "nodes": [
-    "J81871",
-    "J81872"
+    "J81872",
+    "J81873"
    ]
   },
   {
@@ -2005,8 +2654,8 @@
     "PU_DA5"
    ],
    "nodes": [
-    "J90883",
-    "J90884"
+    "J90885",
+    "J90886"
    ]
   },
   {
@@ -2016,8 +2665,8 @@
     "PU_MU8"
    ],
    "nodes": [
-    "J93151",
-    "J93152"
+    "J93153",
+    "J93154"
    ]
   },
   {
@@ -2057,7 +2706,7 @@
     "PU_MO2"
    ],
    "nodes": [
-    "J89769"
+    "J89771"
    ]
   },
   {
@@ -2067,7 +2716,7 @@
     "PU_MO1"
    ],
    "nodes": [
-    "J92566"
+    "J92568"
    ]
   },
   {
@@ -2077,7 +2726,7 @@
     "PU_DA3"
    ],
    "nodes": [
-    "J93438"
+    "J93440"
    ]
   },
   {
@@ -2087,7 +2736,7 @@
     "PU_MO4"
    ],
    "nodes": [
-    "J94198"
+    "J94246"
    ]
   }
  ],
@@ -2136,11 +2785,17 @@
   "min_length": 0.1,
   "keep_only_sourced_components": true,
   "gap_bridge_tol": 2.0,
+  "bulk_pipe_radius": 60.0,
   "valve_junction_rule": "zone_minority",
   "closed_valve_uses": [
    "RESERVOIR ZONE",
    "DMA BOUNDARY"
   ],
+  "in_zone_valve_uses": [
+   "RESERVOIR ZONE"
+  ],
+  "zone_edge_tol": 30.0,
+  "stranded_source_km": 1.0,
   "zone_boundary_valve_uses": [],
   "res_trunk_min_mm": 225,
   "res_deadend_clearance": 2.0,
@@ -2148,6 +2803,9 @@
   "zone_design_sources": true,
   "zone_source_min_km": 2.0,
   "zone_head_rule": "highest_trunk_raw",
+  "zone_label_pattern": "[A-Z0-9]+_[A-Z]+",
+  "zone_levels_from_sources": true,
+  "zone_head_floor": true,
   "design_node_min_mm": 225,
   "design_min_pressure": 22.0,
   "design_max_raise": 30.0,

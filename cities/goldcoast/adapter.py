@@ -11,6 +11,7 @@ and the Builder's zone_design_sources step adds a design-head source to every zo
 import collections
 import datetime
 import json
+import math
 import re
 
 from wntrace.elevation import DEM
@@ -42,6 +43,11 @@ def _xy(f):
     return tuple(c[0][len(c[0]) // 2][:2])
 
 
+def _vertices(f):
+    c = f["geometry"]["coordinates"]
+    return c if f["geometry"]["type"] == "LineString" else [x for part in c for x in part]
+
+
 def _zone(fl):
     parts = (fl or "").split("-")
     return parts[4] if len(parts) > 4 and parts[2] == "DISTR" else (fl or None)
@@ -50,6 +56,35 @@ def _zone(fl):
 def _in_service(p):
     s = p.get("GIS_USER_STATUS") or ""
     return ("INSV" in s or "SPLT" in s) and "OTSV" not in s
+
+
+def _zone_edges(city):
+    """The outlines of the council's mapped reservoir zones, as an index of polylines."""
+    rings = []
+    for f in _load(city, "Functional_Location_Water_Supply"):
+        g = f["geometry"]
+        if g and f["properties"].get("CLASS") == "ZONE":
+            for poly in [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]:
+                rings += [[tuple(x[:2]) for x in ring] for ring in poly]
+    return SegIndex(rings)
+
+
+def _bulk_owned(p):
+    """Seqwater's mains. The council marks them out of service ("OTSV;ASBS;NONM") because they are not its own; they are
+    not abandoned ("ABND")."""
+    return p.get("GIS_OWNER") == "SEQW" and "ABND" not in (p.get("GIS_USER_STATUS") or "")
+
+
+def _bulk_station_pipe(f, bulk_points, radius):
+    """A Seqwater main with a vertex within `radius` m of a bulk supply point: the pipework that joins the council's
+    mains there. Longer bulk mains stay out, as each supply point is already a source."""
+    return radius > 0 and _bulk_owned(f["properties"]) and bool(f["geometry"]) and any(
+        math.dist(x[:2], b) <= radius for x in _vertices(f) for b in bulk_points)
+
+
+def _bulk_points(city):
+    return [_xy(f) for f in _load(city, "Water_Valve") if f["geometry"] and _in_service(f["properties"])
+            and f["properties"].get("WATER_VALVE_USE") == "SEQ WATER SUPPLY"]
 
 
 def _potable(p):
@@ -136,14 +171,19 @@ def infer_reservoirs(city, pipe_feats, dem):
 
 def load(city):
     pipes, skipped, feats = [], collections.Counter(), []
+    radius, bulk_points, bulk_used = city.build.get("bulk_pipe_radius", 0), _bulk_points(city), []
     for f in _load(city, "Potable_Water_Pipe"):
         p = f["properties"]
         if not _potable(p):
             skipped["not potable"] += 1
             continue
+        bulk = False
         if not _in_service(p):
-            skipped["not in service"] += 1
-            continue
+            bulk = _bulk_station_pipe(f, bulk_points, radius)
+            if not bulk:
+                skipped["not in service"] += 1
+                continue
+            bulk_used.append(f"P{p['OBJECTID']}")
         if p.get("WATER_PIPE_USE") in ("SCOUR", "DISUSED"):
             skipped["scour/disused"] += 1
             continue
@@ -159,21 +199,26 @@ def load(city):
             pipes.append(dict(id=f"P{p['OBJECTID']}" + (f"m{n}" if len(parts) > 1 else ""), coords=c,
                               diam=float(d) if d else city.build["unknown_diameter"], dflag=None if d else "unknown",
                               mat=_material(p), year=_year(p.get("GIS_STARTUP_DATE")),
-                              asset=p.get("SAPOBJECTID"), gid=None, zone=_zone(p.get("FUNCTIONAL_LOC"))))
-            feats.append((c, p))
+                              asset=p.get("SAPOBJECTID"), gid=None, zone=None if bulk else _zone(p.get("FUNCTIONAL_LOC"))))
+            if not bulk:  # the bulk supplier's mains say nothing about the council's pressure zones
+                feats.append((c, p))
 
     dem = DEM(city.dem_path, city.epsg, city.dem_epsg)
     sources, notes = infer_reservoirs(city, feats, dem)
+    if bulk_used:
+        notes["bulk_station_pipes"] = bulk_used
 
     valves = [f for f in _load(city, "Water_Valve")
               if f["geometry"] and _potable(f["properties"]) and _in_service(f["properties"])]
     prvs = [(_xy(f), ("PRESSURE_REDUCING", f["properties"].get("SAPOBJECTID", "")[-8:]))
             for f in valves if f["properties"].get("WATER_VALVE_USE") == "PRESSURE REDUCING"]
-    closed_valves = []
+    closed_valves, in_zone_uses = [], city.build.get("in_zone_valve_uses", [])
+    zone_edges = _zone_edges(city) if in_zone_uses else None
     for f in valves:
         use = f["properties"].get("WATER_VALVE_USE")
         if use in city.build["closed_valve_uses"]:
-            closed_valves.append(_xy(f))
+            in_zone = use in in_zone_uses and not zone_edges.nearest(_xy(f), city.build["zone_edge_tol"])
+            closed_valves.append(dict(xy=_xy(f), in_zone=True) if in_zone else _xy(f))
         elif use in city.build["zone_boundary_valve_uses"]:
             closed_valves.append(dict(xy=_xy(f), zone_boundary_only=True))
     pumps = [(_xy(f), ("PUMP_STATION", f["properties"].get("WATERPUMP"))) for f in _load(city, "Works_Water_Pump")
